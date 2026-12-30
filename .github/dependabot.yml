@@ -1,0 +1,11 @@
+version: 2
+updates:
+  # Security fixes only: the pins are one tested set (see ImageGenApp/requirements-common.txt)
+  - package-ecosystem: pip
+    directory: /ImageGenApp
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0
+  - package-ecosystem: npm
+    directory: /desktop
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 0

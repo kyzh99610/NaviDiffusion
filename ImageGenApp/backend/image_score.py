@@ -4,7 +4,7 @@ Nothing is downloaded here: a check only runs when its model is already in the H
 
   * anatomy   — the anime face / hand detectors (backend/detail_tools): exactly one face, at most two hands (the boxes a second look confirms)
   * look      — WD14 on the *head crop* (in the whole 832×1216 picture a hair pin or the eyes are a few pixels): the hair /
-                eye colours the character card names (backend/identity_check) and its hair accessory ("butterfly hair
+                eye colours the character card names (backend/identity_check) and its hair accessory ("star hair
                 ornament": WD14 on the head crop separated pictures with and without the pin at AUC 0.99)
   * artefacts — saturated colour specks in desaturated areas (the iridescent noise an unstable sampler left before round 3): since round 14 a NOTE
                 ("colour specks — lace, fur or noise?"), never a star: it flagged 20 good pictures of 21 (white lace, fur) and sees 4 of 10 truly garbled ones
@@ -31,7 +31,7 @@ HEAD_SCALE = 2.4                   # head crop = this many face widths
 
 def accessories(tags: str) -> list[tuple[str, list[str]]]:
     """[(card tag, [WD14 tag names it may appear as, most specific first])] for the hair accessories a card's tags name:
-    "black butterfly hair ornament" → black_butterfly_hair_ornament, butterfly_hair_ornament (not the bare hair_ornament,
+    "gold star hair ornament" → gold_star_hair_ornament, star_hair_ornament (not the bare hair_ornament,
     which any other ornament would satisfy)."""
     out, seen = [], set()
     for raw in split_tags(tags or ""):
@@ -92,7 +92,7 @@ def available() -> dict:
 
 def score_images(images, tags: str, *, probs_fn=None, faces_fn=None, hands_fn=None, speck_fn=colour_specks,
                  identity=None, feature_fn=None, pause=None, identity_z=None, judge_fn=None) -> list[dict]:
-    """Per image {'stars': 1..5, 'flags': ['no face found', 'grey hair 0.12', 'no butterfly hair ornament 0.31', …]} (+ 'notes': [SPECK_NOTE] when the specks check fired: no star).
+    """Per image {'stars': 1..5, 'flags': ['no face found', 'blonde hair 0.12', 'no star hair ornament 0.31', …]} (+ 'notes': [SPECK_NOTE] when the specks check fired: no star).
     The detectors default to the app's own, used only for the checks `available()` reports; pass the *_fn arguments to
     replace them (tests). A check that can't run is simply skipped. `identity` = a card's identity (backend/identity_score):
     a face further from her references than her own pictures are (and at least 100 px wide) costs a star.

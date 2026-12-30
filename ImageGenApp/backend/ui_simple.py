@@ -536,7 +536,7 @@ def wire(ns, ui: dict, main_tabs) -> None:
     ui["refresh"].click(on_refresh, [ui["setting"], ui["card"], ui["model"], ui["variety"]],
                         [ui["setting"], ui["card"], ui["model"], ui["variety"]], api_name=False)
     run_inputs = inputs + [ui["check"], ui["lang"]]
-    # Gradio 4.19 hands the js the inputs followed by more values: keep the inputs, set the last one (the language)
+    # Gradio hands the js the inputs followed by more values: keep the inputs, set the last one (the language)
     n_in = len(run_inputs)
     lang_js = f"(...a) => {{ const b = a.slice(0, {n_in}); b[{n_in - 1}] = (" + LANG_ARG_JS + ")(); return b; }"
     ui["go"].click(do_simple_generate, run_inputs, [ui["gallery"], ui["result"], ui["state"], ui["plan_box"]],

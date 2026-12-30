@@ -7,13 +7,13 @@ setlocal EnableDelayedExpansion
 :: Run AFTER installing AMD Ryzen AI Software:
 ::   https://account.amd.com/en/forms/downloads/ryzenai-eula-public-xef.html?filename=ryzen-ai-lt-1.7.0.exe
 ::
-:: This script installs onnxruntime-vitisai into the bundled Python 3.10 so
+:: This script installs onnxruntime-vitisai into the bundled Python 3.12 so
 :: ImageGenApp can use the XDNA NPU for text encoder / VAE decode offload.
 :: -----------------------------------------------------------------------------
 
 set "APP_DIR=%~dp0"
 set "REPO_DIR=%APP_DIR%..\"
-set "PYTHON=%REPO_DIR%python-3.10\python.exe"
+set "PYTHON=%REPO_DIR%python-3.12\python.exe"
 
 if not exist "%PYTHON%" (
     echo [ERROR] Bundled Python not found at: %PYTHON%

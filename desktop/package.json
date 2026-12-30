@@ -10,7 +10,7 @@
     "package": "electron-packager . \"ImageGen Studio\" --platform=win32 --arch=x64 --icon=assets/icon.ico --out=dist --overwrite --prune=true --ignore=\"^/dist\" --ignore=\"^/make_shortcuts.ps1\""
   },
   "devDependencies": {
-    "@electron/packager": "^20.3.0",
-    "electron": "^44.4.5"
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.3"
   }
 }

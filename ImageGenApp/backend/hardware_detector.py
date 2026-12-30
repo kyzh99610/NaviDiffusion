@@ -276,7 +276,7 @@ def _detect_npu() -> NPUInfo:
         pass
 
     # 2.5 Ryzen AI SDK installation folder (covers SDK installed for Python 3.12+
-    #     where the wheel can't be imported from this Python 3.10 process)
+    #     where the wheel can't be imported from this process)
     try:
         from backend.npu_bridge import find_sdk_path
         ryzenai_path = find_sdk_path()

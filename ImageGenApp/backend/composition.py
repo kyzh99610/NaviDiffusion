@@ -1,7 +1,7 @@
 """
 composition.py — 🧍 Composition control (round 37): a depth ControlNet that copies a picture's figure, framing and hand shapes while the prompt dresses it again.
 
-Round 36 measured it (AGENTS.md): on four of her pictures a depth map matched the source's composition in 14-15 of 16 pictures (strength 0.5 / 0.8) against 11 of 16 for an OpenPose skeleton
+Round 36 measured it (docs/ENGINEERING-LOG.md): on four of her pictures a depth map matched the source's composition in 14-15 of 16 pictures (strength 0.5 / 0.8) against 11 of 16 for an OpenPose skeleton
 (a double V is a double V), kept her face (CCIP 0.93, the skeleton 0.90) and broke fewer hands (32 % against 60 %, no hand pass) — but the source's clothes and surroundings leak through the
 silhouette in about 1 picture in 4 (the grey jacket of a sitting figure, a skirt's flare, a cape), so the default strength is 0.5 and the range 0.4-0.8. Same cost as the pose control
 (≈ 1.8 s per step, 12 GB card full), PAG is off while it runs, the 2.5 GB model is released after every picture.

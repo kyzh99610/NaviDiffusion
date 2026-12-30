@@ -105,6 +105,10 @@ import config  # noqa: F401
 import faulthandler
 faulthandler.enable(all_threads=True)
 import gradio as gr
+if int(gr.__version__.split(".")[0]) < 6:                       # new code on an old install: say what to do, not a traceback
+    raise SystemExit(f"[ERROR] This version of ImageGen Studio needs newer packages (Gradio 6, found {gr.__version__}).\n"
+                     "        Native ROCm (RX 9070 XT, 780M): run install_rocm.bat.  Everything else: run installer\\setup.bat.\n"
+                     "        Models, settings and pictures stay where they are.")
 from PIL import Image, ImageFile
 # Off (it was on): with it a truncated upload decoded silently into a half-black picture that img2img / inpaint /
 # upscale then used (round 4: an inpaint source read as its first 19 rows). Readers that browse files (History,
@@ -623,7 +627,7 @@ def _save_generation_settings(prompt, neg_prompt, scheduler, steps, cfg,
 _RESERVED_SETTINGS = {"api_keys"}
 
 
-# a saved setting may sit in ONE level of sub-folder ("fanservice/white bikini"); these folders are the app's own
+# a saved setting may sit in ONE level of sub-folder ("outfits/summer dress"); these folders are the app's own
 _RESERVED_SETTING_DIRS = {"characters", "loop", "poses", "composition", "cache", "temp", "wildcards"}
 
 
@@ -681,7 +685,7 @@ def _write_last_session(data: dict) -> None:
         print(f"[Session] Could not save last session: {e}")
 
 
-# Gradio 4.19 ignores server-side Accordion(open=...) updates, so open it client-side
+# Gradio ignores server-side Accordion(open=...) updates, so open it client-side
 _OPEN_I2I_JS = """
 () => {
   const h = [...document.querySelectorAll('.label-wrap')].find(e => e.innerText.includes('Image-to-Image'));
@@ -724,7 +728,7 @@ _num = _records.num                                  # moved to backend/records.
 
 
 def _clean_gen_args(steps, cfg, width, height, batch, seed, strength=0.75, img2img=False):
-    """Make generation inputs safe. Gradio 4.19 passes whatever is typed into a slider's
+    """Make generation inputs safe. Gradio passes whatever is typed into a slider's
     number box (or set by PNG Info / a loaded settings file) straight through: sizes that
     aren't multiples of 8 make diffusers raise, a seed ≥ 2⁶⁴ makes torch raise, and a
     steps×strength below 1 leaves img2img with nothing to do. Returns the cleaned values
@@ -1130,7 +1134,7 @@ def _sharpen_files(files, dest, progress=None, stop=None, skip_done=False, missi
             continue
         try:
             progress(i / len(files), desc=f"{i + 1}/{len(files)}: {Path(f).name}")
-        except Exception:                                                  # a progress call must not stop the batch (Gradio 4.19 raises before the first step of an API call)
+        except Exception:                                                  # a progress call must not stop the batch (Gradio raises before the first step of an API call)
             pass
         _thermal_wait(progress)
         if stop():
@@ -1667,7 +1671,7 @@ def _build_generate_tab():
                                     'or in <code>models/wildcards/</code>). Picks come from each image\'s seed, so '
                                     'the same seed gives the same picks; the resolved prompt is saved in the image.</p>')
                             _wc0 = _list_wc()
-                            # type="index" + a State: with type="values" Gradio 4.19 looks the click up in
+                            # type="index" + a State: with type="values" Gradio looks the click up in
                             # the samples the Dataset was *built* with, so after 🔄 it inserted the wrong one
                             wc_ds = gr.Dataset(label="Click to add to the prompt", components=["textbox"],
                                                samples=[[f"__{n}__"] for n in _wc0] or [["-"]], samples_per_page=40,
@@ -1857,7 +1861,7 @@ def _build_generate_tab():
                             inp_btn = gr.Button("🖌 Inpaint", variant="primary", size="sm")
                             with gr.Row():
                                 inp_swap_txt = gr.Textbox(value="", label="🦋 Swap an accessory — what should be there instead?", scale=3,
-                                                          placeholder=T("black butterfly hair ornament", "black butterfly hair ornament（用英文）"),
+                                                          placeholder=T("gold star hair ornament", "gold star hair ornament（用英文）"),
                                                           info=T("Paint over the whole old accessory (for a hat, also its top above the head), then type the new one: hair ornament, earrings, choker, hat. Not there? Try another seed.", "把旧配饰整个涂掉（帽子要连头顶上面的部分一起涂），再写新的：发饰、耳环、颈圈、帽子。没画出来？换个种子再试。"))
                                 inp_swap_btn = gr.Button("🦋 Swap", size="sm", scale=1)
                             with gr.Row():
@@ -1965,7 +1969,7 @@ def _build_generate_tab():
         <ol style="margin:0 0 12px; padding-left:20px;">
         <li><b>Quality tags</b> — <code>score_9, score_8_up, masterpiece, best quality</code> (Pony/IL only)</li>
         <li><b>Character trigger</b> — <code>my_character</code> or whatever the LoRA specifies</li>
-        <li><b>Character features</b> — <code>red eyes, grey hair, long hair, french_braid</code></li>
+        <li><b>Character features</b> — <code>green eyes, blonde hair, long hair, french_braid</code></li>
         <li><b>Subject/pose</b> — <code>1girl, solo, full body, standing, looking at viewer</code></li>
         <li><b>Scene/action</b> — <code>sitting on a bench, looking back, wind</code></li>
         <li><b>Style/lighting</b> — <code>cinematic lighting, vibrant colors, sharp focus</code></li>
@@ -3774,7 +3778,7 @@ def _build_generate_tab():
         return outs + [f"fork/{scene}" if scene else gr.update()]
 
     # the dropped file's own name lives only in the browser (Gradio's PIL value has lost it): the js runs before on_i2i_manifest
-    # and hands it over as the second input (a js-only step does not trigger a following .then in Gradio 4.19)
+    # and hands it over as the second input (a js-only step does not trigger a following .then in Gradio)
     init_image.upload(on_i2i_drop, [init_image, restore_cb], _restore_outputs).then(
         on_i2i_manifest, [init_image, i2i_name_tb, restore_cb], _restore_outputs + [settings_name_txt], api_name=False,
         js="(im, name, r) => { let n = ''; if (im) { n = im.orig_name || ''; if (!n) { const s = String(im.path || ''); "
@@ -5928,7 +5932,7 @@ def _build_train_tab(gen_lora_dds=()):
                 train_folder = gr.Dropdown(
                     label="📂 Image folder",
                     choices=_ds_choices,
-                    value=_ds_choices[0] if _ds_choices else "",   # never None: crashes the Gradio 4.19 filter
+                    value=_ds_choices[0] if _ds_choices else "",   # never None: crashes the Gradio filter
                     allow_custom_value=True,
                     info=T("Pick a folder from training_datasets/, or paste the path of any folder with your training pictures (.png, .jpg, .webp …).", "从 training_datasets/ 里选一个文件夹，或者粘贴任何放训练图片的文件夹路径（.png、.jpg、.webp……）。"),
                     scale=4)
@@ -5953,7 +5957,7 @@ def _build_train_tab(gen_lora_dds=()):
                 '• Pick something that doesn\'t appear in normal English — '
                 'e.g. a character name like <code>my_character</code>, or an invented word like <code>xyz_style</code>.<br>'
                 '• <b>Character LoRAs:</b> also include trait tags in each caption — '
-                '<code>my_character, red eyes, grey hair, long hair, dress</code> — '
+                '<code>my_character, green eyes, blonde hair, long hair, dress</code> — '
                 'so the model learns to associate the trigger with those features.<br>'
                 '• The trigger word will be auto-prepended to every caption.'
                 '</div>'
@@ -5976,9 +5980,9 @@ def _build_train_tab(gen_lora_dds=()):
                 '• <b>Style LoRA:</b> describe the content (not the style) so the model associates '
                 'the trigger with the style, not specific subjects.<br>'
                 '• Captions should be <b>comma-separated tags</b> for anime LoRAs '
-                '(e.g. <code>my_character, 1girl, red eyes, grey hair, standing, park</code>) '
+                '(e.g. <code>my_character, 1girl, green eyes, blonde hair, standing, park</code>) '
                 'or <b>natural language</b> for realistic/photo LoRAs '
-                '(e.g. <code>my_character, a woman with red eyes and grey hair standing in a park</code>).'
+                '(e.g. <code>my_character, a woman with green eyes and blonde hair standing in a park</code>).'
                 '</div>'
             )
             with gr.Row():
@@ -7199,7 +7203,7 @@ def _checkpoint_choices() -> list:
 
 def _train_model_choices() -> list:
     """The Train tab's base models. With none installed, one entry whose value is "" (Prepare then asks for a model): the empty
-    list left the dropdown's "" outside its choices, which Gradio 4.19 warned about at every start of a fresh install."""
+    list left the dropdown's "" outside its choices, which Gradio warned about at every start of a fresh install."""
     return _checkpoint_choices() or [("(no checkpoint in models/checkpoints yet: add one, then 🔄 Refresh)", "")]
 
 
@@ -7249,7 +7253,7 @@ _KEYBOARD_JS = """
     }
   });
   // Finished while you were in another tab? Say so in the tab title until you come back.
-  // Gradio 4.19 marks the outputs of a running event with the "pending" class.
+  // Gradio marks the outputs of a running event with the "pending" class.
   const baseTitle = document.title;
   let busy = false, busySince = 0;
   const check = () => {
@@ -7282,8 +7286,9 @@ def build_app() -> gr.Blocks:
         border: 1px solid #45475a !important;
     }
     .gr-panel { background: #1e1e2e !important; }
-    .tab-nav button { color: #cdd6f4 !important; }
-    .tab-nav button.selected { border-bottom: 2px solid #89b4fa !important; }
+    [role="tablist"] button { color: #cdd6f4 !important; }
+    .block:has(> .html-container > .prose:empty) { display: none !important; }   /* an empty message box takes no room */
+    [role="tablist"] button[aria-selected="true"] { border-bottom: 2px solid #89b4fa !important; }
 
     /* the output column stays in view while the long controls column scrolls */
     /* (overflow: clip clips like hidden but isn't a scroll container, so sticky works against the page) */
@@ -7293,7 +7298,7 @@ def build_app() -> gr.Blocks:
     """ + _i18n.CSS + """
     /* ── Readability & accessibility ─────────────────────────────────────── */
     .gradio-container { font-size: 15px; }
-    .tab-nav button { font-size: 15px !important; padding: 8px 14px !important; }
+    [role="tablist"] button { font-size: 15px !important; }
     [data-testid="block-info"], .info, span.info { font-size: 13px !important; color: #bac2de !important; }
     a { color: #89b4fa; text-decoration: underline; }
     /* Keyboard users can see where focus is */
@@ -7384,7 +7389,7 @@ def build_app() -> gr.Blocks:
     return app
 
 
-# Events that load, change or run the pipelines / the GPU. Gradio 4 limits concurrency per event, so
+# Events that load, change or run the pipelines / the GPU. Gradio limits concurrency per event, so
 # Generate could start while an X/Y grid, Auto-Loop or Bridge run was still going: both threads then
 # loaded models / fused LoRAs on the same pipelines and the process died (access violation in
 # safetensors load_file, 2026-09-30). One shared queue slot runs them one after another; Stop,

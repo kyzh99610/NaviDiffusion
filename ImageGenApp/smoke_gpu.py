@@ -83,7 +83,7 @@ def main() -> int:
     sd = SDPipeline()
     v0 = vram_gb()
     state = {}
-    P, N = "1girl, solo, smile, grey hair, red eyes, upper body, white dress", "lowres, bad anatomy"
+    P, N = "1girl, solo, smile, blonde hair, green eyes, upper body, white dress", "lowres, bad anatomy"
     gen = lambda **k: sd.txt2img(**{**dict(prompt=P, negative_prompt=N, width=384, height=512, steps=10,
                                              cfg_scale=7, seed=1234, scheduler="DPM++ 2M Karras"), **k})[0]
 

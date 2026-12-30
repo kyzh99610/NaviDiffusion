@@ -8,7 +8,7 @@ setlocal
 :: Stop it: create a file named STOP in the run folder, or close this window.
 :: -----------------------------------------------------------------------------
 set "APP_DIR=%~dp0"
-set "PYTHON=%APP_DIR%..\python-3.10\python.exe"
+set "PYTHON=%APP_DIR%..\python-3.12\python.exe"
 if not exist "%PYTHON%" set "PYTHON=python"
 if "%~1"=="" goto usage
 "%PYTHON%" "%APP_DIR%studio_loop.py" %*

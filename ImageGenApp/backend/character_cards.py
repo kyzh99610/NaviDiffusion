@@ -24,7 +24,7 @@ CARDS_DIR = SETTINGS_DIR / "characters"
 _BODY_WORDS = ("hair", "eyes", "bangs", "ahoge", "ears", "tail", "horns", "wings", "mole", "freckles",
                "sidelocks", "eyebrows", "fang", "skin", "halo", "pupils", "eyelashes")
 # a signature hair pin is part of the look, but taggers miss small ornaments (one character LoRA's training captions
-# have "butterfly hair ornament" in 58 % of the images): these tags count from half the images, not 60 %
+# have "star hair ornament" in 58 % of the images): these tags count from half the images, not 60 %
 _ACCESSORY_WORDS = ("hair ornament", "hairclip", "hair clip", "hairpin", "hair pin", "hair flower", "hair bow",
                     "hair ribbon", "hairband", "hair bell", "hair stick")
 # words that name clothing (used to name outfits after their most telling pieces)

@@ -1,7 +1,7 @@
 """
 polish.py — ✨ Polish: one click sets the detail passes (hires fix, face, eye) to the recipe for the kind of picture.
 
-Where the recipes come from (AGENTS.md "Fifth-session round"): round 4 measured what each pass does at each face size (face detail does
+Where the recipes come from (docs/ENGINEERING-LOG.md "Fifth-session round"): round 4 measured what each pass does at each face size (face detail does
 nothing once the face is ≥ 25 % of the width, equals hires 1.5× at 14–20 %, and hires 1.5× + face detail is best at ≤ 8 %; hires alone rescues
 a 14 % face as well as the face pass, so they are not stacked there); round 5 re-measured the face denoise per face width and the eye pass
 (eye-only prompt, denoise 0.4). The hand pass is left out of the framing recipes: at 0.35 it cleans texture but never fixed a finger count (round 30 added opt-in '— hands' entries: one pass at 0.7 with the hand-only prompt fixes ~2 of 5 broken hands without touching good ones). The planned per-recipe chain
@@ -49,18 +49,18 @@ RECIPES: dict[str, dict] = {
     # face sharpness x0.98, eye energy x0.98, nothing by eye; hires denoise 0.40 instead of 0.45 was slightly worse at both step counts: CCIP -0.004, sharpness -6 to -8 %)
     "Full body":   dict(hires_on=True, hires_scale=1.5, hires_denoise=0.45, hires_steps=8, hires_upscaler="Lanczos",
                         fd_on=False, hd_on=False, ed_on=True, ed_denoise=0.4),
-    # face <= 8 %: hires 1.5x + face detail is best (+3.4 identity, the pin comes back); the face pass raises its own denoise for small faces. 14 hires steps, not 8 (round 9, 3 seeds, hassakuXL,
+    # face <= 8 %: hires 1.5x + face detail is best (+3.4 identity, the pin comes back); the face pass raises its own denoise for small faces. 14 hires steps, not 8 (round 9, 3 seeds, illustriousA,
     # a 2 x 2 of hires steps 14 | 8 x eye steps 10 | 8: eye energy x1.00 / 0.98 / 0.74 / 0.75 - it is the hires step count that decides, the eye pass's 8 steps cost nothing; identity and face sharpness were equal,
     # the eyes ~25 % softer and visibly so in 2 of 3 pictures; 8 steps saved 23 % of the chain)
     "Wide shot":   dict(hires_on=True, hires_scale=1.5, hires_denoise=0.45, hires_steps=14, hires_upscaler="Lanczos",
                         fd_on=True, fd_denoise=0.35, hd_on=False, ed_on=True, ed_denoise=0.4),
-    # round 14 (hassakuXL + waiIllustrious, 3 seeds each, 832x1216): the Full body chain + Real-ESRGAN 2x right before the eye pass (the picture comes out 2496x3648): the eyes get twice the pixels,
-    # eye detail at the same display size x7 (Laplacian energy of the eye boxes at 144 px), face sharpness x1.7, CCIP +0.004, red eyes +0.025, pin -0.06 / +0.02 (hassaku / wai), whole-picture
+    # round 14 (two Illustrious checkpoints, 3 seeds each, 832x1216): the Full body chain + Real-ESRGAN 2x right before the eye pass (the picture comes out 2496x3648): the eyes get twice the pixels,
+    # eye detail at the same display size x7 (Laplacian energy of the eye boxes at 144 px), face sharpness x1.7, CCIP +0.004, green eyes +0.025, pin -0.06 / +0.02 (checkpoint A / B), whole-picture
     # high-frequency energy x1.9 (crisper linework); +49 % time. Lanczos 2x + the eye pass is free (x0.99 time) but only x2 eye energy; 2x + tiled SD detail 0.3 was slower (x2.7) and softer.
     "Full body — max detail": dict(hires_on=True, hires_scale=1.5, hires_denoise=0.45, hires_steps=8, hires_upscaler="Lanczos",
                                    fd_on=False, hd_on=False, ed_on=True, ed_denoise=0.4, md_on=True),
-    # round 15 (hassakuXL, 3 seeds, 1216x832, faces 107-129 px): the Wide shot chain + Real-ESRGAN 2x before the eye pass (3648x2496): eye detail at the same display size x8.5 (Laplacian energy
-    # at 144 px: 3.9 -> 33.7), face sharpness x3.0, CCIP +0.020 (z +1.0), red eyes +0.032, WD14 pin -0.05 (the clip is intact by eye), whole-picture line energy x1.7; x1.29 time (USB-C regime:
+    # round 15 (illustriousA, 3 seeds, 1216x832, faces 107-129 px): the Wide shot chain + Real-ESRGAN 2x before the eye pass (3648x2496): eye detail at the same display size x8.5 (Laplacian energy
+    # at 144 px: 3.9 -> 33.7), face sharpness x3.0, CCIP +0.020 (z +1.0), green eyes +0.032, WD14 pin -0.05 (the clip is intact by eye), whole-picture line energy x1.7; x1.29 time (USB-C regime:
     # the 2x stage 63-94 s, the eye pass 18-31 s). The plain Wide shot's eyes are ~20 px each: the cleanup pass has nothing to draw on; by eye A is blurred, W crisp.
     "Wide shot — max detail": dict(hires_on=True, hires_scale=1.5, hires_denoise=0.45, hires_steps=14, hires_upscaler="Lanczos",
                                    fd_on=True, fd_denoise=0.35, hd_on=False, ed_on=True, ed_denoise=0.4, md_on=True),
@@ -75,7 +75,7 @@ RECIPES: dict[str, dict] = {
 # time of the whole recipe relative to the plain picture (RX 6800M, SDXL 832x1216, AYS 12 + PAG 2 ~30 s): the measured pieces added up —
 # hires 1.5x ~80 s at 14 steps (round 8: 8 steps give the same picture, ~46 s), face pass ~20 s, eye pass ~13 s at 10 steps (8 steps ~10 s) (laptop heat-soaked: a cool one is faster).
 # Round 8, stage seconds under cool 1.5 (Turbo, 1 plain base = 60 s): the Full body chain 222 s with 14 + 10 steps, 168 s with hires 8 (0.76x), 165 s with hires 10 + eyes 8.
-# Round 9 (Manual / AC, cool 1.5), whole chain / the plain base of the same seed: Full body 8 + 8 steps 2.7x (hassakuXL's round-8 chain 2.8x), 14 + 10 steps 3.8x; Wide shot 8 + 8 3.25-3.57x, 14 hires + 8 eye steps 4.1-4.6x (mean 4.35).
+# Round 9 (Manual / AC, cool 1.5), whole chain / the plain base of the same seed: Full body 8 + 8 steps 2.7x (illustriousA's round-8 chain 2.8x), 14 + 10 steps 3.8x; Wide shot 8 + 8 3.25-3.57x, 14 hires + 8 eye steps 4.1-4.6x (mean 4.35).
 TIME_FACTOR = {"Portrait": 1.3, "Portrait — hires": 4.3, "Cowboy shot": 1.3, "Cowboy shot — hires": 4.3, "Full body": 3.0, "Wide shot": 4.5, "Full body — max detail": 4.5, "Wide shot — max detail": 5.8, "Cowboy shot — hands": 2.0, "Full body — hands": 3.7}
 
 # framing tags, widest first (a prompt with several takes the widest); no tag at all → the middle recipe

@@ -11,7 +11,7 @@ setlocal EnableDelayedExpansion
 
 set "APP_DIR=%~dp0"
 set "REPO_DIR=%APP_DIR%..\"
-set "PYTHON_DIR=%REPO_DIR%python-3.10"
+set "PYTHON_DIR=%REPO_DIR%python-3.12"
 set "PYTHON=%PYTHON_DIR%\python.exe"
 
 :: -- Parse command-line flags (first: the GPU choice decides the runtime) -------
@@ -87,6 +87,10 @@ if exist "%APP_DIR%backend\__pycache__" rd /s /q "%APP_DIR%backend\__pycache__" 
 if not exist "%PYTHON%" (
     if exist "!REPO_DIR!python-rocm\Scripts\python.exe" (
         set "PYTHON=!REPO_DIR!python-rocm\Scripts\python.exe"
+    ) else if exist "%REPO_DIR%python-3.10\python.exe" (
+        echo [ERROR] This version runs on Python 3.12 and your copy still has the old Python 3.10.
+        echo         Run installer\setup.bat once. Your models, settings and pictures stay where they are.
+        goto :fail
     ) else (
         echo [WARN] Bundled Python not found, falling back to system python
         set "PYTHON=python"

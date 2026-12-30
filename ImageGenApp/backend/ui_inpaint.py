@@ -77,7 +77,7 @@ def build_handlers(ns):
             return [], '<p style="color:#f38ba8;">❌ Paint over the accessory you want to replace.</p>', \
                 gr.update(), gr.update(), gr.update()
         if not item:
-            return [], '<p style="color:#f38ba8;">❌ Type what should be there instead (e.g. black butterfly hair ornament).</p>', \
+            return [], '<p style="color:#f38ba8;">❌ Type what should be there instead (e.g. gold star hair ornament).</p>', \
                 gr.update(), gr.update(), gr.update()
         image, fixed = ns._fit_init_image(image, max_side=2048)
         if fixed:

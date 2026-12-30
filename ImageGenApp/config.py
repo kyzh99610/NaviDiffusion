@@ -82,7 +82,7 @@ def _gpu_chosen() -> bool:
 def _dml_device_index(tdml, idx: int, chosen: bool) -> int:
     """torch-directml's number for this process. A chosen number is torch-directml's own (Settings maps a GPU to it by name); without a
     choice the first discrete GPU by name. On the 8700G bench HIP calls the RX 9070 XT 0 and torch-directml calls the 780M 0, so
-    `launch.bat --dml` (HIP's automatic pick, 0) and every plain python-3.10 process (the CPU test suite too) ran DirectML on the 780M."""
+    `launch.bat --dml` (HIP's automatic pick, 0) and every plain python-3.12 process (the CPU test suite too) ran DirectML on the 780M."""
     count = tdml.device_count()
     if chosen:
         return idx if 0 <= idx < count else 0

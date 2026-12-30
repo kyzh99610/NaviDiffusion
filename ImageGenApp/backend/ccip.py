@@ -3,7 +3,7 @@ ccip.py — CCIP (deepghs "Character Contrastive Image Pretraining"): anime char
 
 One 768-d feature per character picture; two pictures show the same character when their cosine is high (the model's own "difference" is exactly
 (1 − cos) / 2, "same character" below 0.1785). Unlike WD14's tagger feature it ignores outfit, pose and scene: her pictures in night / neon / sunset / lying
-poses score 0.040–0.045 difference to a handful of references, a girl with other hair and eyes 0.39 (round-5 calibration, AGENTS.md).
+poses score 0.040–0.045 difference to a handful of references, a girl with other hair and eyes 0.39 (round-5 calibration, docs/ENGINEERING-LOG.md).
 
 deepghs/ccip_onnx, ccip-caformer-24-randaug-pruned/model_feat.onnx — 150 MB, OpenRAIL, downloaded once on request (🧬 Learn her look) and checked against the
 pinned SHA-256. Nothing here downloads by itself.

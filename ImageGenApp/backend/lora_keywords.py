@@ -4,7 +4,7 @@ learned them, so the Generate tab can offer them as one-click chips.
 
 Sources, best first:
   1. Civitai sidecar (<file>.civitai.json → trainedWords): the creator's trigger words.
-     Often whole prompts ("mychar, red eyes, grey hair") — split into tags.
+     Often whole prompts ("mychar, green eyes, blonde hair") — split into tags.
   2. kohya training metadata in the .safetensors header: ss_tag_frequency (how many training
      images carried each caption tag) and ss_dataset_dirs (images per folder).
      coverage = images with the tag / training images. A tag present in ~every image is what
@@ -39,7 +39,7 @@ _GENERIC = {
 }
 
 
-# "white hair", "red eyes", "maid dress": attributes, not names — shown as chips, never as the trigger
+# "white hair", "green eyes", "maid dress": attributes, not names — shown as chips, never as the trigger
 _ATTRIBUTE_NOUNS = {"hair", "eyes", "dress", "skin", "breasts", "ears", "tail", "hairband", "gloves",
                     "thighhighs", "shirt", "skirt", "uniform", "background", "focus", "horns", "wings"}
 

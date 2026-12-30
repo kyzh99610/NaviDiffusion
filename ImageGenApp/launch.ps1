@@ -18,7 +18,7 @@ param(
 
 $AppDir   = $PSScriptRoot
 $RepoDir  = Split-Path $AppDir -Parent
-$PyDir    = Join-Path $RepoDir "python-3.10"
+$PyDir    = Join-Path $RepoDir "python-3.12"
 $Python   = Join-Path $PyDir "python.exe"
 
 # ── ZLUDA v6 (+ therock_sdk, or the system HIP SDK when therock_sdk is absent) ──
@@ -43,6 +43,10 @@ if (-not (Test-Path $Python)) {
     $NativeOnly = Join-Path $RepoDir "python-rocm\Scripts\python.exe"
     if (Test-Path $NativeOnly) {
         $Python = $NativeOnly
+    } elseif (Test-Path (Join-Path $RepoDir "python-3.10\python.exe")) {
+        Write-Host "[ERROR] This version runs on Python 3.12 and your copy still has the old Python 3.10." -ForegroundColor Red
+        Write-Host "        Run installer\setup.bat once. Your models, settings and pictures stay where they are."
+        exit 1
     } else {
         Write-Warning "Bundled Python not found, falling back to system python"
         $Python = "python"

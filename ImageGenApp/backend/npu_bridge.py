@@ -3,12 +3,12 @@ backend/npu_bridge.py
 Subprocess bridge for AMD XDNA NPU inference via VitisAI EP.
 
 Since the Ryzen AI SDK's onnxruntime-vitisai wheel requires Python 3.12 but
-our app runs on Python 3.10, we bridge the gap by calling the SDK's own
+our app has its own Python environment, we bridge the gap by calling the SDK's own
 environment (a uv venv since 1.9.0, a conda env before) via subprocess for
 NPU-specific ONNX sessions.
 
 Architecture:
-  Main process (Python 3.10)          NPU worker (Python 3.12 env)
+  Main process (the app)              NPU worker (Python 3.12 env)
   ┌─────────────────────────┐         ┌────────────────────────────┐
   │  SmartSplitPipeline     │  stdin  │  _npu_worker.py            │
   │  .encode_prompt()  ─────┼────────>│  reads ONNX path + tokens  │

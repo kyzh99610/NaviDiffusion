@@ -6,7 +6,7 @@ rem ZLUDA v6 + the HIP runtime backend\rocm_env.py picks for this GPU (therock_s
 
 set "APP_DIR=%~dp0"
 set "REPO_DIR=%APP_DIR%..\"
-set "PYTHON_DIR=%REPO_DIR%python-3.10"
+set "PYTHON_DIR=%REPO_DIR%python-3.12"
 set "PYTHON=%PYTHON_DIR%\python.exe"
 
 set "ZLUDA_EXE=%REPO_DIR%ZLUDA_v6\zluda\zluda.exe"

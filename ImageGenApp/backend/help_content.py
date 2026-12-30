@@ -435,7 +435,7 @@ def parameters_html() -> str:
              "4.7–7.4 / 255 before, 0.5–0.7 now; the hands are as good). The pass may touch up hand-shaped things (a ship's turret) — at low denoise they stay what they were. Face and "
              "hand passes use the evenly spaced version of your sampler (Karras / AYS at the same denoise "
              "changed almost nothing). Round 29 (an SDXL Illustrious checkpoint with a character LoRA, 24 hand-heavy cowboy shots: peace sign, reaching toward the viewer, looking back, arms up; 9 broken hands by eye, "
-             "rated blind): the hand pass now redraws with the same hand-only prompt as 🖐 (it used the whole scene before: from 0.5 up it drew stray objects into the hand's box — a hair-ornament butterfly, drops, once a tiny girl — "
+             "rated blind): the hand pass now redraws with the same hand-only prompt as 🖐 (it used the whole scene before: from 0.5 up it drew stray objects into the hand's box — a hair-ornament star, drops, once a tiny girl — "
              "in 6 of 44 crops, with the hand-only prompt in none) and fixed 5 of 9 broken hands at 0.35, 6 of 9 at 0.7 (the whole prompt: 4 of 9 at 0.35, 0.5 and 0.7); 13 of 13 good hands stayed good. "
              "The usual SDXL failure is the second hand — a mitten fist or a glove blob while the gesturing hand is fine (peace sign 3 of 6 pictures, reaching 3 of 6, looking back 2 of 5) — "
              "and 🖐 Re-draw hand does the job there: a plausible hand in 20 of 27 single tries (74 %), at least one in three tries for 8 of 9 hands; gesture words (“v, peace sign, index and middle finger raised …”) "
@@ -449,7 +449,7 @@ def parameters_html() -> str:
                  "手放在脸颊旁的那只手，框内画出整张脸的次数从 24 次中 4 次降到 0，另外 3 只手持平；更大的裁剪范围（手的 0.9 倍）更差，所以重画默认用 0.7。评分只有一个人且标准严格（“干净、手套和姿势不变”），请看两种设置的差别，不要看百分比。"
                  "伸进手部重绘范围的脸现在会从遮罩中扣除，手放在脸颊/下巴旁时不再重画她脸上的一部分（脸框内平均变化 4.7–7.4 / 255 → 0.5–0.7，手的效果相当）。脸/手重绘使用均匀步长版本的采样器。"
                  "第 29 轮（SDXL，Illustrious 系检查点 + 角色 LoRA，24 张手部较多的半身图：比耶、伸向镜头、回头、举手；人工挑出 9 只画坏的手，盲评）：手部重绘现在与 🖐 使用同一个只含手部的提示词"
-                 "（之前用整个场景的提示词：0.5 以上会往手的框里画出多余的东西——发饰蝴蝶、水滴、甚至一个小人——44 张裁剪图中 6 张，改用手部提示词后为 0 张），"
+                 "（之前用整个场景的提示词：0.5 以上会往手的框里画出多余的东西——发饰、水滴、甚至一个小人——44 张裁剪图中 6 张，改用手部提示词后为 0 张），"
                  "9 只坏手在 0.35 下修好 5 只，0.7 下 6 只（整个提示词：0.35 / 0.5 / 0.7 都是 4 只）；13 只好手全部保持完好。SDXL 常见的问题是另一只手——手势那只没问题，另一只变成连指拳或手套团块"
                  "（比耶 6 张中 3 张、伸手 6 张中 3 张、回头 5 张中 2 张），这时用 🖐 重画手部：27 次单次中 20 次得到合理的手（74 %），9 只手中 8 只在 3 次内至少有一次；"
                  "加手势词（“v, peace sign, 食指和中指竖起…”）没有帮助（同样 7 只手 71 % 对 81 %），先做 hires 只修好 9 只中的 3 只。只有一个评分者、9 只手：看方向，不要看数字。第 30 轮（五种最难姿势共 71 只手，18 只坏手，前后盲评；只含手部提示词、0.7、一次）：53 只好手没有变差，18 只坏手修好 8 只。重绘前每个框都会先确认：检测器也会框到前臂、手肘、髋部、鼻子和鞋子（第 29 轮 86 个框里有 7 个，分数 0.52–0.77，分数阈值分不开），对框和周围区域再检测一次，7 个都检测不到，而第 29 轮 12 只坏手全部能检测到（新样本 18 只里 14 只；其余是检测器在上下文中认不出的连指拳；首次检测分数 ≥ 0.75 且框不比脸小太多的也算确认）：7 个非手框 0 个被重绘，30 只坏手保留 29 只。高清修复的下拉框里有可选的“— 手部”方案。")],
@@ -519,10 +519,10 @@ def parameters_html() -> str:
              "(round 30, SDXL, 71 hands in the worst poses — reaching toward the viewer, peace sign, arms up, sitting cross-legged, hand on cheek — rated blind before / after): 0 of 53 good hands made worse, 8 of 18 broken ones (mitten fists, blobs) fixed "
              "in one pass, +~15 s per hand; 🖐 Re-draw hand with several tries fixes more (74 % per try). Boxes that are not hands (a forearm, a hip, a nose) are skipped by a second look. Auto picks the “— hands” entry when a cowboy-shot / full-body prompt names a gesture pose (v / peace sign, reaching, outstretched hand, arms up, hands up, waving). Under 🧍 pose control Auto takes the “— hands” entry for every cowboy-shot / full-body picture (the checkbox is read when you pick Auto or tick it; a pose raises the broken-hand rate from ~12 % to ~26-28 %; measured on 3 starter poses × 2 outfits × 2 seeds, 22 hands rated blind: the pass fixed 4 of 9 broken hands and made 1 of 13 good ones worse). Change any control afterwards. "
              "<b>Full body — max detail</b> (round 14) is the Full body recipe plus 🔬 Max detail: a Real-ESRGAN 2× of the finished picture right before the eye pass, so a full-body face's eyes (~70 px) are drawn on twice the pixels; "
-             "the picture comes out 2496×3648 instead of 1248×1824. Measured on hassakuXL and waiIllustrious, 3 seeds each, at the same display size: eye detail ×7 (Laplacian energy of the eye boxes), face sharpness ×1.7, the whole picture's "
+             "the picture comes out 2496×3648 instead of 1248×1824. Measured on two Illustrious checkpoints, 3 seeds each, at the same display size: eye detail ×7 (Laplacian energy of the eye boxes), face sharpness ×1.7, the whole picture's "
              "line energy ×1.9 (crisper), identity unchanged (CCIP +0.004), +49 % time, VRAM peak 10.3 of 12 GB with no spill; a plain Lanczos 2× before the eye pass is free but gives only ×2, a 2× + tiled SD detail pass 0.3 was 2.7× the time and softer. "
              "The checkbox is under the eye controls (Face & hand detail); the PNG is about 4× bigger (≈ 6 MB instead of 1.5 MB). "
-             "<b>Wide shot — max detail</b> (round 15) is the Wide shot chain plus the same 2× pass (3648×2496, ≈ 10 MB): a wide shot's eyes are ~20 px each, so the plain chain leaves them blurred. Measured on hassakuXL, "
+             "<b>Wide shot — max detail</b> (round 15) is the Wide shot chain plus the same 2× pass (3648×2496, ≈ 10 MB): a wide shot's eyes are ~20 px each, so the plain chain leaves them blurred. Measured on illustriousA, "
              "3 seeds, faces 107–129 px: eye detail ×8.5, face sharpness ×3, identity up (CCIP +0.02), the hair clip intact by eye, ×1.29 the time of the plain Wide shot.",
              _cn("高清修复上方的下拉框：人像 / 牛仔镜头 / 全身 / 远景（或“自动”，读取提示词里的构图标签）按构图一键填好高清修复、脸部与眼部重绘："
                  "人像和牛仔镜头只重绘眼睛（脸宽 ≥ 约 24%，脸部重绘无效），全身 高清修复 1.5×+眼，远景 高清修复 1.5×+脸+眼；提示条显示约为普通出图的几倍时间（约 1.3× / 1.3× / 3.0× / 4.5×）。<b>Cowboy shot — hires</b>（第 52 轮）在眼部重绘前加一次 Real-ESRGAN 高清修复 1.5×（重绘幅度 0.42，12 步）：16 个场景的盲测中有 15 个更受青睐，脸部像素约为 1.5 倍，身份不变，耗时约为普通出图的 4.3 倍。Auto 对牛仔镜头和没有构图标签的提示会选它；想要快速的只修眼版本请选 Cowboy shot。眼部重绘用 8 步（与 10 步相比，同一张图上没有差别），全身的高清修复用 8 步（与 14 步相比：身份不变，约省四分之一时间；"
@@ -535,14 +535,14 @@ def parameters_html() -> str:
                  "构图方案不含手部重绘（0.35 只改善纹理，不能修正手指数）；可选的“牛仔镜头 — 手部”和“全身 — 手部”再加一次 0.7 的手部重绘（只含手部的提示词；第 30 轮，SDXL，最难的姿势——伸手、比耶、举手、盘腿坐、托腮——共 71 只手，前后盲评）："
                  "53 只好手没有变差，18 只坏手（连指拳、团块）一次修好 8 只，每只手约多 15 秒；用 🖐 重画手部多试几次更好（每次 74 %）。不是手的框（前臂、髋部、鼻子）会被二次检测跳过。之后仍可调整任何控件。"
                  "“全身 — 最大细节”（第 14 轮）= 全身方案 + 🔬 最大细节：在眼部重绘之前把成图用 Real-ESRGAN 放大 2×，让全身脸的眼睛（约 70 像素）有两倍像素可画；图片变为 2496×3648（原 1248×1824）。"
-                 "实测（hassakuXL 与 waiIllustrious 各 3 个种子，相同显示尺寸）：眼部细节 ×7，脸部清晰度 ×1.7，整图线条能量 ×1.9（更利落），相似度不变（CCIP +0.004），耗时 +49%，显存峰值 10.3/12 GB 无溢出；"
+                 "实测（两个 Illustrious 模型 各 3 个种子，相同显示尺寸）：眼部细节 ×7，脸部清晰度 ×1.7，整图线条能量 ×1.9（更利落），相似度不变（CCIP +0.004），耗时 +49%，显存峰值 10.3/12 GB 无溢出；"
                  "仅用 Lanczos 2× 再重绘眼睛免费但只有 ×2，2× 加分块 SD 细节 0.3 慢 2.7 倍且更软。复选框在“脸与手细节”里眼部控件下方；PNG 约大 4 倍（约 6 MB，原 1.5 MB）。"
                  "“远景 — 最大细节”（第 15 轮）= 远景方案 + 同样的 2× 步骤（3648×2496，约 10 MB）：远景里每只眼睛只有约 20 像素，普通方案会把眼睛留得很糊。"
-                 "实测（hassakuXL，3 个种子，脸宽 107–129 像素）：眼部细节 ×8.5，脸部清晰度 ×3，相似度提高（CCIP +0.02），发饰肉眼完好，耗时为普通远景的 1.29 倍。")],
+                 "实测（illustriousA，3 个种子，脸宽 107–129 像素）：眼部细节 ×8.5，脸部清晰度 ×3，相似度提高（CCIP +0.02），发饰肉眼完好，耗时为普通远景的 1.29 倍。")],
             ["🧹 Negative hygiene",
              "Settings → Negative hygiene (on by default) cleans the negative against the prompt before each picture (after wildcards are resolved). "
              "A negative tag whose words are all in one prompt tag and that names that tag's head word is left out: \"long hair\" when the prompt says "
-             "\"very long hair\", \"hair ornament\" against \"butterfly hair ornament\". A qualified tag stays: \"exposed …\" when the prompt says "
+             "\"very long hair\", \"hair ornament\" against \"star hair ornament\". A qualified tag stays: \"exposed …\" when the prompt says "
              "\"covered …\", \"black hair\" against \"black hair streak\". A few aliases count too: \"blurry\" against \"depth of field\" / \"bokeh\", "
              "\"see-through\" against \"sheer\"; add your own in settings/neg_conflicts.json as {\"negative tag\": [\"prompt tag\", …]}. "
              "A tag written twice is kept once at its strongest weight, inside weighted groups too. The prompt's own repeats run once as well, where the "
@@ -556,7 +556,7 @@ def parameters_html() -> str:
              "(Send to Generate says so for a repeated prompt tag).",
              _cn("设置 → Negative hygiene（默认开启）会在每张图之前、通配符展开之后，按正向提示清理负面提示："
                  "负面标签的所有词都包含在某个正向标签里、且包含该标签的中心词时会被去掉——例如正向写 \"very long hair\" 时去掉负面的 \"long hair\"，"
-                 "正向写 \"butterfly hair ornament\" 时去掉 \"hair ornament\"。带限定词的会保留：正向写 \"covered …\" 时保留负面的 \"exposed …\"，"
+                 "正向写 \"star hair ornament\" 时去掉 \"hair ornament\"。带限定词的会保留：正向写 \"covered …\" 时保留负面的 \"exposed …\"，"
                  "\"black hair streak\" 不会去掉 \"black hair\"。少量同义项也算冲突：\"blurry\" 对 \"depth of field\" / \"bokeh\"，\"see-through\" 对 \"sheer\"；"
                  "可在 settings/neg_conflicts.json 里自行添加 {\"负面标签\": [\"正向标签\", …]}。重复的负面标签只保留权重最强的一个（权重分组内也一样）。"
                  "正向提示词里重复的标签也只用一次：放在它第一次出现的位置，取最强的权重（输入框里保持你写的样子）。重复写不等于加强，要加强就写一个权重，例如 (tag:1.2)。"
@@ -702,14 +702,14 @@ def parameters_html() -> str:
             ["🎨 Colour strength (Generate tab, under Quality boosters)",
              "A post-hoc colour scale of the FINISHED picture, for pictures that are too saturated without losing the character: 1 = as drawn (the default: nothing changes for anyone), 0.8 = 20 % less colour, 0.7 = 30 %, 0.5 = the floor (muted, going grey). "
              "It scales the CIE-LAB chroma of every pixel and leaves the lightness alone, so lines, shading and contrast stay as drawn and skin / hair / fabric keep their hue (they only get paler). It runs once, after every pass (hires, face, hand, max detail, eyes), "
-             "so no pass ever reads a scaled picture. Measured on 16 pictures of one recipe (waiIllustrious + a character LoRA at 0.8, 8 outfits × 2 seeds; the mean HSV saturation against the unscaled picture): −7.7 / −15.5 / −23.6 % at 0.9 / 0.8 / 0.7, "
+             "so no pass ever reads a scaled picture. Measured on 16 pictures of one recipe (illustriousB + a character LoRA at 0.8, 8 outfits × 2 seeds; the mean HSV saturation against the unscaled picture): −7.7 / −15.5 / −23.6 % at 0.9 / 0.8 / 0.7, "
              "lightness unchanged (−0.08 L), the character-identity score (CCIP) unchanged (+0.001 ± 0.003, her own spread is ± 0.02). An RGB (Color enhance) scale cuts the same but darkens (−0.3 L); an HSV scale cuts more but lightens (+1.6 to +2.5 L) and turns red fabric pink. "
              "The prompt-side levers cut much less on the same pictures: negative tags (oversaturated, vivid colors, high contrast, saturated colors) −3 %, CFG 5 instead of 6 −7 % (CCIP −0.003), PAG 1 instead of 2 −4 % (CCIP −0.007). "
              "It is recorded (`colour` in the imagegen record, \"Colour strength: 0.8\" in the text), restored by PNG Info → Send to Generate (a record without it sets the slider back to 1), and kept by X/Y, Auto-Loop and the outfit batch. "
              "The inpaint buttons (🖌 / 🦋 / 🖐) and 🔬 Sharpen eyes work on a saved picture and do not apply it: set it on the Generate run that makes the final picture.",
              _cn("生成页「质量增强」下方：对“成图”做事后的颜色强度缩放，让画面不那么饱和而不伤角色。1 = 原样（默认，对任何人都没有改变），0.8 = 颜色少 20%，0.7 = 少 30%，0.5 = 下限（发灰）。"
                  "它缩放每个像素的 CIE-LAB 色度而不动亮度，所以线条、明暗、对比度保持原样，肤色、发色、布料色相不变（只是变淡）。只在所有步骤（高清修复、脸 / 手 / 眼重绘、最大细节）之后运行一次，因此任何步骤都不会读到被缩放的图片。"
-                 "在同一方案的 16 张图上测得（waiIllustrious + 一个角色 LoRA 0.8，8 套服装 × 2 个种子，HSV 平均饱和度相对原图）：0.9 / 0.8 / 0.7 分别 −7.7 / −15.5 / −23.6 %，亮度不变，角色相似度（CCIP）不变（+0.001 ± 0.003）。RGB 缩放同样降色但变暗，HSV 缩放降得更多但变亮且红色布料发粉。"
+                 "在同一方案的 16 张图上测得（illustriousB + 一个角色 LoRA 0.8，8 套服装 × 2 个种子，HSV 平均饱和度相对原图）：0.9 / 0.8 / 0.7 分别 −7.7 / −15.5 / −23.6 %，亮度不变，角色相似度（CCIP）不变（+0.001 ± 0.003）。RGB 缩放同样降色但变暗，HSV 缩放降得更多但变亮且红色布料发粉。"
                  "提示词一侧的手段效果小得多：负面词（oversaturated, vivid colors, high contrast, saturated colors）约 −3 %，CFG 5 代替 6 约 −7 %（CCIP −0.003），PAG 1 代替 2 约 −4 %（CCIP −0.007）。"
                  "它会写入记录（imagegen 记录里的 colour，文本里的“Colour strength: 0.8”），PNG Info → Send to Generate 会恢复（记录里没有则滑块回到 1），X/Y、自动循环和服装批量都会带上。局部重绘按钮（🖌 / 🦋 / 🖐）和 🔬 Sharpen eyes 处理的是已保存的图片，不会应用它：请在生成最终图片的那一次设置。")],
             ["🧍 Pose control (Generate tab, under Colour strength)",
@@ -749,7 +749,7 @@ def parameters_html() -> str:
              "(they are loaded for the job and stay loaded). If its checkpoint is not installed, or the picture has no record, the loaded model is used and the result says so (the eyes may look a little different). "
              "Refused with a message, nothing saved: no face found, a 2× result over 64 MP, a picture that already is max detail, a Pony-family model (the eye pass softens it). "
              "It lives on the Upscale tab rather than PNG Info because the result is an upscaled picture and that tab already carries the picture's record forward; PNG Info stays a viewer. "
-             "Measured on six full-body pictures of one character (hassakuXL ×5, waiIllustrious ×1; 4 from before the Max detail option): eye detail ×6.2 at the same display size, face sharpness ×1.9, "
+             "Measured on six full-body pictures of one character (illustriousA ×5, illustriousB ×1; 4 from before the Max detail option): eye detail ×6.2 at the same display size, face sharpness ×1.9, "
              "identity unchanged (CCIP +0.007), 1–2.5 min per picture on the full-power laptop (a checkpoint switch adds ~1 min). The result is saved next to the others with the record updated "
              "(Max detail + Eye detail), so PNG Info → Send to Generate shows it. "
              "<b>For a whole folder:</b> under “Batch — upscale a whole folder” the button 🔬 Sharpen eyes for every picture in this folder does the same for each PNG / JPG / WebP "
@@ -763,7 +763,7 @@ def parameters_html() -> str:
                  "以及（已安装时）生成它的底模与 LoRA（任务期间加载，之后保持加载）。底模未安装或图片没有记录时用当前已加载的模型并在结果里提示（眼睛可能略有不同）。"
                  "以下情况会给出提示且不保存：没有找到人脸、2× 结果超过 64 MP、图片已是最大细节、Pony 系模型（眼部重绘会让它变软）。"
                  "放在“放大”页而不是 PNG Info，因为结果是一张放大后的图，而该页本来就会沿用图片的记录；PNG Info 只负责查看。"
-                 "实测 6 张同一角色的全身图（hassakuXL ×5、waiIllustrious ×1；4 张来自最大细节选项之前）：眼部细节 ×6.2（相同显示尺寸），脸部清晰度 ×1.9，相似度不变（CCIP +0.007），"
+                 "实测 6 张同一角色的全身图（illustriousA ×5、illustriousB ×1；4 张来自最大细节选项之前）：眼部细节 ×6.2（相同显示尺寸），脸部清晰度 ×1.9，相似度不变（CCIP +0.007），"
                  "满功率笔记本上每张 1–2.5 分钟（切换底模约多 1 分钟）。结果与其他图一起保存，记录已更新（最大细节 + 眼部重绘），可在 PNG Info → 发送到 Generate 里看到。"
                  "整个文件夹：在“批量——放大整个文件夹”下的按钮“🔬 对此文件夹的每张图修复眼睛”对每张 PNG / JPG / WebP 做同样的事，结果写入 outputs/sharpened_<文件夹>/（原图不动）。"
                  "每张图之前过热会先暂停；同一底模的图会放在一起处理以减少切换；做不了的会带原因跳过：没有人脸、2× 结果超过 64 MP、已是最大细节、Pony 系模型；没有记录的图用已加载的模型并在摘要里说明。"
@@ -774,7 +774,7 @@ def parameters_html() -> str:
              "Paint over any area and describe what should be there; only that area is redrawn, at native "
              "resolution, with your model, LoRAs and seed. Good for small things — measured: to swap a hair "
              "ornament use 🦋 Swap (paint over the whole old one — what is outside the paint stays —, type the new one: a single pass at denoise 1.0 with a hair-only prompt — at 0.9–0.95 the old shape still shows through as lace, 0.75–0.85 gives a hybrid; it also adds earrings and a choker — paint the lobe / the neck band — and a hat if you paint the WHOLE hat, its crown above the head too: a mask over the hair only gives no hat), an expression ~0.5 "
-             "deepens a smile and ~0.65–0.8 opens a closed mouth (waiIllustrious opens it at ~0.5). It uses the evenly spaced version of your sampler so "
+             "deepens a smile and ~0.65–0.8 opens a closed mouth (illustriousB opens it at ~0.5). It uses the evenly spaced version of your sampler so "
              "denoise means what it says, and the Steps value is what runs at any denoise (as in A1111). A garment recolour can't be done this way (up to 0.95 the colour stays, "
              "1.0 over a body-sized area draws a new figure) — use same seed + edited prompt.",
              _cn("涂抹要修改的区域并描述内容，仅重绘该区域。适合小物件（换发饰请用 🦋 Swap：涂抹旧饰品、输入新饰品，降噪 1.0、仅用发型提示词；0.9–0.95 旧饰品的线条仍会隐约残留；表情约 0.5 微调、约 0.65–0.8 张嘴）；"
@@ -1019,7 +1019,7 @@ def lora_training_html() -> str:
              "Use the character name or an invented word. Prepended to every caption.",
              _cn("一个唯一的关键词用来激活LoRA。使用角色名或自创词。会自动添加到每个标注前面。")],
             ["Character captions / 角色标注",
-             _code("mychar, 1girl, red eyes, grey hair, long hair, dress, standing, park") +
+             _code("mychar, 1girl, green eyes, blonde hair, long hair, dress, standing, park") +
              "<br>List the trigger, then visual features, then scene/pose/background.",
              _cn("先写触发词，再写视觉特征（发色、眼色、服装），最后写场景/姿势/背景。")],
             ["Style captions / 风格标注",
@@ -1037,10 +1037,10 @@ def lora_training_html() -> str:
     )
     h += _tip("<b>Trait tags in the captions stay tied to those tags, not to the trigger.</b> The WD14 auto-tagger writes the trigger first and then every tag it sees — hair colour, eye colour, "
               "the ornament — so after training the trigger word alone does <em>not</em> bring them back. Measured (16 pictures of one character, 800 steps): a prompt with only the trigger drew "
-              "black-haired girls like the model without the LoRA; trigger + her core tags (grey hair, red eyes, long hair, the hair ornament) at LoRA weight 1.0 drew her (face similarity 0.94 against 0.77 for the same prompt without the LoRA), "
+              "black-haired girls like the model without the LoRA; trigger + her core tags (blonde hair, green eyes, long hair, the hair ornament) at LoRA weight 1.0 drew her (face similarity 0.94 against 0.77 for the same prompt without the LoRA), "
               "with her black ornament instead of the model's coloured butterflies. So either put the core tags in the prompt (the 🗝 keyword chips under the LoRA slot do it: ✨ Add character tags), or <em>delete</em> the tags that "
               "describe her from every caption so the trigger has to carry them — Train tab → Step 3, <b>Let the trigger carry the character</b> (off by default) does the second for you at Prepare: it leaves out of every caption the tags present in at least N % of the captions (the caption files are not changed). "
-              "Measured on the same 16 pictures and 800 steps (SD 1.5, 4 seeds, face similarity to her references, CCIP): trigger-only prompt 0.41 without the option, <b>0.67–0.73 with it at N = 80</b> (grey hair in 3 of 4 pictures instead of 0 of 4; the eyes still unreliable, her ornament drawn as a plain ribbon, one picture still black-haired); "
+              "Measured on the same 16 pictures and 800 steps (SD 1.5, 4 seeds, face similarity to her references, CCIP): trigger-only prompt 0.41 without the option, <b>0.67–0.73 with it at N = 80</b> (blonde hair in 3 of 4 pictures instead of 0 of 4; the eyes still unreliable, her ornament drawn as a plain ribbon, one picture still black-haired); "
               "trigger + her core tags 0.87–0.94 without the option, 0.86 with it. The option also leaves out scene tags the pictures share (standing, smile, full body: 17 of ~40 tags at N = 80), so the LoRA draws those by default. Lower N leaves out more. "
               "<br>" + _cn("标注里的特征标签（发色、眼色、饰品）会和这些标签本身绑定，而不是和触发词绑定：WD14 自动打标会把它们都写进标注，所以训练后只写触发词不会还原这些特征。"
                           "实测（同一角色 16 张图、800 步）：只写触发词时画出的是黑发女孩，和不加 LoRA 一样；触发词 + 核心标签（灰发、红眼、长发、发饰）、LoRA 权重 1.0 时画出了她本人。"
@@ -1081,12 +1081,12 @@ def lora_training_html() -> str:
              "automatic: base model in fp16, LoRA in fp32",
              "The trainer used to hold the base model in fp32 (an SDXL UNet alone is 10.3 GB): on a 12 GB RX 6800M it spilled into shared memory, 3 steps in 14 minutes. For an SDXL model on a GPU under 20 GB it now keeps the frozen base "
              "(UNet, text encoders) in fp16, the LoRA parameters in fp32, runs the forward passes under fp16 autocast and scales the loss (a step with a non-finite gradient is skipped and the scale halved). Measured on the 12 GB card "
-             "(waiIllustrious, 16 pictures, rank 16, 640 steps): peak 10.0 GB of VRAM with nothing in shared memory, about 6 s per step (63 min including the pauses of Power-limited mode), Prepare ~7 min, the loss finite throughout. "
+             "(illustriousB, 16 pictures, rank 16, 640 steps): peak 10.0 GB of VRAM with nothing in shared memory, about 6 s per step (63 min including the pauses of Power-limited mode), Prepare ~7 min, the loss finite throughout. "
              "The result carries the character at weight 1.0: face similarity to her references (CCIP) 0.95 against 0.80 for the same prompt without the LoRA and 0.87 for a downloaded character LoRA; by eye her own ornament instead of the model's coloured butterflies. "
              "A GPU under 11 GB is warned (SD 1.5 trains in ~7 GB). Prepare also refuses a model load that would not fit into free memory (RAM + page file) instead of crashing, and the base model is released from memory when a training ends. "
              "On the full-power charger the same training runs ~3.3–3.8 s per step (1,000 steps ≈ 55–68 min, about 3–11 min of it paused for heat; 11 GB of VRAM at the tallest picture shapes). On a slow USB-C charger the battery fell ~50 % per hour of SDXL training (100 → 53 % in 58 minutes): train an SDXL LoRA at home, plugged in properly. "
              + _cn("训练器以前用 fp32 加载底模（SDXL 的 UNet 单独就 10.3 GB）：在 12 GB 的 RX 6800M 上会溢出到共享内存，14 分钟只能训练 3 步。现在对显存小于 20 GB 的显卡上的 SDXL 模型，冻结的底模（UNet、文本编码器）使用 fp16，LoRA 参数使用 fp32，前向在 fp16 autocast 下运行并对损失做缩放（梯度含非有限值的步会被跳过并将缩放减半）。"
-                   "在 12 GB 显卡上实测（waiIllustrious，16 张图，rank 16，640 步）：显存峰值 10.0 GB，共享内存无占用，每步约 6 秒（含“Power-limited”模式的暂停共 63 分钟），准备阶段约 7 分钟，损失始终有限。权重 1.0 时能还原角色：脸部与参考图的相似度（CCIP）0.95，不加 LoRA 为 0.80，下载的角色 LoRA 为 0.87；肉眼可见她自己的发饰而不是模型的彩色蝴蝶。"
+                   "在 12 GB 显卡上实测（illustriousB，16 张图，rank 16，640 步）：显存峰值 10.0 GB，共享内存无占用，每步约 6 秒（含“Power-limited”模式的暂停共 63 分钟），准备阶段约 7 分钟，损失始终有限。权重 1.0 时能还原角色：脸部与参考图的相似度（CCIP）0.95，不加 LoRA 为 0.80，下载的角色 LoRA 为 0.87；肉眼可见她自己的发饰而不是模型的彩色星形发饰。"
                    "显存低于 11 GB 会给出警告（SD 1.5 约需 7 GB）。准备阶段若可用内存（内存 + 页面文件）装不下模型会拒绝加载而不是崩溃；训练结束后底模会从内存中释放。满功率充电器下同样的训练每步约 3.3–3.8 秒（1000 步约 55–68 分钟，其中 3–11 分钟为散热暂停；最高的图片形状下显存约 11 GB）。USB-C 慢速充电器下 SDXL 训练每小时耗电约 50%（58 分钟内从 100% 降到 53%）：请在家里插好电源训练 SDXL LoRA。")],
             ["Target layers / 目标层",
              "attn (fast)<br>full (thorough)",

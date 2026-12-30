@@ -393,7 +393,7 @@ def detect_faces(image: Image.Image, mode: str = "auto", max_faces: int = 4,
 
 
 def size_aware_denoise(denoise: float, face_px: float) -> float:
-    """Face-pass denoise for a face `face_px` wide. Measured on hassakuXL 832×1216 / 1216×832, identity (0 = generic look-alike, 1 = her on a
+    """Face-pass denoise for a face `face_px` wide. Measured on illustriousA 832×1216 / 1216×832, identity (0 = generic look-alike, 1 = her on a
     portrait) paired against 0.35 on the same pictures: round 4 — a ~50 px face (wide shot) +2.0 at 0.35 but +2.6 at 0.65, and 0.8 turned a
     tiny face into somebody else; round 5 — 62–90 px (n 4) 0.55 +0.48 ± 0.14 (the old blend to 0.35 at 110 px: +0.32), 90–130 px (n 8) 0.55
     +0.21 ± 0.09 / 0.65 +0.31 ± 0.14 (the old rule left them at 0.35: +0.02), ≥ 130 px (n 3) no difference; at ≤ 104 px the hair pin came back more
@@ -576,7 +576,7 @@ def hand_detail(sdp, image: Image.Image, prompt: str, negative: str = "", *, den
         ImageDraw.Draw(mask).rounded_rectangle([x1 - mx, y1 - my, x2 + mx, y2 + my],
                                                radius=max(2, min(hw, hh) // 4), fill=255)
         # round 29: the hand-only prompt of the 🖐 re-draw (quality + subject + hand / held-object / sleeve tags + the hand words), not the whole scene: with the whole prompt the pass drew
-        # stray objects into the hand's box from 0.5 up (a hair-ornament butterfly, drops, once a tiny girl: 6 of 44 crops at 0.5 / 0.7), with the hand-only prompt none (0 of 44) and it
+        # stray objects into the hand's box from 0.5 up (a hair-ornament star, drops, once a tiny girl: 6 of 44 crops at 0.5 / 0.7), with the hand-only prompt none (0 of 44) and it
         # fixed 5 / 6 of 9 broken SDXL hands at 0.35 / 0.7 (the whole prompt: 4 of 9 at 0.35, 0.5 and 0.7); good hands came through 13 of 13 either way
         hp = hand_prompt_from(prompt)
         p = f"{hp}, {hand_prompt}" if hand_prompt else hp
@@ -687,8 +687,8 @@ _EYE_KEEP = re.compile(r"eye|pupil|iris|lash|tsurime|jitome|tareme|sanpaku|heter
                        r"@_@|\+_\+|\^_\^|>_<|=_=|;_;|o_o|0_0|x_x|"
                        r"squint|glar|sleepy|drowsy|heavy-lidded" + _or(_EYE_X), re.I)   # (the kaomoji are eyes too; round 29: so are the lid states that have no 'eye' in their name)
 EYE_DETAIL_WORDS = "detailed eyes, beautiful detailed eyes, eyelashes, detailed pupils, iris detail"
-# "detailed pupils" alone drew bold outlined slit pupils (one checkpoint 4 of 4, Pony, some hassakuXL). With "round pupils" in the prompt and
-# "slit pupils, cat eyes" in the negative the pupils stay round and the iris keeps its shading (8 pictures, 3x crops; hassakuXL's eye sharpness over
+# "detailed pupils" alone drew bold outlined slit pupils (one checkpoint 4 of 4, Pony, some illustriousA). With "round pupils" in the prompt and
+# "slit pupils, cat eyes" in the negative the pupils stay round and the iris keeps its shading (8 pictures, 3x crops; illustriousA's eye sharpness over
 # the untouched base 1.12 -> 1.01) — unless the prompt asks for a pupil shape itself (slit / heart-shaped / @_@ …): then the pass leaves it alone.
 EYE_ROUND = "round pupils"
 EYE_ROUND_NEGATIVE = "slit pupils, cat eyes"
@@ -794,12 +794,12 @@ def eye_detail(sdp, image: Image.Image, prompt: str, negative: str = "", *, deno
 
 
 # ── Swap a hair accessory ─────────────────────────────────────────────────────
-# 🖌 Inpaint over an old ornament at 0.9–0.95 leaves its lattice showing as lace (round 6: a butterfly in 8 of 8, the old shape in all 8); at 1.0
+# 🖌 Inpaint over an old ornament at 0.9–0.95 leaves its lattice showing as lace (round 6: a star in 8 of 8, the old shape in all 8); at 1.0
 # nothing of it survives (denoise 1.0 starts from noise inside the mask). But the whole prompt then draws its own scene into the crop — the canon
-# pin's "lace, mesh" tags gave a net round / instead of the butterfly on 2 of 4 seeds — so the swap prompts with what belongs in the crop only:
-# the quality, subject and hair tags of the prompt (never its tags about the accessory that is there now) and the new item. Round 7 (hassakuXL,
-# the X-lattice clip → a black butterfly, 4 seeds): one pass at 1.0 with that prompt = a clean butterfly on every seed; erasing the old clip first
-# (1.0, hair-only prompt) and drawing at 0.9 gave a second butterfly or a web, never a better one.
+# pin's "lace, mesh" tags gave a net round / instead of the star on 2 of 4 seeds — so the swap prompts with what belongs in the crop only:
+# the quality, subject and hair tags of the prompt (never its tags about the accessory that is there now) and the new item. Round 7 (illustriousA,
+# the X-lattice clip → a gold star, 4 seeds): one pass at 1.0 with that prompt = a clean star on every seed; erasing the old clip first
+# (1.0, hair-only prompt) and drawing at 0.9 gave a second star or a web, never a better one.
 SWAP_DENOISE = 1.0
 SWAP_MIN_PADDING = 64        # the model needs hair / face round the spot to place and size the item
 _SWAP_KEEP = re.compile(r"hair|bangs|strand|ponytail|braid|twintail|sidelock|ahoge|forehead", re.I)
@@ -826,7 +826,7 @@ def swap_prompt_from(prompt: str, item: str) -> str:
 def swap_item(sdp, image: Image.Image, mask: Image.Image, item: str, prompt: str, negative: str = "", *,
               steps: int = 12, cfg: float = 6.0, seed: int = -1, scheduler: str = "DPM++ 2M Karras",
               clip_skip: int = 1, padding: int = SWAP_MIN_PADDING, step_callback=None) -> tuple[Image.Image, int]:
-    """Draw `item` (e.g. "black butterfly hair ornament") where `mask` is painted — over an old accessory: one inpaint at denoise 1.0 with
+    """Draw `item` (e.g. "gold star hair ornament") where `mask` is painted — over an old accessory: one inpaint at denoise 1.0 with
     `swap_prompt_from`. Returns (image, seed used). `steps` is the number of sampling steps (the schedule length at 1.0)."""
     return inpaint_region(sdp, image, mask, swap_prompt_from(prompt, item), negative, steps=steps, cfg=cfg, denoise=SWAP_DENOISE, seed=seed,
                           scheduler=scheduler, clip_skip=clip_skip, padding=max(int(padding), SWAP_MIN_PADDING), step_callback=step_callback)

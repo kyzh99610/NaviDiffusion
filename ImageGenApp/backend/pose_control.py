@@ -1,7 +1,7 @@
 """
 pose_control.py — 🧍 Pose control: an OpenPose ControlNet for SDXL-family checkpoints, a CPU skeleton extractor (DWPose) and saved poses.
 
-Round 33 measured it (AGENTS.md): on her four weakest poses a ControlNet raises the pose match from 4 to 18 of 24 pictures at strength 0.8, adds ~10 s per picture
+Round 33 measured it (docs/ENGINEERING-LOG.md): on her four weakest poses a ControlNet raises the pose match from 4 to 18 of 24 pictures at strength 0.8, adds ~10 s per picture
 and needs PAG off (PAG 2 next to the pose model reserves 12.7 GB on a 12 GB card). Everything here is off unless the Generate tab's checkbox is ticked.
 
 * Skeleton extraction: DWPose (yzd-v/DWPose, Apache-2.0) on the CPU through onnxruntime — a YOLOX person box + a 133-keypoint SimCC model — drawn in the OpenPose style

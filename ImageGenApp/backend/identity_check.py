@@ -1,7 +1,7 @@
 """
 identity_check.py — is she still herself? For each generated image: the WD14 probability (CPU, backend/wd_tagger) of the
 hair and eye colours that the character card's tags name, so the 🎴 outfit batch can flag off-model results — scene colour
-leaking into eyes / hair, a LoRA that lost the face. WD14 says "grey hair" for what Civitai calls silver, and anime LoRA
+leaking into eyes / hair, a LoRA that lost the face. WD14 says "blonde hair" for what Civitai calls silver, and anime LoRA
 outfits rarely hide the eyes, so a probability under ~0.35 is a real miss (her own curated images score 0.85 / 0.87 on
 average, the weakest 0.29–0.38 were closed or shaded eyes).
 
@@ -26,7 +26,7 @@ THRESHOLD = 0.35
 
 def traits(tags: str) -> dict:
     """{'hair': ('grey', ['grey_hair', 'white_hair']), 'eyes': ('red', ['red_eyes'])} from a card's tag string
-    ("1girl, red eyes, grey hair, long hair, …"); a trait the tags don't name is absent."""
+    ("1girl, green eyes, blonde hair, long hair, …"); a trait the tags don't name is absent."""
     out: dict = {}
     for colour, kind in re.findall(r"\b([a-z]+)[ _](hair|eyes)\b", (tags or "").lower()):
         if kind == "hair" and "hair" not in out and colour in _HAIR:
@@ -57,7 +57,7 @@ def probs(img) -> dict:
 
 
 def check(images, tags: str, threshold: float = THRESHOLD, probs_fn=None) -> list[dict]:
-    """Per image {'hair': p, 'eyes': p, 'flags': ['red eyes 0.12', …]} for the traits the tags name ({} when none)."""
+    """Per image {'hair': p, 'eyes': p, 'flags': ['green eyes 0.12', …]} for the traits the tags name ({} when none)."""
     t = traits(tags)
     if not t:
         return [{} for _ in images]

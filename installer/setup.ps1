@@ -6,7 +6,7 @@
     Everything goes inside this folder; nothing is installed system-wide except the AMD
     HIP SDK, which AMD distributes itself (the script tells you when it is missing).
 
-      1. Python 3.10.11 portable (python.org embeddable zip) + pip
+      1. Python 3.12.10 portable (python.org embeddable zip) + pip
       2. ZLUDA v6 (github.com/vosen/ZLUDA, release v6) -> ZLUDA_v6\zluda
       3. gfx1031 rocBLAS kernels (github.com/likelovewant/ROCmLibs-for-gfx1103-AMD780M-APU,
          release v0.6.2.4) -> _gfx1031_rocm624\  (only used on gfx1031 GPUs)
@@ -33,7 +33,7 @@ $ProgressPreference = "SilentlyContinue"      # Invoke-WebRequest is 10x slower 
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $ROOT   = Split-Path $PSScriptRoot -Parent    # installer\ -> project root
-$PYTHON = Join-Path $ROOT "python-3.10"
+$PYTHON = Join-Path $ROOT "python-3.12"
 $PYEXE  = Join-Path $PYTHON "python.exe"
 $APPDIR = Join-Path $ROOT "ImageGenApp"
 $TMPDIR = Join-Path $ROOT "installer\tmp"
@@ -93,20 +93,20 @@ if ($ROOT -match '[!%]') {
 New-Item -ItemType Directory -Force $TMPDIR | Out-Null
 $TOTAL = 6
 
-# -- 1. Python 3.10 portable --------------------------------------------------
-Write-Step 1 $TOTAL "Python 3.10 portable"
+# -- 1. Python 3.12 portable --------------------------------------------------
+Write-Step 1 $TOTAL "Python 3.12 portable"
 if (Test-Path $PYEXE) {
     Write-Host "  Already present: $(& $PYEXE --version 2>&1)" -ForegroundColor Green
 } else {
     try {
-        $zip = Join-Path $TMPDIR "python-3.10.11-embed-amd64.zip"
-        Get-File "https://www.python.org/ftp/python/3.10.11/python-3.10.11-embed-amd64.zip" $zip "Python 3.10.11 (~8 MB)" `
-            "608619f8619075629c9c69f361352a0da6ed7e62f83a0e19c63e0ea32eb7629d"
+        $zip = Join-Path $TMPDIR "python-3.12.10-embed-amd64.zip"
+        Get-File "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip" $zip "Python 3.12.10 (~11 MB)" `
+            "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"
         New-Item -ItemType Directory -Force $PYTHON | Out-Null
         Expand-Archive -Path $zip -DestinationPath $PYTHON -Force
         # The embeddable build ignores site-packages until "import site" is enabled
-        $pth = Join-Path $PYTHON "python310._pth"
-        Set-Content $pth "python310.zip`r`n.`r`n`r`nimport site`r`n" -Encoding ASCII
+        $pth = Join-Path $PYTHON "python312._pth"
+        Set-Content $pth "python312.zip`r`n.`r`n`r`nimport site`r`n" -Encoding ASCII
         # A pinned wheel, not get-pip.py: that one floats, and on 2026-11-02 it started its bundled pip in a way pip's own Windows check refuses
         $env:IMAGEGEN_PIP_WHL = Join-Path $TMPDIR "pip-26.2.1-py3-none-any.whl"
         Get-File $PIP_URL $env:IMAGEGEN_PIP_WHL "pip 26.2.1 (~2 MB)" $PIP_SHA256
@@ -197,6 +197,9 @@ Remove-Item $TMPDIR -Recurse -Force -ErrorAction SilentlyContinue
 Write-Header "Setup complete"
 Write-Host "  1. (Once) check the GPU works:  ImageGenApp\run_zluda.bat selftest_zluda.py"
 Write-Host "  2. Start the app:               ImageGenApp\launch.bat"
+if (Test-Path (Join-Path $ROOT "python-3.10\python.exe")) {
+    Write-Host "  3. The old python-3.10 folder is no longer used. You can delete it (about 6 GB)."
+}
 Write-Host ""
 Write-Host "  The FIRST image on a new PC takes 10-15 minutes while ZLUDA compiles GPU kernels."
 Write-Host "  It is not stuck. After that, images take seconds."

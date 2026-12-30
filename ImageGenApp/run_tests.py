@@ -1,7 +1,7 @@
 r"""
 ImageGen Studio test suite (CPU only — no GPU or models needed; ~1 min).
 
-    python-3.10\python.exe ImageGenApp\run_tests.py
+    python-3.12\python.exe ImageGenApp\run_tests.py
 
 Covers: NPU / SmartSplit / accelerated text-encoder wiring (NPU tests skip without the
 Ryzen AI SDK), the UI build (no Dropdown that can hang the page), LyCORIS maths,
@@ -693,7 +693,7 @@ def _():
             _sys.modules["easyocr"] = mod
 
 
-@test("A fresh install with no checkpoint builds every Dropdown inside its choices: the Train tab's base model left \"\" outside an empty list, which Gradio 4.19 warned about at every start; its Refresh keeps the placeholder")
+@test("A fresh install with no checkpoint builds every Dropdown inside its choices: the Train tab's base model left \"\" outside an empty list, which Gradio warned about at every start; its Refresh keeps the placeholder")
 def _():
     import inspect, warnings
     import gradio as gr
@@ -788,13 +788,13 @@ def _():
 def _():
     import warnings
     root = APP_DIR.parent
-    skip = {"python-3.10", "python-rocm", "site-packages", "node_modules", ".hf_cache", "models", "_setup_check", ".git"}
+    skip = {"python-3.10", "python-3.12", "python-rocm", "site-packages", "node_modules", ".hf_cache", "models", "_setup_check", ".git"}
     bad = []
     for p in sorted(root.rglob("*.py")):
         if skip & set(p.relative_to(root).parts):
             continue
         with warnings.catch_warnings():
-            warnings.simplefilter("error")                                  # 3.10 reports these as a DeprecationWarning
+            warnings.simplefilter("error")                                  # invalid escapes are a SyntaxWarning
             try:
                 compile(p.read_text(encoding="utf-8", errors="replace"), str(p), "exec")
             except (SyntaxError, SyntaxWarning, DeprecationWarning) as e:
@@ -2634,7 +2634,7 @@ def _():
         del got
 
 
-@test("A PC with only python-rocm (no python-3.10, no ZLUDA): launch.bat and launch.ps1 find it, start on native ROCm and don't warn about ZLUDA, and mark HIP's automatic GPU pick (IMAGEGEN_GPU_AUTO=1, not with --gpu N); install_rocm.bat refuses a folder too deep for the kernels' file names")
+@test("A PC with only python-rocm (no python-3.12, no ZLUDA): launch.bat and launch.ps1 find it, start on native ROCm and don't warn about ZLUDA, and mark HIP's automatic GPU pick (IMAGEGEN_GPU_AUTO=1, not with --gpu N); install_rocm.bat refuses a folder too deep for the kernels' file names")
 def _():
     import importlib.util
     import shutil
@@ -2656,7 +2656,7 @@ def _():
         if importlib.util.find_spec("venv"):
             made = subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(env_dir)], capture_output=True, text=True, timeout=120)
             assert made.returncode == 0 and native.exists(), made.stderr[-400:]
-        else:                                   # the embeddable python-3.10 has no venv module: a copy of it does the job
+        else:                                   # the embeddable python-3.12 has no venv module: a copy of it does the job
             native.parent.mkdir(parents=True)
             for f in Path(sys.executable).parent.iterdir():
                 if f.is_file() and (f.suffix in (".exe", ".dll", ".zip", ".pyd") or f.name.endswith("._pth")):
@@ -2738,7 +2738,7 @@ def _():
     assert parse_tag("(x)1.3")[:2] == ("x", 1.3)
     assert split_tags("a, (b, c:1.2), d BREAK e") == ["a", "(b, c:1.2)", "d", "BREAK", "e"]
     assert merge_prompts("masterpiece, best quality, 1girl",
-                         "(masterpiece:1.3), [1girl], red eyes") == "(masterpiece:1.3), best quality, 1girl, red eyes"
+                         "(masterpiece:1.3), [1girl], green eyes") == "(masterpiece:1.3), best quality, 1girl, green eyes"
     assert merge_prompts("a, b BREAK c", "b, d") == "a, b BREAK c, d"
     assert tidy_prompt("a, a, (a:1.4), b")[0] == "(a:1.4), b"
     assert insert_after_quality("score_9, score_8_up, 1girl, (x:0.8)", "x, y") == "score_9, score_8_up, x, y, 1girl"
@@ -2811,7 +2811,7 @@ def _():
     from backend.lora_keywords import lora_keywords, chips_for
     tmp = Path(_tf.mkdtemp())
     meta = {"ss_tag_frequency": json.dumps({"10_x": {"charname": 20, "1girl": 20, "white hair": 19,
-                                                     "red eyes": 18, "dress": 9, "highres": 20, "smile": 3}}),
+                                                     "green eyes": 18, "dress": 9, "highres": 20, "smile": 3}}),
             "ss_dataset_dirs": json.dumps({"10_x": {"n_repeats": 10, "img_count": 20}})}
     hdr = json.dumps({"__metadata__": meta, "w": {"dtype": "F16", "shape": [1], "data_offsets": [0, 2]}}).encode()
     p = tmp / "char.safetensors"
@@ -2821,9 +2821,9 @@ def _():
     assert ("white hair", 0.95) in kw.tags and not any(t == "highres" for t, _ in kw.tags)   # meta tag hidden
     assert kw.core()[:3] == ["charname", "1girl", "white hair"]
     Path(str(p) + ".civitai.json").write_text(json.dumps({"trainedWords": [
-        "charname, white hair, red eyes, dress", "charname, white hair, red eyes, swimsuit"]}), encoding="utf-8")
+        "charname, white hair, green eyes, dress", "charname, white hair, green eyes, swimsuit"]}), encoding="utf-8")
     kw = lora_keywords(str(p))
-    assert kw.triggers == ["charname", "white hair", "red eyes"] and len(kw.phrases) == 2, kw
+    assert kw.triggers == ["charname", "white hair", "green eyes"] and len(kw.phrases) == 2, kw
     samples, tags, note = chips_for([("S1", str(p))])
     assert any("📋" in s[0] for s in samples) and tags[0][1] is True and "S1" in note
     assert any(t == ["dress", False] for t in tags)
@@ -2894,7 +2894,7 @@ def _():
     from backend.prompt_tools import merge_prompts, count_tokens
     from backend.png_info import read_image_metadata as rd
     base = "masterpiece,\nbest quality,\n1girl"
-    assert merge_prompts(base, "red eyes") == base + ", red eyes"          # line breaks survive
+    assert merge_prompts(base, "green eyes") == base + ", green eyes"          # line breaks survive
     assert merge_prompts(base, "1girl") == base
     assert merge_prompts("a", "x, (x:1.3)") == "a, (x:1.3)"
     assert count_tokens("a b c", "estimate") > 0
@@ -3206,23 +3206,23 @@ def _():
     from backend import character_cards as cc
     tmp = Path(_tf.mkdtemp())
     meta = {"ss_tag_frequency": json.dumps({"10_x": {"heroine": 20, "1girl": 20, "solo": 19, "silver hair": 19,
-                                                     "red eyes": 18, "cleavage": 15, "smile": 3,
-                                                     "butterfly hair ornament": 11, "wavy hair": 11}}),
+                                                     "green eyes": 18, "cleavage": 15, "smile": 3,
+                                                     "star hair ornament": 11, "wavy hair": 11}}),
             "ss_dataset_dirs": json.dumps({"10_x": {"n_repeats": 10, "img_count": 20}})}
     hdr = json.dumps({"__metadata__": meta, "w": {"dtype": "F16", "shape": [1], "data_offsets": [0, 2]}}).encode()
     lp = tmp / "IL_Heroine.safetensors"
     lp.write_bytes(struct.pack("<Q", len(hdr)) + hdr + b"\0\0")
     Path(str(lp) + ".civitai.json").write_text(json.dumps({"trainedWords": [
-        "heroine, silver hair, red eyes, maid, maid headdress, frilled apron",
-        "heroine, silver hair, red eyes, purple bikini, choker"]}), encoding="utf-8")
+        "heroine, silver hair, green eyes, maid, maid headdress, frilled apron",
+        "heroine, silver hair, green eyes, purple bikini, choker"]}), encoding="utf-8")
     old = cc.CARDS_DIR
     try:
         cc.CARDS_DIR = tmp / "characters"
         card = cc.card_from_lora(str(lp), 0.75, str(tmp / "base.safetensors"))
         assert card["name"] == "Heroine" and card["loras"] == [{"file": "IL_Heroine.safetensors", "weight": 0.75}]
-        assert card["tags"].startswith("1girl, solo, heroine, silver hair, red eyes"), card["tags"]
+        assert card["tags"].startswith("1girl, solo, heroine, silver hair, green eyes"), card["tags"]
         assert "cleavage" not in card["tags"]                        # not a body tag
-        assert "butterfly hair ornament" in card["tags"]             # signature pin: kept from 50 % of the images
+        assert "star hair ornament" in card["tags"]             # signature pin: kept from 50 % of the images
         assert "wavy hair" not in card["tags"]                       # an ordinary body tag still needs 60 %
         assert list(card["outfits"]) == ["maid · maid headdress · frilled apron", "purple bikini · choker"], card
         assert card["outfits"]["purple bikini · choker"] == "purple bikini, choker"
@@ -3283,7 +3283,7 @@ def _():
         _ident = {"model": _ID.MODEL_TAG, "n": 5, "centroid": _ID.encode_vec(_ID._unit(__import__("numpy").arange(1.0, 769.0))), "mean": 0.93, "sd": 0.02}
         (CC.CARDS_DIR / "G.json").write_text(json.dumps({
             "name": "G", "checkpoint": "base.safetensors", "tags": "1girl", "cfg": 6.0, "steps": 12, "scheduler": "Euler a",
-            "notes": "her canon pin is the black butterfly", "identity": _ident,
+            "notes": "her canon pin is the gold star", "identity": _ident,
             "loras": [{"file": "l.safetensors", "weight": 0.7}],
             "profiles": {"wai.safetensors": {"cfg": 4.5, "steps": 20, "scheduler": "DPM++ 2M Karras", "pag": 2.0, "freeu": True,
                                              "face_detail": 0.35, "hand_detail": 0.0, "loras": []}}}), encoding="utf-8")
@@ -3318,7 +3318,7 @@ def _():
                            "Euler a", 1)
         saved = CC.load_card("G")
         assert set(saved["profiles"]) == {"wai.safetensors", "sdxl.safetensors"}
-        assert saved["identity"] == _ident and saved["notes"] == "her canon pin is the black butterfly", saved     # 💾 Save used to drop notes (and would drop the identity)
+        assert saved["identity"] == _ident and saved["notes"] == "her canon pin is the gold star", saved     # 💾 Save used to drop notes (and would drop the identity)
     finally:
         CC.CARDS_DIR = old
 
@@ -3704,8 +3704,8 @@ def _():
     for fine in ("masterpiece", "very aesthetic", "mychara", "score_9", "absurdres"):
         assert dt.did_you_mean(fine) is None, fine            # quality tags / names aren't "fixed"
     # a colour in front of a valid tag is a qualifier, not a typo: "fixing" it dropped the "black" that makes
-    # IL_Heroine draw her black lace pin instead of a blue morpho (the 'b' of black/butterfly passed the first-letter filter)
-    assert dt.did_you_mean("black butterfly hair ornament") is None
+    # IL_Heroine draw her black lace pin instead of a blue morpho
+    assert dt.did_you_mean("gold star hair ornament") is None
     assert dt.did_you_mean("blue bow tie") == "blue bowtie"    # a real near miss is still reported
     assert danbooru_hints("1girl, long haired, thigh") == [("long haired", "long hair")]   # last one still typed
     p, fixes = apply_danbooru_fixes("(long haired:1.2), [blue eye], <lora:x:0.8>, {a|b}, __pose__, 1girl")
@@ -4056,14 +4056,14 @@ def _():
         dt.confirmed_hands = lambda image, boxes: list(boxes)
         dt.detect_hands = lambda image, max_hands=6, conf=0.45, min_frac=0.02: [(20, 20, 60, 60)]
         dt.inpaint_region = lambda sdp, im, mask, prompt, *a, **k: (seen.append(prompt), (im, 0))[1]
-        full = ("masterpiece, best quality, 1girl, solo, grey hair, (black butterfly hair ornament:1.2), cowboy shot, white bikini, v, peace sign, hand up, "
+        full = ("masterpiece, best quality, 1girl, solo, blonde hair, (gold star hair ornament:1.2), cowboy shot, white bikini, v, peace sign, hand up, "
                 "holding umbrella, smile, poolside, blue sky")
         dt.hand_detail(object(), Image.new("RGB", (128, 128)), full, "lowres", denoise=0.5)
         p = seen[0]
         tags = [t.strip() for t in p.split(",")]
         for want in ("masterpiece", "1girl", "peace sign", "holding umbrella", "detailed hands", "five fingers"):
             assert want in tags, (want, p)
-        for gone in ("butterfly", "poolside", "bikini", "grey hair", "blue sky"):
+        for gone in ("butterfly", "poolside", "bikini", "blonde hair", "blue sky"):
             assert gone not in p, (gone, p)
         seen.clear()
         dt.hand_detail(object(), Image.new("RGB", (128, 128)), full, "lowres", hand_prompt="long fingers")       # an explicit hand_prompt is added to the hand-only prompt
@@ -4140,11 +4140,11 @@ def _():
     from backend import detail_tools as dt
     for state in ("closed eyes", "one eye closed", "wink", "half-closed eyes", "jitome", "tears", "crying", "streaming tears", "sparkling eyes",
                   "heart-shaped pupils", "star-shaped pupils", "@_@", ">_<", "^_^", "empty eyes", "looking up", "rolling eyes", "narrowed eyes", "squinting"):
-        full = f"masterpiece, 1girl, solo, grey hair, cowboy shot, white bikini, {state}, smile, poolside"
+        full = f"masterpiece, 1girl, solo, blonde hair, cowboy shot, white bikini, {state}, smile, poolside"
         p = dt.eye_prompt_from(full)
         tags = [x.strip() for x in p.split(",")]
         assert state in tags, (state, p)
-        assert "poolside" not in tags and "white bikini" not in tags and "grey hair" not in tags, (state, p)
+        assert "poolside" not in tags and "white bikini" not in tags and "blonde hair" not in tags, (state, p)
     # a pupil shape the prompt names is left alone (no 'round pupils' words, no slit negative): the survey's heart / star-pupil pictures kept their shapes
     for shape in ("heart-shaped pupils", "star-shaped pupils", "@_@"):
         q = f"1girl, solo, {shape}, blush"
@@ -4155,25 +4155,25 @@ def _():
 def _():
     from PIL import Image
     from backend import detail_tools as dt
-    full = (r"masterpiece, best quality, 1girl, solo, (my_character \(series name\):1.1), red eyes, sharp eyes, tsurime, grey hair, long hair, "
-            r"(black butterfly hair ornament:1.2), lace, night, city lights, cowboy shot, standing, looking at viewer, light smile, white dress")
+    full = (r"masterpiece, best quality, 1girl, solo, (my_character \(series name\):1.1), green eyes, sharp eyes, tsurime, blonde hair, long hair, "
+            r"(gold star hair ornament:1.2), lace, night, city lights, cowboy shot, standing, looking at viewer, light smile, white dress")
     p = dt.eye_prompt_from(full)
     tags = [x.strip() for x in p.split(",")]
-    for want in ("masterpiece", "best quality", "1girl", "solo", "red eyes", "sharp eyes", "tsurime", "looking at viewer", "light smile", "detailed pupils", "iris detail",
+    for want in ("masterpiece", "best quality", "1girl", "solo", "green eyes", "sharp eyes", "tsurime", "looking at viewer", "light smile", "detailed pupils", "iris detail",
                  "round pupils"):
         assert want in tags, (want, p)
-    for gone in ("grey hair", "long hair", "night", "city lights", "white dress", "standing", "lace") + ("(black butterfly hair ornament:1.2)",):
+    for gone in ("blonde hair", "long hair", "night", "city lights", "white dress", "standing", "lace") + ("(gold star hair ornament:1.2)",):
         assert gone not in tags and gone not in p.replace("(", "").replace(")", "").split(", ") or gone == "", (gone, p)
     assert "heroine" not in p and "butterfly" not in p, p
     assert dt.eye_prompt_from("") == dt.EYE_DETAIL_WORDS + ", " + dt.EYE_ROUND
     # round pupils + "slit pupils, cat eyes" in the negative — unless the prompt names a pupil shape itself (then the pass leaves the shape to it)
     assert dt.eye_negative_from(full, "lowres, watermark") == "lowres, watermark, slit pupils, cat eyes" and dt.eye_negative_from(full) == "slit pupils, cat eyes"
-    assert dt.eye_negative_from("1girl, red eyes, (cat eyes:1.2), forest", "lowres") == "lowres"
+    assert dt.eye_negative_from("1girl, green eyes, (cat eyes:1.2), forest", "lowres") == "lowres"
     for own in ("slit pupils", "heart-shaped pupils", "@_@", "reptile eyes", "dragon eyes", "spiral eyes", "no pupils"):
         q = f"1girl, solo, {own}, forest"
         assert "round pupils" not in dt.eye_prompt_from(q) and own in dt.eye_prompt_from(q) and dt.eye_negative_from(q, "lowres") == "lowres", (own, dt.eye_prompt_from(q))
-    assert "round pupils" in dt.eye_prompt_from("1girl, solo, dragon horns, red eyes") and dt.eye_negative_from("1girl, dragon horns, red eyes", "x").endswith("cat eyes")
-    assert "(red eyes:1.2)" in dt.eye_prompt_from("score_9, 1girl, (red eyes:1.2), forest") and "forest" not in dt.eye_prompt_from("score_9, 1girl, (red eyes:1.2), forest")
+    assert "round pupils" in dt.eye_prompt_from("1girl, solo, dragon horns, green eyes") and dt.eye_negative_from("1girl, dragon horns, green eyes", "x").endswith("cat eyes")
+    assert "(green eyes:1.2)" in dt.eye_prompt_from("score_9, 1girl, (green eyes:1.2), forest") and "forest" not in dt.eye_prompt_from("score_9, 1girl, (green eyes:1.2), forest")
     seen = []
     orig_run, orig_sess, orig_inp, orig_faces = dt._yolo_run, dt._eye_session, dt.inpaint_region, dt.detect_faces
     try:
@@ -4298,7 +4298,7 @@ def _():
     from PIL.PngImagePlugin import PngInfo
     from backend import detail_tools as dt
     from backend.png_info import read_image_metadata
-    full = "masterpiece, best quality, 1girl, solo, red eyes, sharp eyes, tsurime, grey hair, looking at viewer, light smile, white dress"
+    full = "masterpiece, best quality, 1girl, solo, green eyes, sharp eyes, tsurime, blonde hair, looking at viewer, light smile, white dress"
     try:
         assert dt.EYE_STYLE["mode"] == "round"                                                   # the shipped default
         assert dt.set_eye_style("Natural ") == "natural" and dt.set_eye_style("what") == "round" and dt.set_eye_style(None) == "round"
@@ -4307,7 +4307,7 @@ def _():
         dt.set_eye_style("natural")
         nat_p, nat_n = dt.eye_prompt_from(full), dt.eye_negative_from(full, "lowres")
         assert dt.EYE_NATURAL_WORDS == "detailed eyes, beautiful detailed eyes, eyelashes, iris detail"                  # the eye words minus every pupil word
-        assert "round pupils" not in nat_p and "detailed pupils" not in nat_p and dt.EYE_NATURAL_WORDS in nat_p and "red eyes" in nat_p, (nat_p, round_p)
+        assert "round pupils" not in nat_p and "detailed pupils" not in nat_p and dt.EYE_NATURAL_WORDS in nat_p and "green eyes" in nat_p, (nat_p, round_p)
         assert nat_n == "lowres, slit pupils, cat eyes" and dt.eye_negative_from(full) == "slit pupils, cat eyes"        # the slit / cat-eye negative stays: the literal 'natural' (no negative) drew slit pupils in 5 of 6 pictures
         # cards and profiles keep a valid style only; a profile's style replaces the card's
         card = CC.clean_card({"name": "x", "eye_style": " Natural ", "profiles": {"a.safetensors": {"eye_style": "round"}, "b.safetensors": {"eye_style": "slit", "cfg": 6.0}}})
@@ -4456,19 +4456,19 @@ def _():
     from PIL import Image
     import app as _app
     from backend import detail_tools as dt
-    canon = ("masterpiece, best quality, 1girl, solo, (heroine \\(original\\):1.1), red eyes, grey hair, long hair, (black butterfly hair ornament:1.2), lace, mesh, "
+    canon = ("masterpiece, best quality, 1girl, solo, (heroine \\(original\\):1.1), green eyes, blonde hair, long hair, (gold star hair ornament:1.2), lace, mesh, "
              "hair ornament, hair between eyes, hair ribbon, mature female, cowboy shot, white dress, simple background")
     p = dt.swap_prompt_from(canon, " red ribbon ")
     tags = [t.strip() for t in p.split(",")]
     assert tags[-1] == "(red ribbon:1.2)" and tags[:2] == ["masterpiece", "best quality"], p
-    for keep in ("1girl", "solo", "grey hair", "long hair", "hair between eyes"):
+    for keep in ("1girl", "solo", "blonde hair", "long hair", "hair between eyes"):
         assert keep in tags, (keep, p)
-    for gone in ("butterfly", "lace", "mesh", "ornament", "ribbon", "white dress", "cowboy shot", "simple background", "red eyes", "heroine"):
+    for gone in ("butterfly", "lace", "mesh", "ornament", "ribbon", "white dress", "cowboy shot", "simple background", "green eyes", "heroine"):
         assert gone not in p.replace("(red ribbon:1.2)", ""), (gone, p)
     assert dt.swap_prompt_from("", "bow") == "(bow:1.2)"                                   # nothing to keep: just the item
     for item in ("gold hoop earrings", "black choker", "black beret"):                    # round 8: every kind of item keeps the hair tags (without them a hat mask drew a second girl)
         pi = [t.strip() for t in dt.swap_prompt_from(canon, item).split(",")]
-        assert "grey hair" in pi and "long hair" in pi and pi[-1] == f"({item}:1.2)" and "white dress" not in pi, (item, pi)
+        assert "blonde hair" in pi and "long hair" in pi and pi[-1] == f"({item}:1.2)" and "white dress" not in pi, (item, pi)
     seen = {}
     orig = dt.inpaint_region
     try:
@@ -4733,11 +4733,11 @@ def _():
     from PIL import Image
     import app as _app
     from backend import detail_tools as dt
-    p = dt.hand_prompt_from("masterpiece, best quality, 1girl, solo, grey hair, red eyes, holding cup, peace sign, white dress, night, city lights")
+    p = dt.hand_prompt_from("masterpiece, best quality, 1girl, solo, blonde hair, green eyes, holding cup, peace sign, white dress, night, city lights")
     tags = [t.strip() for t in p.split(",")]
     for keep in ("masterpiece", "1girl", "solo", "holding cup", "peace sign", "five fingers", "hand focus"):
         assert keep in tags, (keep, p)
-    for gone in ("grey hair", "red eyes", "white dress", "night", "city lights"):
+    for gone in ("blonde hair", "green eyes", "white dress", "night", "city lights"):
         assert gone not in tags, (gone, p)
     m = np.array(dt.hand_mask((100, 100), (40, 40, 60, 60)))
     assert m[50, 50] == 255 and m[38, 50] == 255 and m[10, 10] == 0                      # box + 12 %
@@ -5460,14 +5460,14 @@ def _():
                             trigger_word="mytrig", output_name="t")
     out = Path(_tf.mkdtemp()) / "t.safetensors"
     with patch("peft.get_peft_model_state_dict", return_value={}):
-        LT.save_lora(object(), None, out, cfg, ["mytrig, 1girl, grey hair", "mytrig, 1girl, red eyes"])
+        LT.save_lora(object(), None, out, cfg, ["mytrig, 1girl, blonde hair", "mytrig, 1girl, green eyes"])
     from safetensors import safe_open
     with safe_open(str(out), "pt") as f:
         meta = f.metadata()
-    assert _j.loads(meta["ss_tag_frequency"]) == {"myset": {"mytrig": 2, "1girl": 2, "grey hair": 1, "red eyes": 1}}
+    assert _j.loads(meta["ss_tag_frequency"]) == {"myset": {"mytrig": 2, "1girl": 2, "blonde hair": 1, "green eyes": 1}}
     assert _j.loads(meta["ss_dataset_dirs"])["myset"]["img_count"] == 2 and meta["ss_clip_skip"] == "2"
     kw = lora_keywords(str(out))
-    assert kw is not None and kw.n_images == 2 and dict(kw.tags).get("grey hair") == 0.5, kw
+    assert kw is not None and kw.n_images == 2 and dict(kw.tags).get("blonde hair") == 0.5, kw
 
 @test("LoRA trainer heat protection (round 20): cool mode pauses after each step and the pause-while-hot brake waits in the loop, both only timing (identical weights), off = no pause, Stop ends a wait")
 def _():
@@ -5656,8 +5656,8 @@ def _():
     assert LT.drop_shared_tags(["a, b", "a, c"], 50) == (["a, b", "a, c"], [])   # < 3 captions: nothing
     assert LT.drop_shared_tags(["a, b", "a, c", "a, d"], 0)[1] == []            # 0 = off
     # the trainer applies it to its items; off = captions untouched
-    items = lambda: [LT._TrainItem(f"{i}.png", c, 64, 64) for i, c in enumerate(["mytrig, 1girl, grey hair, x", "mytrig, 1girl, grey hair, y", "mytrig, 1girl, grey hair, z"])]
-    for pct, want in ((80, ["mytrig, x", "mytrig, y", "mytrig, z"]), (0, ["mytrig, 1girl, grey hair, x", "mytrig, 1girl, grey hair, y", "mytrig, 1girl, grey hair, z"])):
+    items = lambda: [LT._TrainItem(f"{i}.png", c, 64, 64) for i, c in enumerate(["mytrig, 1girl, blonde hair, x", "mytrig, 1girl, blonde hair, y", "mytrig, 1girl, blonde hair, z"])]
+    for pct, want in ((80, ["mytrig, x", "mytrig, y", "mytrig, z"]), (0, ["mytrig, 1girl, blonde hair, x", "mytrig, 1girl, blonde hair, y", "mytrig, 1girl, blonde hair, z"])):
         tr = LT.LoRATrainer(LT.TrainingConfig(base_model="x.safetensors", trigger_word="mytrig", dataset_dir="d", device="cpu", drop_shared_pct=pct))
         with patch.object(LT, "_build_items", lambda cfg: items()):
             tr._build_items(None)
@@ -5673,7 +5673,7 @@ def _():
 
     class FakeTrainer:
         def __init__(self, cfg):
-            seen.append(cfg); self.items = [1, 2, 3]; self.mode_note = "base model in fp16"; self.dropped_tags = [("grey hair", 3)] if cfg.drop_shared_pct else []
+            seen.append(cfg); self.items = [1, 2, 3]; self.mode_note = "base model in fp16"; self.dropped_tags = [("blonde hair", 3)] if cfg.drop_shared_pct else []
 
         def prepare(self, callback=None):
             return "✅ Ready"
@@ -5685,7 +5685,7 @@ def _():
         r_on = h(*base, True, 70)
         r_off = h(*base, False, 70)
     assert seen[0].drop_shared_pct == 70 and seen[1].drop_shared_pct == 0, [c.drop_shared_pct for c in seen]
-    assert "grey hair (3)" in r_on[1] and "base model in fp16" in r_on[1] and "grey hair" not in r_off[1], (r_on[1], r_off[1])
+    assert "blonde hair (3)" in r_on[1] and "base model in fp16" in r_on[1] and "blonde hair" not in r_off[1], (r_on[1], r_off[1])
 
 
 @test("LoRA trainer (round 21): Start Training releases the trainer afterwards (finished, stopped or failed) so the next Generate can load its checkpoint")
@@ -5820,7 +5820,7 @@ class _BatchEnv:
         _app.OUTPUTS_DIR, CC.CARDS_DIR = tmp / "outputs", tmp / "cards"
         _app.OUTPUTS_DIR.mkdir(); CC.CARDS_DIR.mkdir()
         (CC.CARDS_DIR / "TestGirl.json").write_text(_j.dumps({
-            "name": "TestGirl", "checkpoint": "x.safetensors", "tags": "1girl, solo, grey hair, red eyes",
+            "name": "TestGirl", "checkpoint": "x.safetensors", "tags": "1girl, solo, blonde hair, green eyes",
             "outfits": {"gown": "evening gown", "tennis": "tennis uniform", "kimono": "kimono, obi"},
             "negative": "bad hands", "width": 64, "height": 64, "cfg": 6.0, "steps": 4, "scheduler": "Euler a"}))
         by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
@@ -6477,43 +6477,44 @@ def _():
 @test("Identity check: card tags -> hair / eye colour traits; WD14 probabilities under the threshold are flagged")
 def _():
     from backend import identity_check as IC
-    t = IC.traits("1girl, solo, heroine, red eyes, grey hair, long hair, hair between eyes, hair ornament")
-    assert t["hair"][0] == "grey" and "white_hair" in t["hair"][1] and t["eyes"] == ("red", ["red_eyes"]), t
+    t = IC.traits("1girl, solo, heroine, green eyes, blonde hair, long hair, hair between eyes, hair ornament")
+    assert t["hair"] == ("blonde", ["blonde_hair"]) and t["eyes"] == ("green", ["green_eyes"]), t
     assert IC.traits("1girl, long hair, short hair, hair between eyes") == {}          # not colours
-    assert IC.traits("silver hair, blue eyes")["hair"][1][0] == "grey_hair"            # Danbooru has no "silver hair"
+    silver = IC.traits("silver hair, blue eyes")["hair"][1]                            # Danbooru has no "silver hair"
+    assert silver[0] == "grey_hair" and "white_hair" in silver, silver
     assert IC.check([None, None], "1girl, long hair") == [{}, {}]
-    fake = iter([{"grey_hair": 0.9, "red_eyes": 0.8}, {"grey_hair": 0.2, "white_hair": 0.1, "red_eyes": 0.05}])
-    res = IC.check([object(), object()], "red eyes, grey hair", probs_fn=lambda im: next(fake))
-    assert res[0]["flags"] == [] and sorted(res[1]["flags"]) == ["grey hair 0.20", "red eyes 0.05"], res
+    fake = iter([{"blonde_hair": 0.9, "green_eyes": 0.8}, {"blonde_hair": 0.2, "white_hair": 0.1, "green_eyes": 0.05}])
+    res = IC.check([object(), object()], "green eyes, blonde hair", probs_fn=lambda im: next(fake))
+    assert res[0]["flags"] == [] and sorted(res[1]["flags"]) == ["blonde hair 0.20", "green eyes 0.05"], res
 
 
 @test("⭐ score: accessory tags from a card, head crop, anatomy / look / noise flags cost stars, the badge is drawn")
 def _():
     from PIL import Image
     from backend import image_score as S
-    acc = S.accessories("1girl, (black butterfly hair ornament:1.2), red eyes, hair ornament, hairclip, red hair bow, smile")
-    assert acc == [("black butterfly hair ornament", ["black_butterfly_hair_ornament", "butterfly_hair_ornament"]),
+    acc = S.accessories("1girl, (gold star hair ornament:1.2), green eyes, hair ornament, hairclip, red hair bow, smile")
+    assert acc == [("gold star hair ornament", ["gold_star_hair_ornament", "star_hair_ornament"]),
                    ("hair ornament", ["hair_ornament"]), ("hairclip", ["hairclip"]), ("red hair bow", ["red_hair_bow"])], acc
-    assert S.accessories("1girl, red eyes") == []
+    assert S.accessories("1girl, green eyes") == []
     im = Image.new("RGB", (832, 1216))
     assert S.head_crop(im, (100, 100, 200, 200)).size == (240, 240)                          # 2.4 face widths, centred
     assert S.head_crop(im, (0, 0, 100, 100)).size == (240, 240) and S.head_crop(im, (700, 1100, 832, 1216)).size == (316, 316)
-    tags = "1girl, red eyes, grey hair, black butterfly hair ornament, red hair bow"
+    tags = "1girl, green eyes, blonde hair, gold star hair ornament, red hair bow"
     box = [(300, 200, 420, 320)]
-    good = {"grey_hair": 0.9, "red_eyes": 0.9, "butterfly_hair_ornament": 0.9}
+    good = {"blonde_hair": 0.9, "green_eyes": 0.9, "star_hair_ornament": 0.9}
     cases = {                                        # name: (faces, hands, WD14 probabilities of the head crop, speck share)
         "ok": (box, [], good, 0.0),
         "no face": ([], [], good, 0.0),
         "two faces": (box * 2, [], good, 0.0),
         "hands": (box, [1, 2, 3], good, 0.0),
-        "off": (box, [], {"grey_hair": 0.9, "red_eyes": 0.1, "butterfly_hair_ornament": 0.2}, 0.0),
+        "off": (box, [], {"blonde_hair": 0.9, "green_eyes": 0.1, "star_hair_ornament": 0.2}, 0.0),
         "noise": (box, [], good, 0.002),
-        "wreck": ([], [1, 2, 3], {"grey_hair": 0.1, "red_eyes": 0.1, "butterfly_hair_ornament": 0.1}, 0.002),
+        "wreck": ([], [1, 2, 3], {"blonde_hair": 0.1, "green_eyes": 0.1, "star_hair_ornament": 0.1}, 0.002),
     }
     by = {name: S.score_images([im], tags, probs_fn=lambda c, p=pr: p, faces_fn=lambda i, f=fc: f, hands_fn=lambda i, h=hd: h,
                                speck_fn=lambda i, s=sp: s)[0] for name, (fc, hd, pr, sp) in cases.items()}
     assert by["ok"] == {"stars": 5, "flags": []}
-    assert by["off"] == {"stars": 3, "flags": ["red eyes 0.10", "no black butterfly hair ornament 0.20"]}, by["off"]
+    assert by["off"] == {"stars": 3, "flags": ["green eyes 0.10", "no gold star hair ornament 0.20"]}, by["off"]
     assert by["no face"]["stars"] == 3 and by["no face"]["flags"] == ["no face found"]
     assert by["two faces"]["stars"] == 4 and by["two faces"]["flags"] == ["2 faces"]
     assert by["hands"]["stars"] == 4 and by["hands"]["flags"] == ["3 hands"]
@@ -6549,12 +6550,12 @@ def _():
         IC.available = lambda: True
         IS.available = lambda: {"look": IC.available(), "faces": False, "hands": False}      # no detector models in the test
         # FakeSD paints (seed % 255, 40, 90): seed 12 is the off-model one
-        IC.probs = lambda im: {"grey_hair": 0.9, "red_eyes": 0.05 if im.getpixel((0, 0))[0] == 12 else 0.9}
+        IC.probs = lambda im: {"blonde_hair": 0.9, "green_eyes": 0.05 if im.getpixel((0, 0))[0] == 12 else 0.9}
         with _BatchEnv() as E:
             msg = _re.sub("<[^>]+>", " ", E.run_batch(seed=11)[-1][1])
-            assert "possibly off-model" in msg and "gown · seed 12 (red eyes 0.05)" in msg and "seed 11" not in msg, msg
+            assert "possibly off-model" in msg and "gown · seed 12 (green eyes 0.05)" in msg and "seed 11" not in msg, msg
             assert "⭐ 4.5/5 on average" in msg, msg                                    # the three seed-12 images 4/5, the other three 5/5
-            IC.probs = lambda im: {"grey_hair": 0.9, "red_eyes": 0.9}
+            IC.probs = lambda im: {"blonde_hair": 0.9, "green_eyes": 0.9}
             msg = _re.sub("<[^>]+>", " ", E.run_batch(seed=11)[-1][1])               # all reused: still checked
             assert "match the card in all 6 image" in msg and "off-model" not in msg and "⭐ 5.0/5" in msg, msg
             IC.available = lambda: False                                                # model not cached: silent
@@ -6573,10 +6574,10 @@ def _():
     from backend import image_score as IS
     # score_images calls pause(k, n) before picture k (before any detector runs) and rates exactly as without it
     im, box, order, seen = Image.new("RGB", (400, 400), (90, 90, 90)), [(100, 100, 230, 230)], [], []
-    good = {"grey_hair": 0.9, "red_eyes": 0.9}
+    good = {"blonde_hair": 0.9, "green_eyes": 0.9}
     kw = dict(probs_fn=lambda c: good, hands_fn=lambda i: [], speck_fn=None)
-    plain = IS.score_images([im, im, im], "1girl, grey hair, red eyes", faces_fn=lambda i: box, **kw)
-    paused = IS.score_images([im, im, im], "1girl, grey hair, red eyes", faces_fn=lambda i: order.append("faces") or box,
+    plain = IS.score_images([im, im, im], "1girl, blonde hair, green eyes", faces_fn=lambda i: box, **kw)
+    paused = IS.score_images([im, im, im], "1girl, blonde hair, green eyes", faces_fn=lambda i: order.append("faces") or box,
                              pause=lambda k, n: (seen.append((k, n)), order.append("pause")), **kw)
     assert paused == plain and seen == [(0, 3), (1, 3), (2, 3)] and order[:2] == ["pause", "faces"], (seen, order)
     # the app's callback: the first call checks, calls within 10 s don't, a later one does; the waited seconds add up
@@ -6981,13 +6982,13 @@ def _():
     from backend.png_info import read_png_info
     tmp = Path(tempfile.mkdtemp(prefix="sharpen15_"))
     ck = tmp / "own.safetensors"; ck.write_bytes(b"x")
-    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl, red eyes", "negative_prompt": "bad", "steps": 12, "cfg_scale": 6.0,
+    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl, green eyes", "negative_prompt": "bad", "steps": 12, "cfg_scale": 6.0,
            "seeds": [77], "scheduler": "DPM++ 2M AYS", "width": 64, "height": 96, "eye_detail": {"denoise": 0.3, "style": "natural"},
            "model": {"file": "own.safetensors", "family": "illustrious"}, "loras": [{"file": "her.safetensors", "weight": 0.75}]}
 
     def make(name, **over):
         r = dict(rec, **over)
-        pi = PngInfo(); pi.add_text("parameters", "1girl, red eyes\nSteps: 12, Seed: 77"); pi.add_itxt("imagegen", json.dumps(r))
+        pi = PngInfo(); pi.add_text("parameters", "1girl, green eyes\nSteps: 12, Seed: 77"); pi.add_itxt("imagegen", json.dumps(r))
         p = tmp / name
         Image.new("RGB", (64, 96), (200, 200, 200)).save(p, pnginfo=pi)
         im = Image.open(p); im.load()
@@ -7038,7 +7039,7 @@ def _():
         out, msg = _app._sharpen_eyes(make("b.png"))
         assert out is not None and out.size == (128, 192) and calls["ensure"] == [str(ck)] and calls["loras"] and "her" in msg, (msg, calls)
         size, prompt, neg, den, seed, steps = calls["eye"][-1]
-        assert size == (128, 192) and prompt == "1girl, red eyes" and neg == "bad" and den == 0.3 and seed == 77 and steps == DT.detail_schedule_steps("eye", 12, 0.3), calls["eye"][-1]
+        assert size == (128, 192) and prompt == "1girl, green eyes" and neg == "bad" and den == 0.3 and seed == 77 and steps == DT.detail_schedule_steps("eye", 12, 0.3), calls["eye"][-1]
         assert calls["style"][-1] == "natural" and DT.EYE_STYLE["mode"] == saved_style                      # the record's style during the pass, the global restored after
         saved = Path(out.info["saved_path"])
         assert saved.is_file()
@@ -7442,7 +7443,7 @@ def _():
                            unet=SimpleNamespace(dtype=torch.float32))
     words = ["red", "blue", "green", "smile", "night", "rain", "city", "sea", "sky", "tree", "cat", "dog"]
     long_neg = ", ".join(f"bad {w} {x}" for w in words for x in ("hands", "eyes", "text")) * 2           # several chunks
-    scene = lambda pick: "1girl, solo, (grey hair:1.2), " + ", ".join(f"{w} light" for w in words) + f", BREAK {pick}, (night:1.3)"
+    scene = lambda pick: "1girl, solo, (blonde hair:1.2), " + ", ".join(f"{w} light" for w in words) + f", BREAK {pick}, (night:1.3)"
     saved = (dict(SX._SDXL_EMBED_CACHE), dict(SX._SDXL_CHUNK_CACHE))
     from pyparsing import ParserElement as _PE
     packrat_before = bool(getattr(_PE, "_packratEnabled", False))
@@ -7457,11 +7458,11 @@ def _():
         one = len(calls)
         assert 0 < one and one * 3 <= cold, (one, cold, n_chunks)                    # that chunk only (cold encoded them all)
         calls.clear()
-        c = SX._build_sdxl_embeds(pipe, "detailed eyes, red eyes", long_neg)       # an eye pass's own prompt
+        c = SX._build_sdxl_embeds(pipe, "detailed eyes, green eyes", long_neg)       # an eye pass's own prompt
         assert 0 < len(calls) and len(calls) * 3 <= cold, (len(calls), cold)
         assert c["negative_prompt_embeds"].shape == a["negative_prompt_embeds"].shape
         calls.clear()
-        SX._build_sdxl_embeds(pipe, "detailed eyes, red eyes", "")                  # a new pair whose chunks are all known
+        SX._build_sdxl_embeds(pipe, "detailed eyes, green eyes", "")                  # a new pair whose chunks are all known
         assert not calls, len(calls)                                                # (the empty chunk came from the padding)
         from pyparsing import ParserElement
         assert bool(getattr(ParserElement, "_packratEnabled", False)) == packrat_before   # pyparsing as it was (fast_parsing)
@@ -7489,7 +7490,7 @@ def _():
     from compel.prompt_parser import PromptParser
     from backend.prompt_tools import fast_parsing
     from backend.prompt_syntax import a1111_to_compel
-    texts = ["1girl, (grey hair:1.2), [blurry], ((smile)), (school uniform, pleated skirt:1.15), night, \\(cosplay\\)",
+    texts = ["1girl, (blonde hair:1.2), [blurry], ((smile)), (school uniform, pleated skirt:1.15), night, \\(cosplay\\)",
              "(kneeling upright on the sand facing the viewer:1.38), masterpiece, (detailed eyes:1.2), (dark crimson eyes:1.42)", ""]
     was = bool(getattr(ParserElement, "_packratEnabled", False))
     try:
@@ -7523,7 +7524,7 @@ def _():
             e = DT.eye_prompt_from(p)
             assert tag in e and "round pupils" not in e, e
             assert DT.eye_negative_from(p, "bad hands") == "bad hands"                 # no "slit pupils, cat eyes" either
-        assert "round pupils" in DT.eye_prompt_from("1girl, solo, smile, red eyes")     # an ordinary prompt is unchanged
+        assert "round pupils" in DT.eye_prompt_from("1girl, solo, smile, green eyes")     # an ordinary prompt is unchanged
     finally:
         DT.set_eye_style(old)
     h = DT.hand_prompt_from("masterpiece, 1girl, solo, grabbing own hair, touching own cheek, spread legs, lying, holding book")
@@ -7634,11 +7635,11 @@ def _():
     src, out_root = tmp / "pics", tmp / "outputs"
     src.mkdir(); out_root.mkdir()
     ck = tmp / "own.safetensors"; ck.write_bytes(b"x")
-    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl, red eyes", "negative_prompt": "bad", "steps": 12, "cfg_scale": 6.0, "seeds": [77],
+    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl, green eyes", "negative_prompt": "bad", "steps": 12, "cfg_scale": 6.0, "seeds": [77],
            "scheduler": "DPM++ 2M AYS", "width": 64, "height": 96, "model": {"file": "own.safetensors", "family": "illustrious"}, "loras": []}
 
     def put(name, size=(64, 96), record=True, **over):
-        pi = PngInfo(); pi.add_text("parameters", "1girl, red eyes\nSteps: 12, Seed: 77")
+        pi = PngInfo(); pi.add_text("parameters", "1girl, green eyes\nSteps: 12, Seed: 77")
         if record:
             pi.add_itxt("imagegen", json.dumps(dict(rec, **over)))
         Image.new("RGB", size, (200, 200, 200)).save(src / name, pnginfo=pi)
@@ -7726,11 +7727,11 @@ def _():
     tmp = Path(tempfile.mkdtemp(prefix="sharpen19_"))
     out_root = tmp / "outputs"; out_root.mkdir()
     ck = tmp / "own.safetensors"; ck.write_bytes(b"x")
-    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl, red eyes", "negative_prompt": "bad", "steps": 12, "cfg_scale": 6.0, "seeds": [77],
+    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl, green eyes", "negative_prompt": "bad", "steps": 12, "cfg_scale": 6.0, "seeds": [77],
            "scheduler": "DPM++ 2M AYS", "width": 64, "height": 96, "model": {"file": "own.safetensors", "family": "illustrious"}, "loras": []}
 
     def put(name, size=(64, 96)):
-        pi = PngInfo(); pi.add_text("parameters", "1girl, red eyes\nSteps: 12, Seed: 77"); pi.add_itxt("imagegen", json.dumps(rec))
+        pi = PngInfo(); pi.add_text("parameters", "1girl, green eyes\nSteps: 12, Seed: 77"); pi.add_itxt("imagegen", json.dumps(rec))
         Image.new("RGB", size, (200, 200, 200)).save(out_root / name, pnginfo=pi)
     put("a.png"); put("b_noface.png", size=(50, 50)); put("c.png"); put("d_notfav.png")
     (out_root / "e.txt").write_text("x")
@@ -8674,7 +8675,7 @@ def _():
     assert st["a"]["last_rounds_kept"] == [0, 0] and st["b"]["keep_rate"] == 1.0 and st["a"]["reasons"]["artifact"] == 1
     assert st["a"]["reasons"]["hand(s) look off"] == 1                                    # the count in the reason is not part of the key
     assert LP.reason_key("1 hand(s) look off") == LP.reason_key("2 hand(s) look off") == "hand(s) look off"
-    assert LP.reason_key("grey hair 0.12") == "grey hair" and LP.reason_key("not her? face 0.91 (her pictures 0.96)") == "not her? face"
+    assert LP.reason_key("blonde hair 0.12") == "blonde hair" and LP.reason_key("not her? face 0.91 (her pictures 0.96)") == "not her? face"
     assert LP.reason_key("2 faces") == "faces" and LP.reason_key("artifact: text") == "artifact" and LP.reason_key("9") == "9"
     pl = LP.clean_plan({"presets": ["a", "b"], "per_round": 2})
     assert LP.next_counts(pl, st) == {"a": 0, "b": 3}                                    # a parked after 2 empty rounds, b +1 for its star
@@ -8709,7 +8710,7 @@ def _():
     from unittest.mock import patch
     from PIL import Image
     from backend import neg_hygiene as NH
-    pos = "1girl, very long hair, (covered navel:1.6), butterfly hair ornament, depth of field, no gloves, sheer robe"
+    pos = "1girl, very long hair, (covered navel:1.6), star hair ornament, depth of field, no gloves, sheer robe"
     neg = ("bad hands, long hair, navel, exposed navel, hair ornament, blurry, gloves, see-through, "
            "(worst quality, low quality, long hair:1.3), bad hands, (bad hands:1.2), text, BREAK, EasyNegative, <lora:x:0.5>")
     out, dropped, merged = NH.prune_negative(pos, neg)
@@ -8717,8 +8718,8 @@ def _():
     assert merged == 2 and out == "exposed navel, gloves, (worst quality, low quality:1.3), (bad hands:1.2), text BREAK EasyNegative, <lora:x:0.5>", out
     assert NH.prune_negative("1girl, smile", "bad hands, text") == ("bad hands, text", [], 0)          # nothing to do: the text as typed
     assert NH.prune_negative("x", "") == ("", [], 0) and NH.prune_negative("", "a, b")[0] == "a, b"
-    assert NH.prune_negative("1girl, (red eyes:1.3)", "red, red eyes, blue eyes")[1] == ["red eyes"]    # 'red' alone does not name the head word 'eyes'
-    assert NH.prune_negative("black hair streak, deep wine red eyes", "black hair, red wine")[1] == []    # the bot's guards stay
+    assert NH.prune_negative("1girl, (green eyes:1.3)", "red, green eyes, blue eyes")[1] == ["green eyes"]    # 'red' alone does not name the head word 'eyes'
+    assert NH.prune_negative("black hair streak, deep wine green eyes", "black hair, red wine")[1] == []    # the bot's guards stay
     assert NH.prune_negative("red iris visible under the bangs", "red bangs")[1] == []                 # a prose phrase drops nothing
     assert NH.prune_negative("1girl, (covered navel:1.6)", "navel, navel piercing, exposed navel")[1] == ["navel"]
     tmp = Path(_tf.mkdtemp())
@@ -9311,12 +9312,12 @@ def _():
                           "extra": {"hires_on": True, "hires_scale": 1.5, "ed_on": True, "polish": "(off)", "cs": 0.75, "pag_scale": 2.0}},
         "explicit/one": {"model": "wai.safetensors", "prompt": "1girl, nsfw", "negative_prompt": "", "extra": {"polish": "Auto"}},
     }
-    card = {"name": "Her", "checkpoint": "wai.safetensors", "loras": [{"file": "her.safetensors", "weight": 0.8}], "tags": "her, red eyes",
+    card = {"name": "Her", "checkpoint": "wai.safetensors", "loras": [{"file": "her.safetensors", "weight": 0.8}], "tags": "her, green eyes",
             "outfits": {"coat": "black coat", "dress": "white dress"}, "negative": "n",
-            "profiles": {"hassaku.safetensors": {"loras": [{"file": "her.safetensors", "weight": 0.7}], "cfg": 5.0}}}
+            "profiles": {"animeA.safetensors": {"loras": [{"file": "her.safetensors", "weight": 0.7}], "cfg": 5.0}}}
     env = SimpleNamespace(read_setting=settings.get, load_card=lambda n: dict(card) if n == "Her" else None,
                           card_for_checkpoint=CC.card_for_checkpoint, card_prompt=CC.card_prompt,
-                          checkpoints=[("wai.safetensors", "/m/wai.safetensors"), ("hassaku.safetensors", "/m/hassaku.safetensors"), ("sd15.safetensors", "/m/sd15.safetensors")],
+                          checkpoints=[("wai.safetensors", "/m/wai.safetensors"), ("animeA.safetensors", "/m/animeA.safetensors"), ("sd15.safetensors", "/m/sd15.safetensors")],
                           loras=[("her.safetensors", "/l/her.safetensors")], vaes=[], family=lambda p: "sd15" if "sd15" in str(p) else "illustrious",
                           recipe_for=RC.recipe_for, default_model="/m/wai.safetensors", defaults=dict(scheduler="DPM++ 2M Karras", steps=20, cfg=7.5),
                           to_tags=ZT.to_tags)
@@ -9344,14 +9345,14 @@ def _():
     # 'as saved' on a chosen model of the other size class: the size is re-fitted, same shape (an SDXL size on SD 1.5 draws doubled figures)
     p = plan(source="setting", setting="everyday/walk", model="sd15.safetensors")
     assert (p["args"]["width"], p["args"]["height"]) == (512, 768) and any("832×1216" in en for en, _ in p["notes"])
-    assert (plan(source="setting", setting="everyday/walk", model="hassaku.safetensors")["args"]["width"], 1216) == (832, 1216)
+    assert (plan(source="setting", setting="everyday/walk", model="animeA.safetensors")["args"]["width"], 1216) == (832, 1216)
     settings["everyday/wide"] = dict(settings["everyday/walk"], width=1216, height=832)
     a = plan(source="setting", setting="everyday/wide", model="sd15.safetensors")["args"]
     assert (a["width"], a["height"]) == (768, 512)
     env.load_card = lambda n: dict(card, width=832, height=1216)
     p = plan(source="card", card="Her", model="sd15.safetensors")              # no profile for it: the card's LoRAs may not fit, the size re-fitted
     assert (p["args"]["width"], p["args"]["height"]) == (512, 768) and any("another family than the card" in en for en, _ in p["notes"])
-    p = plan(source="card", card="Her", model="hassaku.safetensors")           # its profile: no family note
+    p = plan(source="card", card="Her", model="animeA.safetensors")           # its profile: no family note
     assert not any("another family" in en for en, _ in p["notes"]) and (p["args"]["width"], p["args"]["height"]) == (832, 1216)
     env.load_card = lambda n: dict(card) if n == "Her" else None
     assert plan(source="prompt", what="scenery, lake")["args"]["prompt"] == "scenery, lake"          # no '1girl, solo' added to a scenery prompt
@@ -9377,10 +9378,10 @@ def _():
     assert not p["errors"] and p["args"]["prompt"] == "1girl, nsfw" and p["args"]["polish"] == "Auto"
     # a card: a random outfit per picture (a wildcard group), its profile for the chosen model
     a = plan(source="card", card="Her", outfit=SM.RANDOM_OUTFIT, what="classroom")["args"]
-    assert "{black coat|white dress}" in a["prompt"] and a["prompt"].startswith("her, red eyes") and a["polish"] == "Auto"
+    assert "{black coat|white dress}" in a["prompt"] and a["prompt"].startswith("her, green eyes") and a["polish"] == "Auto"
     assert a["model_path"] == "/m/wai.safetensors" and a["w1"] == 0.8 and (a["scheduler"], a["steps"], a["pag_scale"]) == ("DPM++ 2M AYS", 12, 2.0)
-    p = plan(source="card", card="Her", outfit="coat", model="hassaku.safetensors")
-    assert p["args"]["cfg"] == 5.0 and p["args"]["w1"] == 0.7 and "black coat" in p["args"]["prompt"] and any("hassaku" in en for en, _ in p["notes"])
+    p = plan(source="card", card="Her", outfit="coat", model="animeA.safetensors")
+    assert p["args"]["cfg"] == 5.0 and p["args"]["w1"] == 0.7 and "black coat" in p["args"]["prompt"] and any("animeA" in en for en, _ in p["notes"])
     # just a prompt: the family's measured recipe; Chinese words become tags, unknown ones are listed
     p = plan(source="prompt", what="海边，微笑, 魔法")
     assert p["args"]["prompt"] == "1girl, solo, beach, smile" and any("魔法" in zh for _, zh in p["notes"])
@@ -9438,7 +9439,7 @@ def _():
     # the after-picture check: which card's learned face judges a saved setting (the most LoRAs in common, profiles included; a tie between
     # two different faces judges nothing), the margin for a hat / bun / glasses, the age guard, no colour-specks note
     her = {"name": "Her", "identity": {"centroid": "A"}, "loras": [{"file": "canon.safetensors"}, {"file": "artbot.safetensors"}],
-           "profiles": {"hassaku.safetensors": {"loras": [{"file": "her_alt.safetensors"}]}}}
+           "profiles": {"animeA.safetensors": {"loras": [{"file": "her_alt.safetensors"}]}}}
     other = {"name": "Other", "identity": {"centroid": "B"}, "loras": [{"file": "rival.safetensors"}, {"file": "style.safetensors"}]}
     plain = {"name": "NoFace", "loras": [{"file": "canon.safetensors"}]}
     ic_ = lambda *ls: (SM.identity_card(["/l/" + x for x in ls] + ["none"], [plain, other, her]) or {}).get("name")

@@ -4,7 +4,7 @@ and keep each repeated negative tag once at its strongest weight (pure: no UI, n
 
 Why: long negatives collect tags from presets, cards, family quality tags and pasted prompts. A negative tag whose words
 are all inside a prompt tag (naming its head word) works against the prompt — "long hair" in the negative while the prompt says "very long hair",
-"hair ornament" against "butterfly hair ornament", "blurry" against "depth of field" — and every duplicate costs tokens
+"hair ornament" against "star hair ornament", "blurry" against "depth of field" — and every duplicate costs tokens
 (a negative past 75 tokens is encoded in more chunks: slower, and each chunk dilutes the others).
 
 Rules (per picture, on the resolved prompt):
@@ -91,7 +91,7 @@ def conflicts(nkey: str, pos_sets, pos_keys, aliases) -> bool:
     if not nw:
         return False
     # all of the negative tag's words are in one prompt tag AND it names that tag's head word: 'navel' / 'covered navel',
-    # 'long hair' / 'very long hair' - but not 'black hair' / 'black hair streak' or 'red wine' / 'wine red eyes'
+    # 'long hair' / 'very long hair' - but not 'black hair' / 'black hair streak' or 'red wine' / 'wine green eyes'
     if any(nw <= ps and head in nw for ps, head in pos_sets):
         return True
     for a in aliases.get(nkey, ()):

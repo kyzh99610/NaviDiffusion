@@ -227,8 +227,8 @@ def configure_prediction(pipe, pred: dict) -> None:
 
 
 # ── Per-call boosters: PAG, FreeU, CFG rescale ────────────────────────────────
-# FreeU factors (keyed by "is SDXL"), tuned on anime checkpoints (2026-09-28, hassakuXL Illustrious /
-# hassaku SD 1.5, same seeds). The paper's SDXL values (b1 1.3, b2 1.4, s1 0.9, s2 0.2) doubled the
+# FreeU factors (keyed by "is SDXL"), tuned on anime checkpoints (2026-09-28, an Illustrious checkpoint /
+# an anime SD 1.5 checkpoint, same seeds). The paper's SDXL values (b1 1.3, b2 1.4, s1 0.9, s2 0.2) doubled the
 # saturation (63 → 135), clipped 10 % of pixels (vs 2 %) and bent the composition; these keep the
 # picture and palette and add a little contrast / prompt adherence.
 _FREEU = {True: dict(b1=1.05, b2=1.1, s1=0.95, s2=0.8), False: dict(b1=1.1, b2=1.2, s1=0.9, s2=0.6)}

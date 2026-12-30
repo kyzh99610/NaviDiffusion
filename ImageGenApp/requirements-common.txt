@@ -1,0 +1,45 @@
+# ImageGen Studio - packages both backends share (Python 3.12). Don't install this file by itself:
+#   ZLUDA / DirectML : requirements.txt       (install.bat)
+#   native ROCm      : requirements-rocm.txt  (install_rocm.bat)
+# One tested set of versions; run_tests.py passes on both.
+
+# Diffusion. These three are held back on purpose (ZLUDA and DirectML need torch 2.4.1):
+#   diffusers 0.39+ and accelerate 1.16+ switch PyTorch off below torch 2.6
+#   transformers 5.6+ flattens CLIPTextModel, and LoRAs with text-encoder weights then fail to load in diffusers 0.38
+diffusers==0.38.0
+transformers==5.5.4
+accelerate==1.15.0
+tokenizers==0.22.2
+huggingface_hub==1.33.0
+safetensors==0.8.0
+compel==2.6.0
+# peft 0.22 warns at every start about transformers < 5.6
+peft==0.21.3
+# "DPM++ SDE" samplers (diffusers' DPMSolverSDEScheduler needs it)
+torchsde==0.2.6
+
+# Image processing
+Pillow==13.0.0
+numpy==2.6.0
+# OpenCV 5 dropped CascadeClassifier (the fallback anime face detector)
+opencv-python-headless==4.14.0.94
+# onnxruntime and onnxruntime-directml share one package folder; install only one
+onnxruntime-directml==1.24.4
+# fp16 copy of the Real-ESRGAN model on the GPU (~1.5x faster upscaling)
+onnx==1.24.0
+onnxconverter-common==1.16.0
+protobuf==7.37.1
+# Watermark Remover tab (OCR text detection)
+easyocr==1.7.2
+
+# Web / UI
+gradio==6.34.0
+gradio_client==2.7.2
+fastapi==0.170.8
+starlette==1.11.2
+uvicorn[standard]==0.58.0
+websockets==17.4
+httpx==0.29.0
+pydantic==2.14.4
+requests==2.34.2
+tqdm==4.70.2

@@ -6,12 +6,12 @@ checks each download against a pinned SHA-256:
 
 | Component | Source | License |
 |---|---|---|
-| Python 3.10.11 (embeddable) | https://www.python.org/ftp/python/3.10.11/ | PSF License |
+| Python 3.12.10 (embeddable) | https://www.python.org/ftp/python/3.12.10/ | PSF License |
 | pip | https://pypi.org/project/pip/ | MIT |
 | ZLUDA v6 (`zluda-windows-3fe1206.zip`) | https://github.com/vosen/ZLUDA/releases/tag/v6 | Apache-2.0 OR MIT |
 | gfx1031 rocBLAS kernels (`rocm.gfx1031.for.hip.sdk.6.2.4.littlewu.s.logic.7z`) | https://github.com/likelovewant/ROCmLibs-for-gfx1103-AMD780M-APU/releases/tag/v0.6.2.4 | built from AMD rocBLAS / Tensile (MIT); see that repository |
 
-`ImageGenApp/install.bat` installs the Python packages in `ImageGenApp/requirements.txt` (PyTorch, diffusers,
+`ImageGenApp/install.bat` installs the Python packages in `ImageGenApp/requirements.txt` and `requirements-common.txt` (PyTorch, diffusers,
 transformers, Gradio, ONNX Runtime DirectML, EasyOCR, …) from PyPI and download.pytorch.org, each under its own license.
 
 `ImageGenApp/install_rocm.bat` (optional, native ROCm) installs PyTorch 2.14.0, torchvision and torchaudio built for ROCm 10.1 and AMD's ROCm SDK

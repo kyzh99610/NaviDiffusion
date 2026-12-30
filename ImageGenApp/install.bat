@@ -3,12 +3,12 @@ setlocal EnableDelayedExpansion
 
 :: -----------------------------------------------------------------------------
 :: ImageGen Studio - install the Python packages (run once; safe to re-run)
-:: Uses the portable Python in ..\python-3.10 (installer\setup.bat creates it).
+:: Uses the portable Python in ..\python-3.12 (installer\setup.bat creates it).
 :: -----------------------------------------------------------------------------
 
 set "APP_DIR=%~dp0"
 set "REPO_DIR=%APP_DIR%..\"
-set "PYTHON_DIR=%REPO_DIR%python-3.10"
+set "PYTHON_DIR=%REPO_DIR%python-3.12"
 set "PYTHON=%PYTHON_DIR%\python.exe"
 set "NO_PAUSE="
 if /i "%~1"=="--no-pause" set "NO_PAUSE=1"
@@ -17,7 +17,7 @@ cd /d "%APP_DIR%"
 
 if not exist "%PYTHON%" (
     echo [ERROR] Portable Python not found at: !PYTHON!
-    echo         Run installer\setup.bat first - it downloads Python 3.10 and everything else.
+    echo         Run installer\setup.bat first - it downloads Python 3.12 and everything else.
     goto :fail
 )
 

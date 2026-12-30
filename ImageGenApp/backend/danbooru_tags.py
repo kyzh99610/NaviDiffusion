@@ -79,8 +79,8 @@ def suggest(partial: str, limit: int = 12) -> list[tuple[str, int]]:
 
 
 def _is_qualified(typed: str, known: str) -> bool:
-    """`typed` is `known` with extra words in front / behind ("black butterfly hair ornament" = the tag
-    "butterfly hair ornament" + a colour): a deliberate qualifier, not a typo — the bare tag would drop it."""
+    """`typed` is `known` with extra words in front / behind ("gold star hair ornament" = the tag
+    "star hair ornament" + a colour): a deliberate qualifier, not a typo — the bare tag would drop it."""
     a, b = typed.split(), known.split()
     return len(a) > len(b) and any(a[i:i + len(b)] == b for i in range(len(a) - len(b) + 1))
 

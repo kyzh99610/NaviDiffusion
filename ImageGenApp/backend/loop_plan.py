@@ -193,7 +193,7 @@ def rank_key(rec: dict):
 
 def reason_key(w: str) -> str:
     """A verdict reason without its numbers, so the report counts one problem once: '1 hand(s) look off' and '2 hand(s) look off' are
-    'hand(s) look off', 'grey hair 0.12' is 'grey hair', 'artifact: text' is 'artifact'."""
+    'hand(s) look off', 'blonde hair 0.12' is 'blonde hair', 'artifact: text' is 'artifact'."""
     k = w.split(":")[0] if ":" in w else w
     k = re.sub(r"\([^)]*\d[^)]*\)", "", k)          # '(her pictures 0.96)'
     k = re.sub(r"\b\d+(?:\.\d+)?\b", "", k)
