@@ -1,4 +1,4 @@
-# 🦞 ImageGen Studio
+# 🦞 NaviDiffusion
 
 A local AI image generation suite built for **AMD GPUs via ZLUDA v6 (ROCm/HIP)** or AMD's native ROCm PyTorch, with GPU VAE decoding, **SmartSplit multi-device offload**, optional iGPU text encoding, and a built-in **Civitai Hub** for model discovery. Runs on Windows with AMD RDNA 2/3/4 dGPUs (primary target: RX 6800M, gfx1031), with optional iGPU and XDNA NPU support.
 

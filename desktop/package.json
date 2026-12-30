@@ -1,13 +1,13 @@
 {
-  "name": "imagegen-studio",
-  "productName": "ImageGen Studio",
+  "name": "navidiffusion",
+  "productName": "NaviDiffusion",
   "version": "1.0.0",
-  "description": "Desktop window for ImageGen Studio (local Stable Diffusion on AMD GPUs)",
+  "description": "Desktop window for NaviDiffusion (local Stable Diffusion on AMD GPUs)",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "package": "electron-packager . \"ImageGen Studio\" --platform=win32 --arch=x64 --icon=assets/icon.ico --out=dist --overwrite --prune=true --ignore=\"^/dist\" --ignore=\"^/make_shortcuts.ps1\""
+    "package": "electron-packager . \"NaviDiffusion\" --platform=win32 --arch=x64 --icon=assets/icon.ico --out=dist --overwrite --prune=true --ignore=\"^/dist\" --ignore=\"^/make_shortcuts.ps1\""
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",

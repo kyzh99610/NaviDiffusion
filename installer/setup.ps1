@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    ImageGen Studio - fresh-PC setup (run installer\setup.bat, or this script directly).
+    NaviDiffusion - fresh-PC setup (run installer\setup.bat, or this script directly).
 
 .DESCRIPTION
     Everything goes inside this folder; nothing is installed system-wide except the AMD
@@ -85,7 +85,7 @@ function Stop-Setup($msg) {
     exit 1
 }
 
-Write-Header "ImageGen Studio - Setup"
+Write-Header "NaviDiffusion - Setup"
 Write-Host "  Folder : $ROOT"
 if ($ROOT -match '[!%]') {
     Stop-Setup "The folder path contains '!' or '%', which Windows batch files can't handle. Move the folder (e.g. to C:\ImageGen) and run setup again."
@@ -175,7 +175,7 @@ if ($SkipRocm) {
         Write-Host "    https://www.amd.com/en/developer/resources/rocm-hub/hip-sdk.html" -ForegroundColor Cyan
         Write-Host "  RDNA 1/2: pick HIP SDK 6.4. RX 9070 XT (gfx1201): 7.1 is the verified one. In its installer you can untick the display driver."
         Write-Host "  RX 9070 XT or 780M: ImageGenApp\install_rocm.bat needs no HIP SDK and runs about twice as fast."
-        Write-Host "  Then start ImageGen Studio - no need to run this setup again."
+        Write-Host "  Then start NaviDiffusion - no need to run this setup again."
         if (-not $Unattended) { Read-Host "  Press Enter to continue" | Out-Null }
     }
 }

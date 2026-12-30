@@ -1,5 +1,5 @@
 """
-config.py — Shared paths, device detection, and constants for ImageGen Studio.
+config.py — Shared paths, device detection, and constants for NaviDiffusion.
 Device selection is driven by hardware_detector which ranks all GPUs by VRAM,
 RDNA generation, and dGPU-vs-iGPU preference.
 """

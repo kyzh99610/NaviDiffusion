@@ -1,4 +1,4 @@
-// ImageGen Studio — desktop window.
+// NaviDiffusion — desktop window.
 //
 // Starts the Python/Gradio backend through ImageGenApp\launch.bat (so the ZLUDA + ROCm
 // runtime selection is exactly the same as a normal launch), shows a loading screen with
@@ -25,7 +25,7 @@ let logStream = null;
 let logFile = null;
 const recentLines = [];
 
-app.setAppUserModelId('ImageGenStudio.Desktop');
+app.setAppUserModelId('NaviDiffusion.Desktop');
 // the losing instance must not go on to open a window / start a second backend (audit F-29)
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -36,7 +36,7 @@ if (!gotLock) {
   });
 }
 
-// ── Locate the repo (works from desktop\ and from the packaged dist\...\ImageGen Studio.exe) ──
+// ── Locate the repo (works from desktop\ and from the packaged dist\...\NaviDiffusion.exe) ──
 function findRepo() {
   const starts = [__dirname, path.dirname(process.execPath), process.cwd()];
   for (const s of starts) {
@@ -78,7 +78,7 @@ async function findRunningInstance() {
   for (let p = PORT_RANGE[0]; p <= PORT_RANGE[1]; p++) {
     if (await portFree(p)) continue;
     const r = await httpGet(`http://127.0.0.1:${p}/`, 1500);
-    if (r && r.status === 200 && r.body.includes('ImageGen Studio')) return p;
+    if (r && r.status === 200 && /NaviDiffusion|ImageGen Studio/.test(r.body)) return p;
   }
   return null;
 }
@@ -125,7 +125,7 @@ async function startBackend(repo) {
 
   const running = await findRunningInstance();
   if (running) {
-    logLine(`[desktop] ImageGen Studio is already running on port ${running} — attaching to it.`);
+    logLine(`[desktop] NaviDiffusion is already running on port ${running} — attaching to it.`);
     return `http://127.0.0.1:${running}/`;
   }
   const port = await pickPort();
@@ -155,7 +155,7 @@ async function startBackend(repo) {
     if (!quitting) {
       if (wasReady) {
         dialog.showMessageBox(win, {
-          type: 'error', title: 'ImageGen Studio',
+          type: 'error', title: 'NaviDiffusion',
           message: 'The image generation backend stopped unexpectedly.',
           detail: 'The last lines of its log are in ' + logFile + '.\n\nClick "Restart" to start it again.',
           buttons: ['Restart', 'Open log', 'Quit'], defaultId: 0, cancelId: 2,
@@ -178,7 +178,7 @@ async function waitUntilReady(url) {
     if (quitting) return false;
     const target = announcedUrl || url;
     const r = await httpGet(target, 2500);
-    if (r && r.status === 200 && r.body.includes('ImageGen Studio')) return target;
+    if (r && r.status === 200 && /NaviDiffusion|ImageGen Studio/.test(r.body)) return target;
     if (server === null && !(await findRunningInstance())) return false;   // backend died
     send('elapsed', Math.round((Date.now() - t0) / 1000));
     await new Promise((res) => setTimeout(res, 1000));
@@ -214,7 +214,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: st.width || 1500, height: st.height || 950, x: st.x, y: st.y,
     minWidth: 900, minHeight: 600,
-    title: 'ImageGen Studio',
+    title: 'NaviDiffusion',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     backgroundColor: '#1e1e2e',
     autoHideMenuBar: true,

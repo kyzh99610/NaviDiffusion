@@ -2,7 +2,7 @@
 setlocal EnableDelayedExpansion
 
 :: -----------------------------------------------------------------------------
-:: ImageGen Studio - install the Python packages (run once; safe to re-run)
+:: NaviDiffusion - install the Python packages (run once; safe to re-run)
 :: Uses the portable Python in ..\python-3.12 (installer\setup.bat creates it).
 :: -----------------------------------------------------------------------------
 
@@ -22,7 +22,7 @@ if not exist "%PYTHON%" (
 )
 
 echo ======================================================
-echo  ImageGen Studio - Installing Python packages
+echo  NaviDiffusion - Installing Python packages
 echo ======================================================
 echo  Python : !PYTHON!
 echo ======================================================

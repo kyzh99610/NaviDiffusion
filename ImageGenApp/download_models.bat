@@ -6,7 +6,7 @@ if not exist "%PYTHON%" set "PYTHON=%~dp0..\python-rocm\Scripts\python.exe"
 if not exist "%PYTHON%" set "PYTHON=python"
 
 echo ============================================================
-echo  ImageGen Studio - Model Downloader
+echo  NaviDiffusion - Model Downloader
 echo  Downloads ~6.3 GB of popular SD 1.5 models.
 echo  Re-run anytime to resume interrupted downloads.
 echo ============================================================

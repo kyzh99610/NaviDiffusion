@@ -2,7 +2,7 @@
 setlocal EnableDelayedExpansion
 
 :: -----------------------------------------------------------------------------
-:: ImageGen Studio - Windows launcher: native ROCm PyTorch when install_rocm.bat
+:: NaviDiffusion - Windows launcher: native ROCm PyTorch when install_rocm.bat
 :: set it up for this GPU, else ZLUDA v6 (CUDA on AMD via HIP).
 :: ZLUDA's runtime: bundled therock_sdk, else the system HIP SDK; gfx1031 GPUs also
 :: get the bundled gfx1031 rocBLAS kernels (see backend\rocm_env.py).
@@ -198,7 +198,7 @@ if "!USE_ZLUDA!"=="1" set "ZLUDA_SHOW=v6 (!ZLUDA_DIR!)"
 if "!USE_NATIVE!"=="1" set "ZLUDA_SHOW=not needed (native ROCm)"
 if "!USE_NATIVE!"=="1" set "ROCM_BIN=python-rocm"
 echo ======================================================
-echo  ImageGen Studio
+echo  NaviDiffusion
 echo ======================================================
 echo  Python : !PYTHON!
 echo  ZLUDA  : !ZLUDA_SHOW!

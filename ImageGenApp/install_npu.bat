@@ -2,7 +2,7 @@
 setlocal EnableDelayedExpansion
 
 :: -----------------------------------------------------------------------------
-:: ImageGen Studio - NPU (Ryzen AI / VitisAI) optional installation
+:: NaviDiffusion - NPU (Ryzen AI / VitisAI) optional installation
 ::
 :: Run AFTER installing AMD Ryzen AI Software:
 ::   https://account.amd.com/en/forms/downloads/ryzenai-eula-public-xef.html?filename=ryzen-ai-lt-1.7.0.exe
@@ -21,7 +21,7 @@ if not exist "%PYTHON%" (
 )
 
 echo ======================================================
-echo  ImageGen Studio - NPU (Ryzen AI) Installation
+echo  NaviDiffusion - NPU (Ryzen AI) Installation
 echo ======================================================
 
 :: -- Check AMD Ryzen AI Software is installed ----------------------------------
@@ -123,7 +123,7 @@ echo        NPU will show as available in the Settings tab.
 echo.
 echo ======================================================
 echo  NPU installation complete.
-echo  Launch ImageGen Studio with: launch.bat
+echo  Launch NaviDiffusion with: launch.bat
 echo ======================================================
 pause
 endlocal

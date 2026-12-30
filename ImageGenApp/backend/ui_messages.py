@@ -238,7 +238,7 @@ EXACT.update({
     "Send to Generate": "发送到生成页", "SmartSplit disabled.": "多设备分流已关闭。", "SmartSplit not available on this system.": "这台电脑用不了多设备分流。",
     "Stage 1 — SD 1.5 generates a base image": "第 1 阶段 — SD 1.5 画一张底图", "Stage 2 — SDXL refines via img2img": "第 2 阶段 — SDXL 用图生图精修", "Start Training": "开始训练",
     "Style LoRA:": "画风 LoRA：", "Text Encoder + VAE offloaded to": "文本编码器和 VAE 放到", "That file is gone.": "那个文件已经不在了。",
-    "This type isn't used by ImageGen Studio — it's kept in": "ImageGen Studio 用不到这种类型 — 它被放在",
+    "This type isn't used by NaviDiffusion — it's kept in": "NaviDiffusion 用不到这种类型 — 它被放在",
     "Token is empty.": "令牌是空的。", "Train your own LoRA (Low-Rank Adaptation) weights for SD 1.5 or SDXL / Pony / Illustrious. The trained LoRA is saved as a standard": "为 SD 1.5 或 SDXL / Pony / Illustrious 训练你自己的 LoRA。训练好的 LoRA 存成标准的",
     "Training flow:": "训练流程：", "Trigger word tips:": "触发词小贴士：", "Troubleshooting trained LoRAs:": "训练出的 LoRA 有问题时：", "UNet stays on": "UNet 留在",
     "Understanding epochs vs. steps:": "轮数和步数的区别：", "Upscale any image 2×–8× using Lanczos (CPU) or Real-ESRGAN (ONNX/PyTorch, auto-downloads ~67 MB model on first use).": "用 Lanczos（CPU）或 Real-ESRGAN（第一次用会自动下载约 67 MB 的模型）把任何图片放大 2–8 倍。",

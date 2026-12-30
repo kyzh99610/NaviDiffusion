@@ -1,4 +1,4 @@
-# ImageGen Studio — Agent Context
+# NaviDiffusion — Agent Context
 
 Single source of truth for AI assistants (Copilot, Gemini, Claude, Codex…) working in this repo.
 `CLAUDE.md`, `GEMINI.md` and `.github/copilot-instructions.md` only point here — edit this file, not them.
@@ -78,7 +78,7 @@ AMD's native ROCm PyTorch instead (Python 3.12, no ZLUDA; see "Native ROCm PyTor
 ImageGenApp\install.bat                         :: once
 cd desktop && npm install && npm run package    :: optional desktop window (Electron 45)
 ImageGenApp\launch.bat [--port N] [--share] [--cpu] [--dml] [--zluda] [--gpu N] [--no-browser] [--no-pause]
-:: busy port: an ImageGen Studio already there is reopened, anything else → next free port
+:: busy port: a NaviDiffusion already there is reopened, anything else → next free port
 .\ImageGenApp\launch.ps1 [-Port N] [-Share] [-Cpu] [-NoZluda] [-Dml] [-Zluda]
 ImageGenApp\install_rocm.bat                    :: native ROCm PyTorch in python-rocm\ (RX 9070 XT, 780M): launch.bat then uses it, --zluda keeps ZLUDA
 ImageGenApp\run_rocm.bat selftest_zluda.py      :: the same checks on native ROCm (run_rocm.bat smoke_gpu.py --sdxl too)
@@ -110,7 +110,7 @@ DML enumeration order differs per machine — never hardcode a DML index. Use
 ### Desktop window (`desktop/`, Electron 45)
 `main.js` spawns `launch.bat --port N --no-browser --no-pause` hidden (same runtime selection as a normal launch),
 shows `splash.html` with the backend's output until `GET /` answers, then loads the UI (`?__theme=dark`). It attaches
-to an ImageGen Studio already running on 7860–7880 instead of starting a second backend (and leaves that one running).
+to a NaviDiffusion already running on 7860–7880 instead of starting a second backend (and leaves that one running).
 Stopping: synchronous `taskkill /T` on close (an async one lost the race with app exit), plus `app.py` watches
 `IMAGEGEN_PARENT_PID` and calls `TerminateProcess` on itself when the window dies — `os._exit` hangs in ZLUDA's DLL
 unload, and printing first raises because stdout is a pipe to the dead window (both measured). `IMAGEGEN_SNAPSHOT_DIR`

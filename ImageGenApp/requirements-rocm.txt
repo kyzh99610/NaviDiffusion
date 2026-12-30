@@ -1,4 +1,4 @@
-# ImageGen Studio - native ROCm PyTorch environment (Python 3.12). install_rocm.bat installs these after torch.
+# NaviDiffusion - native ROCm PyTorch environment (Python 3.12). install_rocm.bat installs these after torch.
 # torch 2.14 needs setuptools 77+; under 81 keeps pkg_resources for the older packages
 setuptools>=77,<81
 -r requirements-common.txt

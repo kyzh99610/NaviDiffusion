@@ -183,7 +183,7 @@ def commit_problem(model_path, scale: float = 1.0, mapped: bool = True, check_on
         return None
     return (f"Not enough free memory to load {p.name}: while a {size:.1f} GB checkpoint loads, Windows needs about {need:.1f} GB "
             f"of free commit (RAM + page file) and only {free:.1f} GB are free. Loading anyway would crash the app. "
-            f"Close other programs (browsers use a lot), restart ImageGen Studio (earlier pictures leave ~5 GB in use until then) "
+            f"Close other programs (browsers use a lot), restart NaviDiffusion (earlier pictures leave ~5 GB in use until then) "
             f"or enlarge the page file (System → Advanced → Performance → Virtual memory), then load it again.")
 
 

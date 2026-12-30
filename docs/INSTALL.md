@@ -79,7 +79,7 @@ npm run package
 powershell -ExecutionPolicy Bypass -File make_shortcuts.ps1
 ```
 
-This adds an **ImageGen Studio** shortcut to your Desktop and Start menu. It opens the app in its own
+This adds a **NaviDiffusion** shortcut to your Desktop and Start menu. It opens the app in its own
 window, shows a loading screen while it starts, and frees the GPU when you close it.
 
 ## Updating from a version with Python 3.10

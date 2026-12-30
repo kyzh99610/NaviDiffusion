@@ -1,5 +1,5 @@
 """
-app.py — ImageGen Studio
+app.py — NaviDiffusion
 Tabbed Gradio web UI for local Stable Diffusion image generation, upscaling,
 and Civitai model management, with ZLUDA / ROCm / DirectML / CPU support.
 
@@ -26,7 +26,7 @@ from typing import Any
 # launch.bat reopens the running app in about a second instead of after a
 # full start-up (and instead of crashing on the busy port).
 def _parse_args(argv=None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="ImageGen Studio")
+    parser = argparse.ArgumentParser(description="NaviDiffusion")
     parser.add_argument("--port",   type=int,  default=7860, help="Server port")
     parser.add_argument("--host",   type=str,  default="127.0.0.1")
     parser.add_argument("--share",  action="store_true", help="Create a public Gradio share link")
@@ -35,7 +35,7 @@ def _parse_args(argv=None) -> argparse.Namespace:
 
 
 def _claim_port(args: argparse.Namespace) -> bool:
-    """False if ImageGen Studio already runs on args.port (it gets opened instead).
+    """False if NaviDiffusion already runs on args.port (it gets opened instead).
     If another program owns the port, args.port moves to the next free one."""
     import socket, urllib.request, webbrowser
     host = "127.0.0.1" if args.host in ("0.0.0.0", "") else args.host
@@ -52,8 +52,8 @@ def _claim_port(args: argparse.Namespace) -> bool:
         page = urllib.request.urlopen(url, timeout=3).read(4096).decode("utf-8", "replace")
     except Exception:
         page = ""
-    if "ImageGen Studio" in page:
-        print(f"[Launch] ImageGen Studio is already running at {url} — opening it.", flush=True)
+    if "NaviDiffusion" in page or "ImageGen Studio" in page:   # an older copy, from before the rename
+        print(f"[Launch] NaviDiffusion is already running at {url} — opening it.", flush=True)
         if not args.no_browser:
             webbrowser.open(url)
         return False
@@ -106,7 +106,7 @@ import faulthandler
 faulthandler.enable(all_threads=True)
 import gradio as gr
 if int(gr.__version__.split(".")[0]) < 6:                       # new code on an old install: say what to do, not a traceback
-    raise SystemExit(f"[ERROR] This version of ImageGen Studio needs newer packages (Gradio 6, found {gr.__version__}).\n"
+    raise SystemExit(f"[ERROR] This version of NaviDiffusion needs newer packages (Gradio 6, found {gr.__version__}).\n"
                      "        Native ROCm (RX 9070 XT, 780M): run install_rocm.bat.  Everything else: run installer\\setup.bat.\n"
                      "        Models, settings and pictures stay where they are.")
 from PIL import Image, ImageFile
@@ -3736,7 +3736,7 @@ def _build_generate_tab():
             how = ("<b>To recreate it exactly:</b> untick “Use img2img mode” and press Generate. "
                    "Keep it ticked to make variations of it (strength 0.3–0.5 keeps the composition); ")
         note = ('<p style="font-size:13px;color:#a6e3a1;margin:4px 0;">📋 Restored '
-                + (source_note or ("exactly (ImageGen Studio record)" if plan["exact"] else "from its A1111-style parameters"))
+                + (source_note or ("exactly (NaviDiffusion record)" if plan["exact"] else "from its A1111-style parameters"))
                 + ": " + _plan_summary(plan) + '</p><p style="font-size:13px;color:#a6adc8;margin:2px 0;">'
                 + how + "batch size was set to 1 so the seed matches.</p>")
         strength = gr.update()
@@ -5806,7 +5806,7 @@ def _build_civitai_tab(model_dd, lora_dd, vae_dd, more_lora_dds=()):
             )
             if Path(result).parent.parent.name == "other":
                 msg += ('<p style="color:#f9e2af;font-size:13px;margin-top:4px;">'
-                        "This type isn't used by ImageGen Studio — it's kept in "
+                        "This type isn't used by NaviDiffusion — it's kept in "
                         f'<code>models/other/{folder}/</code> for other tools.</p>')
             if companions:
                 emb_list = ", ".join(f"<code>{n}</code>" for n in companions)
@@ -7131,7 +7131,7 @@ def _params_text(rec: dict) -> str:
         parts.append(f"Denoising strength: {rec['strength']}")
     if rec.get("source_image"):
         parts.append(f"img2img source: {rec['source_image']}")
-    parts.append("Version: ImageGen Studio")
+    parts.append("Version: NaviDiffusion")
     if rec.get("loras"):   # last: PNG Info reads "LoRAs:" to the end of the line
         parts.append("LoRAs: " + ", ".join(f"{Path(l['file']).stem}:{l['weight']:g}" for l in rec["loras"]))
     return text + ("\n" + ", ".join(parts) if parts else "")
@@ -7318,13 +7318,13 @@ def build_app() -> gr.Blocks:
     """
 
     with gr.Blocks(
-        title="ImageGen Studio",
+        title="NaviDiffusion",
         analytics_enabled=False,
     ) as app:
         _profile = get_profile()
         gr.HTML(
             f'<div style="display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap;">'
-            f'<span style="font-size:28px;font-weight:700;color:#cdd6f4;">🦞 ImageGen Studio</span>'
+            f'<span style="font-size:28px;font-weight:700;color:#cdd6f4;">🦞 NaviDiffusion</span>'
             f'&nbsp;&nbsp;{_device_badge()}'
             + (f'&nbsp;{_npu_badge(_profile.npu)}' if _profile.npu.available else '')
             + f'<span style="color:#9399b2;font-size:13px;margin-left:auto;">'

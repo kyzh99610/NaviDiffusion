@@ -1,6 +1,6 @@
 # Third-party components
 
-ImageGen Studio's own code is under the MIT license ([LICENSE](LICENSE)). The repository contains **no**
+NaviDiffusion's own code is under the MIT license ([LICENSE](LICENSE)). The repository contains **no**
 third-party binaries. `installer/setup.ps1` downloads the following from their official locations and
 checks each download against a pinned SHA-256:
 

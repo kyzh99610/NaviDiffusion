@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-  ImageGen Studio - PowerShell launcher: native ROCm when installed, else ZLUDA (AMD ROCm via CUDA emulation)
+  NaviDiffusion - PowerShell launcher: native ROCm when installed, else ZLUDA (AMD ROCm via CUDA emulation)
 #>
 
 param(
@@ -151,7 +151,7 @@ if ($Cpu) { $env:FORCE_CPU = "1" }
 
 Write-Host ""
 Write-Host "======================================================" -ForegroundColor Cyan
-Write-Host "  ImageGen Studio" -ForegroundColor White
+Write-Host "  NaviDiffusion" -ForegroundColor White
 Write-Host "======================================================" -ForegroundColor Cyan
 Write-Host "  Python : $Python"
 Write-Host "  ROCm   : $(if($UseNative){'python-rocm (native)'}elseif($RocmBin){$RocmBin}else{'not found'})"

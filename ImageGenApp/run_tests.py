@@ -1,5 +1,5 @@
 r"""
-ImageGen Studio test suite (CPU only — no GPU or models needed; ~1 min).
+NaviDiffusion test suite (CPU only — no GPU or models needed; ~1 min).
 
     python-3.12\python.exe ImageGenApp\run_tests.py
 
@@ -112,7 +112,7 @@ def test(name):
 
 
 print("=" * 70)
-print("ImageGen Studio Test Suite")
+print("NaviDiffusion Test Suite")
 print("=" * 70)
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -3620,7 +3620,7 @@ def _():
     from backend.png_info import read_image_metadata as rd
     base = {"prompt": "x", "sampler": "DPM++ 2M Karras"}
     old = _app._restore_plan(dict(base, imagegen={"app": "ImageGen Studio", "format": 1, "scheduler": "DPM++ 2M Karras"}))
-    new = _app._restore_plan(dict(base, imagegen={"app": "ImageGen Studio", "format": 2, "scheduler": "DPM++ 2M Karras"}))
+    new = _app._restore_plan(dict(base, imagegen={"app": "NaviDiffusion", "format": 2, "scheduler": "DPM++ 2M Karras"}))
     a1111 = _app._restore_plan(dict(base))
     assert old["scheduler"] == "DPM++ 2M" and new["scheduler"] == "DPM++ 2M Karras" and a1111["scheduler"] == "DPM++ 2M Karras"
     assert _app._restore_plan(dict(base, sampler="DPM++ 2M SDE Karras"))["scheduler"] == "DPM++ 2M SDE Karras"
@@ -3659,7 +3659,7 @@ def _():
     from PIL import Image
     from PIL.PngImagePlugin import PngInfo
     tmp = Path(_tf.mkdtemp())
-    rec = json.dumps({"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "seed": 7, "scheduler": "DPM++ 2M AYS"})
+    rec = json.dumps({"app": "NaviDiffusion", "format": 2, "mode": "txt2img", "seed": 7, "scheduler": "DPM++ 2M AYS"})
     meta = PngInfo()
     meta.add_text("parameters", "1girl\nSteps: 12, Seed: 7")
     meta.add_itxt("imagegen", rec)
@@ -6210,7 +6210,7 @@ def _():
     j = _app._clean_extra({"pc_on": 1, "pc_type": "composition (depth)", "pc_strength": 0.95})
     assert j["pc_type"] == pc.TYPE_COMP and j["pc_strength"] == 0.8 and _app._clean_extra({"pc_type": "Composition (depth)", "pc_strength": "x"})["pc_strength"] == 0.5
     assert _app._clean_extra({"pc_type": "Composition (depth)", "pc_strength": 0.2})["pc_strength"] == 0.4 and _app._clean_extra({"pc_type": "junk", "pc_strength": 0.95})["pc_strength"] == 0.95
-    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl", "steps": 12, "cfg_scale": 6.0, "seed": 5, "width": 64, "height": 96, "scheduler": "Euler a",
+    rec = {"app": "NaviDiffusion", "format": 2, "mode": "txt2img", "prompt": "1girl", "steps": 12, "cfg_scale": 6.0, "seed": 5, "width": 64, "height": 96, "scheduler": "Euler a",
            "composition_control": {"model": "xinsir_depth_sdxl_1.0", "strength": 0.5, "source": "abc1234567"}}
     tmp = Path(tempfile.mkdtemp())
 
@@ -6813,7 +6813,7 @@ def _():
     assert P.shot_type("1girl, very wide shot, from far away") == "Wide shot"
     assert _app._clean_extra({"md_on": 1})["md_on"] is True and _app._clean_extra({})["md_on"] is False
     # record -> restore plan -> control values; the A1111 text says it and PNG Info reads it back
-    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl", "steps": 12, "cfg_scale": 6.0, "seeds": [1], "scheduler": "DPM++ 2M AYS",
+    rec = {"app": "NaviDiffusion", "format": 2, "mode": "txt2img", "prompt": "1girl", "steps": 12, "cfg_scale": 6.0, "seeds": [1], "scheduler": "DPM++ 2M AYS",
            "width": 832, "height": 1216, "max_detail": {"scale": 2, "method": "Real-ESRGAN (ONNX)"}, "eye_detail": {"denoise": 0.4}}
     import json as _j, tempfile
     from pathlib import Path
@@ -6883,7 +6883,7 @@ def _():
     # clean_extra: default off, junk safe, clamped
     assert _app._clean_extra({})["cs"] == 1.0 and _app._clean_extra({"cs": "x"})["cs"] == 1.0 and _app._clean_extra({"cs": 0.3})["cs"] == 0.5 and _app._clean_extra({"cs": 0.8})["cs"] == 0.8
     # record -> A1111 text -> PNG Info -> restore plan -> control value (a record without it resets the slider to 1)
-    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl", "steps": 12, "cfg_scale": 6.0, "seeds": [1], "scheduler": "DPM++ 2M AYS",
+    rec = {"app": "NaviDiffusion", "format": 2, "mode": "txt2img", "prompt": "1girl", "steps": 12, "cfg_scale": 6.0, "seeds": [1], "scheduler": "DPM++ 2M AYS",
            "width": 64, "height": 64, "colour": {"strength": 0.8, "method": "lab-chroma"}}
     assert "Colour strength: 0.8" in _app._params_text(rec) and "Colour strength" not in _app._params_text(dict(rec, colour=None))
 
@@ -6982,7 +6982,7 @@ def _():
     from backend.png_info import read_png_info
     tmp = Path(tempfile.mkdtemp(prefix="sharpen15_"))
     ck = tmp / "own.safetensors"; ck.write_bytes(b"x")
-    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl, green eyes", "negative_prompt": "bad", "steps": 12, "cfg_scale": 6.0,
+    rec = {"app": "NaviDiffusion", "format": 2, "mode": "txt2img", "prompt": "1girl, green eyes", "negative_prompt": "bad", "steps": 12, "cfg_scale": 6.0,
            "seeds": [77], "scheduler": "DPM++ 2M AYS", "width": 64, "height": 96, "eye_detail": {"denoise": 0.3, "style": "natural"},
            "model": {"file": "own.safetensors", "family": "illustrious"}, "loras": [{"file": "her.safetensors", "weight": 0.75}]}
 
@@ -7635,7 +7635,7 @@ def _():
     src, out_root = tmp / "pics", tmp / "outputs"
     src.mkdir(); out_root.mkdir()
     ck = tmp / "own.safetensors"; ck.write_bytes(b"x")
-    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl, green eyes", "negative_prompt": "bad", "steps": 12, "cfg_scale": 6.0, "seeds": [77],
+    rec = {"app": "NaviDiffusion", "format": 2, "mode": "txt2img", "prompt": "1girl, green eyes", "negative_prompt": "bad", "steps": 12, "cfg_scale": 6.0, "seeds": [77],
            "scheduler": "DPM++ 2M AYS", "width": 64, "height": 96, "model": {"file": "own.safetensors", "family": "illustrious"}, "loras": []}
 
     def put(name, size=(64, 96), record=True, **over):
@@ -7727,7 +7727,7 @@ def _():
     tmp = Path(tempfile.mkdtemp(prefix="sharpen19_"))
     out_root = tmp / "outputs"; out_root.mkdir()
     ck = tmp / "own.safetensors"; ck.write_bytes(b"x")
-    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl, green eyes", "negative_prompt": "bad", "steps": 12, "cfg_scale": 6.0, "seeds": [77],
+    rec = {"app": "NaviDiffusion", "format": 2, "mode": "txt2img", "prompt": "1girl, green eyes", "negative_prompt": "bad", "steps": 12, "cfg_scale": 6.0, "seeds": [77],
            "scheduler": "DPM++ 2M AYS", "width": 64, "height": 96, "model": {"file": "own.safetensors", "family": "illustrious"}, "loras": []}
 
     def put(name, size=(64, 96)):
@@ -8083,7 +8083,7 @@ def _():
     assert not err and vals == [0.6, 0.8, 1.0] and _app._xy_values("Pose strength", "0.3")[1] and _app._xy_values("Pose strength", "1.2")[1]
     body = [[10.0 * i, 5.0 * i + 20, 0.9] for i in range(18)]
     kp = {"size": [200, 300], "body": body, "lh": [[1.0, 2.0, 0.9]] * 21, "rh": [[3.0, 4.0, 0.9]] * 21}
-    rec = {"app": "ImageGen Studio", "format": 2, "mode": "txt2img", "prompt": "1girl", "steps": 12, "cfg_scale": 6.0, "seeds": [1], "scheduler": "DPM++ 2M AYS", "width": 64, "height": 64,
+    rec = {"app": "NaviDiffusion", "format": 2, "mode": "txt2img", "prompt": "1girl", "steps": 12, "cfg_scale": 6.0, "seeds": [1], "scheduler": "DPM++ 2M AYS", "width": 64, "height": 64,
            "pose_control": {"model": "xinsir_openpose_sdxl_1.0", "strength": 0.7, "pose": "gone", "source": "abc", "legs": "hidden", "keypoints": kp}}
     txt = _app._params_text(rec)
     assert "Pose control: xinsir_openpose_sdxl_1.0, 0.7, legs hidden" in txt and "Pose control" not in _app._params_text(dict(rec, pose_control=None))

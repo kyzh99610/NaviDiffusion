@@ -2,7 +2,7 @@
 setlocal EnableDelayedExpansion
 
 :: -----------------------------------------------------------------------------
-:: ImageGen Studio - native ROCm PyTorch (no ZLUDA) in ..\python-rocm
+:: NaviDiffusion - native ROCm PyTorch (no ZLUDA) in ..\python-rocm
 :: Usage: install_rocm.bat [gfx1201 gfx1103 ...] [--no-pause]
 :: Without architectures it asks the GPUs that are in this PC. launch.bat then
 :: uses this environment for those GPUs by itself; launch.bat --zluda keeps ZLUDA.

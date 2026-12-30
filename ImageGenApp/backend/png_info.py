@@ -1,7 +1,7 @@
 """
 backend/png_info.py
 Extract and parse generation metadata from PNG/JPEG images.
-Supports Automatic1111, diffusers, ComfyUI, NovelAI, and ImageGen Studio formats.
+Supports Automatic1111, diffusers, ComfyUI, NovelAI, and NaviDiffusion formats.
 """
 
 from __future__ import annotations
@@ -154,7 +154,7 @@ def read_image_metadata(image_or_path: Image.Image | str | Path) -> dict[str, An
     if m_loras:
         result["loras"] = m_loras.group(1).strip()
 
-    # Older ImageGen Studio files wrote "Width: 512, Height: 768" instead of "Size:"
+    # Older files of this app wrote "Width: 512, Height: 768" instead of "Size:"
     if not m_size:
         mw = re.search(r"\bWidth:\s*(\d+)", param_text)
         mh = re.search(r"\bHeight:\s*(\d+)", param_text)
@@ -220,7 +220,7 @@ def read_image_metadata(image_or_path: Image.Image | str | Path) -> dict[str, An
     if m:
         result["polish"] = {"recipe": m.group(1).strip(), "auto": True, **({"best": True} if m.group(2) else {})}
 
-    # ImageGen Studio's own record: exact model / VAE / LoRA files and weights
+    # NaviDiffusion's own record: exact model / VAE / LoRA files and weights
     rec = _parse_json(info.get("imagegen")) if "imagegen" in info else None
     if isinstance(rec, dict):
         result["imagegen"] = rec

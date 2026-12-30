@@ -1,4 +1,4 @@
-# ImageGen Studio - packages both backends share (Python 3.12). Don't install this file by itself:
+# NaviDiffusion - packages both backends share (Python 3.12). Don't install this file by itself:
 #   ZLUDA / DirectML : requirements.txt       (install.bat)
 #   native ROCm      : requirements-rocm.txt  (install_rocm.bat)
 # One tested set of versions; run_tests.py passes on both.

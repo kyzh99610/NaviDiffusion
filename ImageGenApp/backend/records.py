@@ -238,7 +238,7 @@ def gen_record(pipe, **settings) -> dict:
     """Everything needed to make an image again: settings + the exact model, VAE and LoRA
     files (name, AutoV2 hash when known) that were loaded in `pipe`."""
     from backend.model_hash import autov2, hash_later
-    rec = {"app": "ImageGen Studio", "format": 2}   # 2: Karras samplers use Karras sigmas
+    rec = {"app": "NaviDiffusion", "format": 2}   # 2: Karras samplers use Karras sigmas
     from backend.prompt_syntax import EMPHASIS
     rec["emphasis"] = EMPHASIS["mode"]               # how (tag:1.2) weights were applied
     rec.update({k: v for k, v in settings.items() if v is not None})

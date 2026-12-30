@@ -123,7 +123,7 @@ def download(url: str, dest: Path, size: int, sha256: str) -> bool:
 
 def main() -> int:
     print("=" * 60)
-    print("  ImageGen Studio — Model Downloader")
+    print("  NaviDiffusion — Model Downloader")
     print("=" * 60)
     CKPT_DIR.mkdir(parents=True, exist_ok=True)
     VAE_DIR.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,5 @@
 """
-vram_estimator.py — Heuristic VRAM budget estimator for ImageGen Studio.
+vram_estimator.py — Heuristic VRAM budget estimator for NaviDiffusion.
 
 All numbers are conservative estimates in megabytes (MB).
 Actual usage varies by driver, OS overhead, and model internals,

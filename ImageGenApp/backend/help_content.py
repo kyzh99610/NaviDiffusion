@@ -1,5 +1,5 @@
 """
-help_content.py — Bilingual (EN/中文) Help tab for ImageGen Studio.
+help_content.py — Bilingual (EN/中文) Help tab for NaviDiffusion.
 
 All Chinese translations use terminology established by the Chinese SD/AI community
 (Bilibili, Civitai CN, LiblibAI, etc.) — no runtime LLM required.
@@ -315,7 +315,7 @@ def prompt_syntax_html() -> str:
 
     h += '<div class="hg-h3">Reproducing an Image &nbsp;<span class="cn">复现图片</span></div>'
     h += _tip("Every saved PNG records the checkpoint, VAE, LoRAs and their weights, prompts, sampler, steps, CFG, "
-              "size and seed (A1111-compatible text + an exact ImageGen Studio record). Drop it into "
+              "size and seed (A1111-compatible text + an exact NaviDiffusion record). Drop it into "
               "<b>Image-to-Image</b> and everything comes back; untick “Use img2img mode” and Generate to make the "
               "same image again (the GPU isn't bit-exact, so expect differences under ~2/255 per pixel). "
               + _cn("每张图片都记录了模型、VAE、LoRA 及权重、提示词、采样器、步数、CFG、尺寸和种子。拖入图生图即可全部恢复；"
@@ -1416,7 +1416,7 @@ def build_help_tab():
         gr.HTML(
             '<div style="background:#313244;padding:10px 16px;border-radius:8px;margin-bottom:8px;">'
             '<span style="color:#cba6f7;font-size:15px;font-weight:700;">'
-            + L("📚 ImageGen Studio — how it works", "📚 ImageGen Studio 使用说明") + '</span><br>'
+            + L("📚 NaviDiffusion — how it works", "📚 NaviDiffusion 使用说明") + '</span><br>'
             '<span style="color:#a6adc8;font-size:13px;">'
             + L("New here? Open 🪄 Start here. The other sections explain every control in detail. The button at the top right switches the language.",
                 "第一次用？先看 🪄 新手指南。后面各部分详细解释每个控件。右上角的按钮可以切换语言。") + '</span></div>'

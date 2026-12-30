@@ -241,7 +241,7 @@ def main(argv=None):
     else:
         other = running_app()
         if other:
-            raise SystemExit(f"ImageGen Studio is already open at {other}: close it (two apps on one GPU spill VRAM) "
+            raise SystemExit(f"NaviDiffusion is already open at {other}: close it (two apps on one GPU spill VRAM) "
                              f"or pass --attach {other}")
         port = a.port or free_port()
         sub = f"loop/{run.name}/raw"

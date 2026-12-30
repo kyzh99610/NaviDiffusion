@@ -1,10 +1,10 @@
 @echo off
-:: ImageGen Studio - Setup launcher
+:: NaviDiffusion - Setup launcher
 :: Double-click this on any new Windows PC to get fully set up.
 :: Requires internet connection (~8 GB download on first run).
 
 echo.
-echo  Starting ImageGen Studio setup...
+echo  Starting NaviDiffusion setup...
 echo  This will install Python, packages, and optional models.
 echo.
 
