@@ -220,8 +220,10 @@ def _cached_tokenizer():
         for repo in ("stable-diffusion-v1-5/stable-diffusion-v1-5", "stabilityai/stable-diffusion-xl-base-1.0",
                      "openai/clip-vit-large-patch14"):
             try:
-                return CLIPTokenizer.from_pretrained(repo, subfolder="tokenizer" if "/" in repo and "openai" not in repo
-                                                     else "", local_files_only=True, clean_up_tokenization_spaces=True)
+                tok = CLIPTokenizer.from_pretrained(repo, subfolder="tokenizer" if "/" in repo and "openai" not in repo
+                                                    else "", local_files_only=True, clean_up_tokenization_spaces=True)
+                if len(tok) > 40000:      # transformers 5 returns an empty tokenizer, not an error, when nothing is downloaded
+                    return tok
             except Exception:
                 continue
     except Exception:
@@ -394,16 +396,16 @@ def token_report_html(prompt: str, negative: str = "", tokenizer=None, important
               + " · ".join(f"第 {i + 2} 段从 <i>{t}</i> 开始" for i, t in enumerate(starts)) + "）")
         return en, zh
     (p_en, p_zh), (n_en, n_zh) = one("Prompt", "正向", prompt), one("Negative", "反向", negative)
-    note = L('<span style="color:#9399b2;"> · every 75 tokens is a separate CLIP chunk; nothing is '
+    note = L('<span style="color:#a5a3ad;"> · every 75 tokens is a separate CLIP chunk; nothing is '
              'cut off, but tags in the first chunk steer the image most. BREAK starts a new chunk.</span>',
-             '<span style="color:#9399b2;"> · 每 75 个词元是一个单独的 CLIP 段；不会被截掉，但第一段里的标签对画面影响最大。BREAK 会另起一段。</span>')
+             '<span style="color:#a5a3ad;"> · 每 75 个词元是一个单独的 CLIP 段；不会被截掉，但第一段里的标签对画面影响最大。BREAK 会另起一段。</span>')
     warn = "".join(f'<br><span style="color:#f9e2af;">⚠ {L(en, zh)}</span>'
                    for en, zh in _warnings(prompt, negative, important, tokenizer))
     fixes = danbooru_hints(prompt) + danbooru_hints(negative)
     pairs = ", ".join(f"<i>{_esc(a)}</i> → <b>{_esc(b)}</b>" for a, b in fixes)
     hint = ('<br><span style="color:#89dceb;">💡 ' + L("Danbooru spelling (anime models learned these exact tags): ",
                                                        "Danbooru 拼写（动漫模型学的是这些准确的标签）：") + pairs + "</span>") if fixes else ""
-    return (f'<p style="font-size:13px;color:#bac2de;margin:2px 0;">📏 {L(p_en, p_zh)} · '
+    return (f'<p style="font-size:13px;color:#c2c0ca;margin:2px 0;">📏 {L(p_en, p_zh)} · '
             f'{L(n_en, n_zh)}{note}{warn}{hint}</p>')
 
 

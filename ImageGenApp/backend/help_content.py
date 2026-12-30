@@ -8,21 +8,21 @@ All Chinese translations use terminology established by the Chinese SD/AI commun
 # ── Shared CSS injected once ─────────────────────────────────────────────────
 _CSS = """
 <style>
-.hg-wrap { font-family: "Segoe UI", sans-serif; color: #cdd6f4; line-height: 1.6; }
-.hg-h2  { font-size:17px; font-weight:700; color:#cba6f7; margin:16px 0 8px; border-bottom:1px solid #313244; padding-bottom:4px; }
-.hg-h3  { font-size:14px; font-weight:700; color:#89b4fa; margin:12px 0 4px; }
+.hg-wrap { font-family: "Segoe UI", sans-serif; color: #ecebf0; line-height: 1.6; }
+.hg-h2  { font-size:17px; font-weight:700; color:#cba6f7; margin:16px 0 8px; border-bottom:1px solid #26262b; padding-bottom:4px; }
+.hg-h3  { font-size:14px; font-weight:700; color:#ff9a6b; margin:12px 0 4px; }
 .hg-table { width:100%; border-collapse:collapse; margin:6px 0 14px; font-size:13px; }
-.hg-table th { background:#313244; color:#cba6f7; padding:6px 10px; text-align:left; font-weight:600; }
-.hg-table td { padding:5px 10px; border-bottom:1px solid #1e1e2e; vertical-align:top; }
-.hg-table tr:hover td { background:#1e1e2e; }
-.hg-code { font-family: "Cascadia Code","Consolas",monospace; background:#181825; color:#a6e3a1;
+.hg-table th { background:#26262b; color:#cba6f7; padding:6px 10px; text-align:left; font-weight:600; }
+.hg-table td { padding:5px 10px; border-bottom:1px solid #141416; vertical-align:top; }
+.hg-table tr:hover td { background:#141416; }
+.hg-code { font-family: "Cascadia Code","Consolas",monospace; background:#1b1b1f; color:#a6e3a1;
            padding:2px 6px; border-radius:4px; font-size:13px; }
-.hg-tag  { display:inline-block; background:#313244; color:#f5c2e7; padding:1px 7px;
+.hg-tag  { display:inline-block; background:#26262b; color:#f5c2e7; padding:1px 7px;
            border-radius:9px; font-size:13px; margin:1px 2px; }
-.hg-note { background:#1e1e2e; border-left:3px solid #fab387; padding:8px 12px;
-           margin:8px 0; border-radius:0 6px 6px 0; font-size:13px; color:#a6adc8; }
-.hg-tip  { background:#1e1e2e; border-left:3px solid #a6e3a1; padding:8px 12px;
-           margin:8px 0; border-radius:0 6px 6px 0; font-size:13px; color:#a6adc8; }
+.hg-note { background:#141416; border-left:3px solid #fab387; padding:8px 12px;
+           margin:8px 0; border-radius:0 6px 6px 0; font-size:13px; color:#a5a3ad; }
+.hg-tip  { background:#141416; border-left:3px solid #a6e3a1; padding:8px 12px;
+           margin:8px 0; border-radius:0 6px 6px 0; font-size:13px; color:#a5a3ad; }
 .cn { color:#89dceb; }
 </style>
 """
@@ -972,7 +972,7 @@ def lora_training_html() -> str:
 
     # ── Overview ────────────────────────────────────────────────────────────
     h += '<div class="hg-h3">What is LoRA training? &nbsp;<span class="cn">什么是LoRA训练?</span></div>'
-    h += ('<p style="font-size:13px;color:#cdd6f4;line-height:1.6">'
+    h += ('<p style="font-size:13px;color:#ecebf0;line-height:1.6">'
           'LoRA training teaches a pre-trained Stable Diffusion model a new concept '
           '(character, style, object) by adding small "adapter" weight matrices '
           'to the frozen base model. Only the adapters are trained — the base model '
@@ -1133,7 +1133,7 @@ def lora_training_html() -> str:
 
     # ── Body pillows / extreme aspect ratios ───────────────────────────────
     h += '<div class="hg-h3">Body Pillows &amp; Extreme Ratios &nbsp;<span class="cn">抱枕与极端宽高比</span></div>'
-    h += ('<p style="font-size:13px;color:#cdd6f4;line-height:1.6">'
+    h += ('<p style="font-size:13px;color:#ecebf0;line-height:1.6">'
           'Aspect-ratio bucketing assigns each image to a resolution "bucket" '
           'that matches its shape. Only a tiny center crop (if any) is applied — '
           'your wide or tall images are preserved.</p>')
@@ -1299,7 +1299,7 @@ def hardware_html() -> str:
     )
 
     h += '<div class="hg-h3">Accelerated SDXL Text Encoding &nbsp;<span class="cn">SDXL加速文本编码</span></div>'
-    h += """<ol style="color:#cdd6f4;font-size:13px;line-height:2;">
+    h += """<ol style="color:#ecebf0;font-size:13px;line-height:2;">
 <li>Go to <b>⚙️ Settings</b> tab → check <b>⚡ Accelerated SDXL text encoding (iGPU)</b>.</li>
 <li>CLIP-L and OpenCLIP-G are exported to ONNX once per model (cached in <code>onnx_cache/</code>).</li>
 <li>Subsequent runs use the integrated GPU via DirectML (the app finds it by name — DML device order differs per PC).
@@ -1314,7 +1314,7 @@ def hardware_html() -> str:
     ) + "</div>"
 
     h += '<div class="hg-h3">GPU Self-Test &nbsp;<span class="cn">GPU自检</span></div>'
-    h += """<ol style="color:#cdd6f4;font-size:13px;line-height:2;">
+    h += """<ol style="color:#ecebf0;font-size:13px;line-height:2;">
 <li>Black/noisy images or NaN errors after a driver, ROCm or ZLUDA update? Run
     <code>run_zluda.bat selftest_zluda.py</code> (<code>run_rocm.bat</code> on native ROCm) in the <code>ImageGenApp</code> folder.</li>
 <li>It compares GPU results for matrix multiply, convolution, attention and GroupNorm against the CPU
@@ -1329,7 +1329,7 @@ def hardware_html() -> str:
     ) + "</div>"
 
     h += '<div class="hg-h3">SmartSplit (SD 1.5 Only) &nbsp;<span class="cn">多设备分流（仅SD 1.5）</span></div>'
-    h += """<ol style="color:#cdd6f4;font-size:13px;line-height:2;">
+    h += """<ol style="color:#ecebf0;font-size:13px;line-height:2;">
 <li>Launch via <code>launch.bat</code> (ZLUDA or native ROCm must be active for dGPU detection).</li>
 <li>Go to <b>⚙️ Settings</b> tab → <b>SmartSplit</b> section.</li>
 <li>If it shows as <em>capable</em>, check <b>Enable SmartSplit</b>.</li>
@@ -1414,10 +1414,10 @@ def build_help_tab():
 
     with gr.Tab("❓ Help"):
         gr.HTML(
-            '<div style="background:#313244;padding:10px 16px;border-radius:8px;margin-bottom:8px;">'
+            '<div style="background:#26262b;padding:10px 16px;border-radius:8px;margin-bottom:8px;">'
             '<span style="color:#cba6f7;font-size:15px;font-weight:700;">'
             + L("📚 NaviDiffusion — how it works", "📚 NaviDiffusion 使用说明") + '</span><br>'
-            '<span style="color:#a6adc8;font-size:13px;">'
+            '<span style="color:#a5a3ad;font-size:13px;">'
             + L("New here? Open 🪄 Start here. The other sections explain every control in detail. The button at the top right switches the language.",
                 "第一次用？先看 🪄 新手指南。后面各部分详细解释每个控件。右上角的按钮可以切换语言。") + '</span></div>'
         )

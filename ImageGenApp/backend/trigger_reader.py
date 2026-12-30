@@ -154,7 +154,7 @@ def render_triggers_html(checkpoint_path: str, lora_path: str) -> str:
 
     def _badge(text: str, color: str) -> str:
         return (
-            f'<span style="background:{color};color:#1e1e2e;padding:1px 7px;'
+            f'<span style="background:{color};color:#141416;padding:1px 7px;'
             f'margin:2px 2px;border-radius:10px;font-size:13px;display:inline-block;'
             f'white-space:nowrap;">{_esc(text)}</span>'
         )
@@ -184,14 +184,14 @@ def render_triggers_html(checkpoint_path: str, lora_path: str) -> str:
             badges = " ".join(_badge(w, "#cba6f7") for w in lora["trained_words"][:20])
             parts.append(
                 f'<div style="margin-bottom:4px;">{lora_header}<br>'
-                f'<span style="color:#a6adc8;font-size:13px;">Trigger words:</span><br>'
+                f'<span style="color:#a5a3ad;font-size:13px;">Trigger words:</span><br>'
                 f'{badges}</div>'
             )
 
         if lora["top_tags"]:
             # Show top 25 tags with frequency as tooltip via title=
             tag_badges = " ".join(
-                f'<span style="background:#313244;color:#cdd6f4;padding:1px 6px;'
+                f'<span style="background:#26262b;color:#ecebf0;padding:1px 6px;'
                 f'margin:2px 2px;border-radius:10px;font-size:13px;display:inline-block;'
                 f'white-space:nowrap;cursor:default;" title="trained {cnt}×">{_esc(tag)}</span>'
                 for tag, cnt in lora["top_tags"][:25]
@@ -200,7 +200,7 @@ def render_triggers_html(checkpoint_path: str, lora_path: str) -> str:
             parts.append(
                 f'<div style="margin-bottom:4px;">'
                 + ("" if lora["trained_words"] else lora_header + "<br>")
-                + f'<span style="color:#a6adc8;font-size:13px;">'
+                + f'<span style="color:#a5a3ad;font-size:13px;">'
                   f'Top training concepts {src_note}:</span><br>'
                 + tag_badges
                 + "</div>"
@@ -208,7 +208,7 @@ def render_triggers_html(checkpoint_path: str, lora_path: str) -> str:
 
         if not lora["trained_words"] and not lora["top_tags"]:
             parts.append(
-                f'<div style="color:#9399b2;font-size:13px;">'
+                f'<div style="color:#a5a3ad;font-size:13px;">'
                 f'ℹ️ No trigger word data found for this LoRA '
                 f'(no .civitai.json sidecar and no ss_tag_frequency in header).</div>'
             )
@@ -376,14 +376,14 @@ def get_model_specialty_html(model_path: str) -> str:
     # Model type badge
     if model_type:
         badges.append(
-            f'<span style="background:#313244;color:#a6adc8;padding:1px 7px;'
+            f'<span style="background:#26262b;color:#a5a3ad;padding:1px 7px;'
             f'margin:2px;border-radius:10px;font-size:13px;">{model_type}</span>'
         )
 
     # NSFW badge
     if nsfw:
         badges.append(
-            '<span style="background:#f38ba8;color:#1e1e2e;padding:1px 7px;'
+            '<span style="background:#f38ba8;color:#141416;padding:1px 7px;'
             'margin:2px;border-radius:10px;font-size:13px;font-weight:bold;">🔞 NSFW</span>'
         )
 
@@ -394,7 +394,7 @@ def get_model_specialty_html(model_path: str) -> str:
             if kw in tag and label not in seen:
                 color = "#f38ba8" if "🔞" in label else "#cba6f7"
                 badges.append(
-                    f'<span style="background:{color};color:#1e1e2e;padding:1px 7px;'
+                    f'<span style="background:{color};color:#141416;padding:1px 7px;'
                     f'margin:2px;border-radius:10px;font-size:13px;">{label}</span>'
                 )
                 seen.add(label)
@@ -402,8 +402,8 @@ def get_model_specialty_html(model_path: str) -> str:
     if not badges:
         return ""
 
-    header = f'<span style="color:#a6adc8;font-size:13px;">Civitai: </span>' if not name else \
-             f'<span style="color:#cdd6f4;font-size:13px;font-weight:bold;">{name}</span> '
+    header = f'<span style="color:#a5a3ad;font-size:13px;">Civitai: </span>' if not name else \
+             f'<span style="color:#ecebf0;font-size:13px;font-weight:bold;">{name}</span> '
     return (
         f'<div style="margin:2px 0 4px;">{header}'
         + "".join(badges) + "</div>"

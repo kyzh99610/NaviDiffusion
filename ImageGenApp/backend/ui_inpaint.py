@@ -55,7 +55,7 @@ def build_handlers(ns):
                                           width=out.width, height=out.height, strength=denoise,
                                           inpaint_padding=int(ns._num(padding, 48)),
                                           clip_skip=cs if cs > 1 else None), pipe=ns.sd)
-        msg = (f'<p style="color:#a6adc8;font-size:13px;">🖌 Inpainted (denoise {denoise:g}, seed {used}) in '
+        msg = (f'<p style="color:#a5a3ad;font-size:13px;">🖌 Inpainted (denoise {denoise:g}, seed {used}) in '
                f'{time.time() - t0:.1f}s · Saved: {saved[0].name if saved else "-"}'
                + (f'<br><span style="color:#f9e2af;">Adjusted: {"; ".join(fixes)}</span>' if fixes else "")
                + "</p>")
@@ -109,7 +109,7 @@ def build_handlers(ns):
                                           steps=steps, cfg_scale=cfg, seeds=[used], scheduler=scheduler,
                                           width=out.width, height=out.height, strength=1.0, inpaint_padding=pad,
                                           inpaint_swap=item, clip_skip=cs if cs > 1 else None), pipe=ns.sd)
-        msg = (f'<p style="color:#a6adc8;font-size:13px;">🦋 Swapped for “{html.escape(item)}” (seed {used}) in '
+        msg = (f'<p style="color:#a5a3ad;font-size:13px;">🦋 Swapped for “{html.escape(item)}” (seed {used}) in '
                f'{time.time() - t0:.1f}s · Saved: {saved[0].name if saved else "-"}'
                + (f'<br><span style="color:#f9e2af;">Adjusted: {"; ".join(fixes)}</span>' if fixes else "")
                + "</p>")
@@ -177,7 +177,7 @@ def build_handlers(ns):
                                          width=imgs[0].width, height=imgs[0].height, strength=HAND_REDRAW_DENOISE, inpaint_hand_redraw=True,
                                          clip_skip=cs if cs > 1 else None), pipe=ns.sd)
         shown = [image] + imgs
-        msg = (f'<p style="color:#a6adc8;font-size:13px;">🖐 {len(imgs)} re-draw(s) of the hand{found} in {time.time() - t0:.1f}s '
+        msg = (f'<p style="color:#a5a3ad;font-size:13px;">🖐 {len(imgs)} re-draw(s) of the hand{found} in {time.time() - t0:.1f}s '
                f'(seeds {used[0]}–{used[-1]}){stopped} — the first picture is the original; keep the try you like '
                f'(all saved: {html.escape(", ".join(p.name for p in saved[:2]))}{" …" if len(saved) > 2 else ""})'
                + (f'<br><span style="color:#f9e2af;">Adjusted: {"; ".join(fixes)}</span>' if fixes else "")

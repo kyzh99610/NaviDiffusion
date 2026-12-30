@@ -281,15 +281,13 @@ def _fmt_elapsed(seconds: float) -> str:
 def _device_badge(device: str | None = None) -> str:
     import config as _cfg
     dev = device or _cfg.DEVICE
-    color_map = {"cuda": "#89b4fa", "directml": "#a6e3a1", "privateuseone": "#a6e3a1", "cpu": "#f38ba8"}
+    color_map = {"cuda": "#a6e3a1", "directml": "#a6e3a1", "privateuseone": "#a6e3a1", "cpu": "#f38ba8"}
     label_map = {"cuda": "🟦 ROCm (native)" if _cfg.NATIVE_ROCM else "🟦 CUDA / ZLUDA (ROCm)", "directml": "🟩 DirectML", "privateuseone": "🟩 DirectML", "cpu": "🟥 CPU"}
     base = dev.split(":")[0]
-    color = color_map.get(base, "#cdd6f4")
+    color = color_map.get(base, "#ecebf0")
     label = label_map.get(base, dev)
-    return (
-        f'<span style="background:{color};color:#1e1e2e;padding:2px 8px;'
-        f'border-radius:4px;font-weight:bold;font-size:13px;">{label}</span>'
-    )
+    from backend.theme import pill
+    return pill(label.split(' ', 1)[-1] if base in label_map else label, color)
 
 
 def _gpu_choice_label(g: GPUInfo) -> str:
@@ -310,15 +308,8 @@ def _native_gpu_note() -> str:
 
 
 def _npu_badge(npu: NPUInfo) -> str:
-    if npu.available:
-        return (
-            f'<span style="background:#cba6f7;color:#1e1e2e;padding:2px 8px;'
-            f'border-radius:4px;font-weight:bold;font-size:13px;">⚡ NPU: {npu.name}</span>'
-        )
-    return (
-        f'<span style="background:#45475a;color:#cdd6f4;padding:2px 8px;'
-        f'border-radius:4px;font-size:13px;">NPU: {npu.name}</span>'
-    )
+    from backend.theme import pill
+    return pill(f'NPU: {npu.name}', '#cba6f7' if npu.available else '#55545d')
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -1272,7 +1263,7 @@ def _sharpen_core(image, progress=None, dest=None, stem=None):
     path = _unique_output(base, dest) if dest is not None else _unique_output(base)
     out.save(path, pnginfo=meta_out)
     out.info["saved_path"] = str(path)
-    msg = (f'<p style="color:#a6adc8;font-size:13px;">🔬 Sharpened: {w}×{h} → {out.width}×{out.height} · {found} eye(s) re-drawn (denoise {den:g}'
+    msg = (f'<p style="color:#a5a3ad;font-size:13px;">🔬 Sharpened: {w}×{h} → {out.width}×{out.height} · {found} eye(s) re-drawn (denoise {den:g}'
            f'{", natural style" if style == "natural" else ""}) · {time.time() - t0:.0f}s<br>{" · ".join(notes)}<br>Saved: outputs/{(Path(dest).name + "/") if dest is not None else ""}{path.name}</p>')
     return out, msg, fallback
 
@@ -1330,7 +1321,7 @@ def _speck_note(scored) -> str:
     n = sum(1 for r in scored if SPECK_NOTE in (r.get("notes") or []))
     if not n:
         return ""
-    return (f'<br><span style="color:#bac2de;">📝 colour specks in {n} picture(s) — white lace, fur or (rarely) sampler noise: look at '
+    return (f'<br><span style="color:#c2c0ca;">📝 colour specks in {n} picture(s) — white lace, fur or (rarely) sampler noise: look at '
             f'{"it" if n == 1 else "them"}; no star was taken</span>')
 
 
@@ -1340,7 +1331,7 @@ def _hand_note(scored) -> str:
     n = sum(1 for r in scored if HAND_NOTE in (r.get("notes") or []))
     if not n:
         return ""
-    return (f'<br><span style="color:#bac2de;">📝 a hand may be broken in {n} picture(s) — look at {"it" if n == 1 else "them"}; '
+    return (f'<br><span style="color:#c2c0ca;">📝 a hand may be broken in {n} picture(s) — look at {"it" if n == 1 else "them"}; '
             f'when this fires it is right about 9 times in 10, but it sees only about half of the broken hands; no star was taken</span>')
 
 
@@ -1471,14 +1462,14 @@ def _build_generate_tab():
         return (path if ok else "none"), (w if ok and w is not None else default_w)
     with gr.Tab("🎨 Generate", id="generate"):
         gr.HTML(
-            '<p style="color:#a6adc8;font-size:13px;">'
+            '<p class="nd-hint" style="color:#a5a3ad;font-size:13px;">'
             'Pick a checkpoint, write a prompt, press Generate (Ctrl+Enter). ✨ Polish sets the detail passes for your framing · '
             'the Help tab explains every control · the first picture of a session is slower (the GPU kernels load).</p>'
         )
 
         with gr.Row():
             # ── Left panel ──────────────────────────────────────────────────
-            with gr.Column(scale=1, min_width=280):
+            with gr.Column(scale=1, min_width=270):
                 _ckpt_choices = _refresh_checkpoints()
                 _ckpt_values = [v for _, v in _ckpt_choices]
                 _init_ckpt = (_ls.get("model") if _ls.get("model") in _ckpt_values
@@ -1503,13 +1494,13 @@ def _build_generate_tab():
                 vae_info_html = gr.HTML("")
                 load_model_btn  = gr.Button("⏏ Preload model", variant="secondary", size="sm")
                 model_status    = gr.HTML(
-                    '<p style="color:#a6adc8;">No model loaded yet — it loads automatically on '
+                    '<p style="color:#a5a3ad;">No model loaded yet — it loads automatically on '
                     'your first Generate (SD 1.5 ~20 s, SDXL ~30 s). Preload to do it now.</p>'
                     + _kernel_cache_note()
                 )
 
                 gr.Markdown("---")
-                gr.HTML('<p style="color:#a6adc8;font-size:13px;margin:0 0 4px;">'
+                gr.HTML('<p class="nd-hint" style="color:#a5a3ad;font-size:13px;margin:0 0 4px;">'
                         'LoRAs picked below are applied automatically when you Generate '
                         '(➕ Apply just does it right away). ✖ clears a slot.</p>')
 
@@ -1620,10 +1611,10 @@ def _build_generate_tab():
                 refresh_btn = gr.Button("🔄 Refresh model lists")
 
             # ── Right panel — generation controls ───────────────────────────
-            with gr.Column(scale=3):
+            with gr.Column(scale=4):
                 with gr.Row(equal_height=False):
                     # ── Controls column ──────────────────────────────────────
-                    with gr.Column(scale=5, min_width=420):
+                    with gr.Column(scale=4, min_width=400):
                         prompt_txt = gr.Textbox(
                             label="Prompt",
                             placeholder=T("masterpiece, best quality, 1girl, solo, ...", "masterpiece, best quality, 1girl, solo, ...（用英文标签）"),
@@ -1656,7 +1647,7 @@ def _build_generate_tab():
                                                  size="sm", variant="secondary", scale=3)
                             spell_btn = gr.Button("💡 Fix Danbooru spellings", size="sm", variant="secondary",
                                                   scale=2)
-                        with gr.Row():
+                        with gr.Row(elem_id="gen-bar"):
                             generate_btn = gr.Button("✨ Generate  (Ctrl+Enter)", variant="primary",
                                                      size="lg", scale=4, elem_id="gen-btn")
                             stop_btn     = gr.Button("⏹ Stop", variant="secondary", size="lg", scale=1)
@@ -1664,7 +1655,7 @@ def _build_generate_tab():
 
                         with gr.Accordion("🎲 Wildcards — different picks for every image", open=False):
                             from backend.wildcards import list_wildcards as _list_wc
-                            gr.HTML('<p style="color:#a6adc8;font-size:13px;margin:0 0 4px;">'
+                            gr.HTML('<p style="color:#a5a3ad;font-size:13px;margin:0 0 4px;">'
                                     '<code>{smile|pout|grin}</code> picks one per image · <code>{2$$a|b|c}</code> '
                                     'picks two · <code>{3::a|b}</code> makes a 3× likelier · <code>__outfit__</code> '
                                     'picks a line from <code>wildcards/outfit.txt</code> (add your own .txt files there '
@@ -1854,7 +1845,7 @@ def _build_generate_tab():
                                                            info=T("0.5 = adjust (an expression), 0.8 = redraw, 1.0 = ignore what's there. To change an accessory use 🦋 Swap below.", "0.5 = 微调（比如表情），0.8 = 重画，1.0 = 完全不管原来的样子。换配饰请用下面的 🦋 更换。"))
                                 inp_pad_sl = gr.Slider(0, 256, value=48, step=8, label="Context padding (px)",
                                                        info=T("How much of the surroundings the model sees around the painted area.", "模型能看到涂抹区域周围多大的范围。"))
-                            gr.HTML('<p style="color:#a6adc8;font-size:13px;margin:2px 0;">Uses the prompt, '
+                            gr.HTML('<p style="color:#a5a3ad;font-size:13px;margin:2px 0;">Uses the prompt, '
                                     'model, LoRAs, sampler, steps, CFG and seed above. Only the painted area '
                                     'changes; it is redrawn at the model\'s native resolution, so small areas '
                                     '(hands, faces) get full detail. Describe what should be there.</p>')
@@ -1872,7 +1863,7 @@ def _build_generate_tab():
 
                             gr.Markdown("---")
                             gr.HTML(
-                                '<p style="color:#a6adc8;font-size:13px;margin:2px 0 6px;">'
+                                '<p style="color:#a5a3ad;font-size:13px;margin:2px 0 6px;">'
                                 '<b>img2img Tips:</b> Start with Denoise Strength 0.4-0.6 for refinement. '
                                 'Use the prompt to steer what changes. Lower strength = closer to original. '
                                 'Great for fixing anatomy, adding detail, or changing lighting on a generated image.</p>'
@@ -1882,13 +1873,13 @@ def _build_generate_tab():
                             _i2i_btn_list: list[tuple] = []
                             with gr.Accordion("🔧 img2img Enhancer Tags", open=False):
                                 gr.HTML(
-                                    '<p style="color:#a6adc8;font-size:13px;margin:0 0 4px;">'
+                                    '<p style="color:#a5a3ad;font-size:13px;margin:0 0 4px;">'
                                     'Click to append enhancement tags to your prompt.</p>'
                                 )
                                 for _cat, _i2i_tags in I2I_ENHANCER_TAGS.items():
                                     gr.HTML(
                                         f'<p style="font-size:13px;font-weight:bold;'
-                                        f'color:#89b4fa;margin:6px 0 2px;">{_cat}</p>'
+                                        f'color:#ff9a6b;margin:6px 0 2px;">{_cat}</p>'
                                     )
                                     for _chunk in range(0, len(_i2i_tags), 6):
                                         with gr.Row():
@@ -1909,7 +1900,7 @@ def _build_generate_tab():
                         # ── Auto-Loop Controls ───────────────────────────────────────
                         with gr.Accordion("🔄 Auto-Loop — Continuous Generation", open=False):
                             gr.HTML(
-                                '<p style="color:#a6adc8;font-size:13px;margin:0 0 6px;">'
+                                '<p style="color:#a5a3ad;font-size:13px;margin:0 0 6px;">'
                                 'Start looping to automatically generate batch after batch with the '
                                 'current settings. Each batch gets a random seed. Images are saved to '
                                 '<code>outputs/</code>. Stop anytime with the Stop Loop button.</p>'
@@ -1930,7 +1921,7 @@ def _build_generate_tab():
 
                         # ── X/Y comparison grid ───────────────────────────────────
                         with gr.Accordion("📊 X/Y grid — compare settings side by side", open=False):
-                            gr.HTML('<p style="color:#a6adc8;font-size:13px;margin:0 0 6px;">One fixed seed, '
+                            gr.HTML('<p style="color:#a5a3ad;font-size:13px;margin:0 0 6px;">One fixed seed, '
                                     'every combination of the values below (current settings for everything '
                                     'else). Numbers: <code>5, 7, 9</code> or ranges <code>4-10:2</code>. '
                                     '<b>Prompt S/R</b>: the first value is a word in your prompt, the others '
@@ -1949,19 +1940,19 @@ def _build_generate_tab():
                         # ── Quick Reference Guide ──────────────────────────────────
                         with gr.Accordion("📖 Settings Guide — How to Get Good Images", open=False):
                             gr.HTML('''
-        <div style="font-size:13px; color:#cdd6f4; line-height:1.6;">
+        <div style="font-size:13px; color:#ecebf0; line-height:1.6;">
         <h4 style="color:#cba6f7; margin:0 0 8px;">🎯 Character LoRA Cheat Sheet</h4>
         <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:12px;">
-        <tr style="background:#313244;"><th style="padding:4px 8px; text-align:left;">Setting</th><th style="padding:4px 8px;">Recommended</th><th style="padding:4px 8px;">Notes</th></tr>
+        <tr style="background:#26262b;"><th style="padding:4px 8px; text-align:left;">Setting</th><th style="padding:4px 8px;">Recommended</th><th style="padding:4px 8px;">Notes</th></tr>
         <tr><td style="padding:4px 8px;">Character LoRA weight</td><td style="padding:4px 8px; text-align:center;"><b>0.70 – 0.85</b></td><td style="padding:4px 8px;">Higher = more faithful but may distort</td></tr>
-        <tr style="background:#313244;"><td style="padding:4px 8px;">Style/Effect LoRA weight</td><td style="padding:4px 8px; text-align:center;"><b>0.40 – 0.65</b></td><td style="padding:4px 8px;">Keep LOWER than character to preserve likeness</td></tr>
+        <tr style="background:#26262b;"><td style="padding:4px 8px;">Style/Effect LoRA weight</td><td style="padding:4px 8px; text-align:center;"><b>0.40 – 0.65</b></td><td style="padding:4px 8px;">Keep LOWER than character to preserve likeness</td></tr>
         <tr><td style="padding:4px 8px;">CFG Scale (Pony/IL)</td><td style="padding:4px 8px; text-align:center;"><b>5.5 – 7.0</b></td><td style="padding:4px 8px;">Lower than SD 1.5. Over 8 = oversaturated</td></tr>
-        <tr style="background:#313244;"><td style="padding:4px 8px;">CFG Scale (SD 1.5)</td><td style="padding:4px 8px; text-align:center;"><b>7.0 – 9.0</b></td><td style="padding:4px 8px;">SD 1.5 needs higher CFG than SDXL</td></tr>
+        <tr style="background:#26262b;"><td style="padding:4px 8px;">CFG Scale (SD 1.5)</td><td style="padding:4px 8px; text-align:center;"><b>7.0 – 9.0</b></td><td style="padding:4px 8px;">SD 1.5 needs higher CFG than SDXL</td></tr>
         <tr><td style="padding:4px 8px;">Steps</td><td style="padding:4px 8px; text-align:center;"><b>AYS 10–12 · Karras 20–30</b></td><td style="padding:4px 8px;">More ≠ better: AYS 12 matches 25 Karras steps</td></tr>
-        <tr style="background:#313244;"><td style="padding:4px 8px;">Resolution (SDXL portrait)</td><td style="padding:4px 8px; text-align:center;"><b>832×1216</b></td><td style="padding:4px 8px;">Or 768×1344 for taller composition</td></tr>
-        <tr style="background:#313244;"><td style="padding:4px 8px;">Sampler</td><td style="padding:4px 8px; text-align:center;"><b>DPM++ 2M Karras</b></td><td style="padding:4px 8px;">Euler a = more variety · DDIM = consistent img2img · UniPC = fewer steps</td></tr>
+        <tr style="background:#26262b;"><td style="padding:4px 8px;">Resolution (SDXL portrait)</td><td style="padding:4px 8px; text-align:center;"><b>832×1216</b></td><td style="padding:4px 8px;">Or 768×1344 for taller composition</td></tr>
+        <tr style="background:#26262b;"><td style="padding:4px 8px;">Sampler</td><td style="padding:4px 8px; text-align:center;"><b>DPM++ 2M Karras</b></td><td style="padding:4px 8px;">Euler a = more variety · DDIM = consistent img2img · UniPC = fewer steps</td></tr>
 <tr><td style="padding:4px 8px;">img2img denoise</td><td style="padding:4px 8px; text-align:center;"><b>0.4 – 0.6</b></td><td style="padding:4px 8px;">0.2–0.4 fixes details · 0.5–0.7 restyles · 0.8+ mostly regenerates</td></tr>
-<tr style="background:#313244;"><td style="padding:4px 8px;">Seed</td><td style="padding:4px 8px; text-align:center;"><b>-1 → ♻️</b></td><td style="padding:4px 8px;">Explore with random seeds, then ♻️ reuse the one you like and tweak the prompt</td></tr>
+<tr style="background:#26262b;"><td style="padding:4px 8px;">Seed</td><td style="padding:4px 8px; text-align:center;"><b>-1 → ♻️</b></td><td style="padding:4px 8px;">Explore with random seeds, then ♻️ reuse the one you like and tweak the prompt</td></tr>
 <tr><td style="padding:4px 8px;">Resolution (SD 1.5 portrait)</td><td style="padding:4px 8px; text-align:center;"><b>512×768</b></td><td style="padding:4px 8px;">Never exceed 768px on SD 1.5</td></tr>
         </table>
 
@@ -1983,14 +1974,14 @@ def _build_generate_tab():
         <li><b>Wrong trigger words</b> → Character not recognized. Check Civitai page for exact triggers</li>
         <li><b>(tag: 2.0) emphasis</b> → Too strong! Use 1.1-1.3 max for emphasis</li>
         </ul>
-        <p style="margin:10px 0 0; color:#a6adc8;">More: Help tab → Quick Start · Generation Parameters · Quality Tag Cheatsheet.</p>
+        <p style="margin:10px 0 0; color:#a5a3ad;">More: Help tab → Quick Start · Generation Parameters · Quality Tag Cheatsheet.</p>
         </div>
         ''')
 
                         # ── Prompt Presets ──────────────────────────────────────────
                         with gr.Accordion("💡 Prompt Presets", open=False):
                             gr.HTML(
-                                '<p style="color:#a6adc8;font-size:13px;margin:0 0 6px;">'
+                                '<p style="color:#a5a3ad;font-size:13px;margin:0 0 6px;">'
                                 'Select a preset and click Replace or Append. '
                                 'Quality boosters and scene templates — the Help tab (Quality Tag Cheatsheet) explains the tags.</p>'
                             )
@@ -2007,7 +1998,7 @@ def _build_generate_tab():
                         # ── My Saved Prompts ────────────────────────────────────────
                         with gr.Accordion("📁 My Saved Prompts", open=False):
                             gr.HTML(
-                                '<p style="color:#a6adc8;font-size:13px;margin:0 0 6px;">'
+                                '<p style="color:#a5a3ad;font-size:13px;margin:0 0 6px;">'
                                 'Save / load your own positive prompts. '
                                 'Presets are stored separately for SD 1.5 and XL/Pony/IL.</p>'
                             )
@@ -2031,7 +2022,7 @@ def _build_generate_tab():
                         # ── Save / Load Generation Settings ─────────────────────────
                         with gr.Accordion("⚙️ Save / Load Settings", open=False):
                             gr.HTML(
-                                '<p style="color:#a6adc8;font-size:13px;margin:0 0 6px;">'
+                                '<p style="color:#a5a3ad;font-size:13px;margin:0 0 6px;">'
                                 'Saves the checkpoint, VAE, LoRA slots and weights, prompts, sampler, steps, '
                                 'CFG, size, seed, hires fix, face detail and boosters — and the image selected '
                                 'in the gallery as its example.</p>'
@@ -2059,7 +2050,7 @@ def _build_generate_tab():
                         _tag_btn_list: list[tuple] = []   # (button, tag_text) — wired below
                         with gr.Accordion("🏷️ Quick Tags", open=False):
                             gr.HTML(
-                                '<p style="color:#a6adc8;font-size:13px;margin:0 0 4px;">'
+                                '<p style="color:#a5a3ad;font-size:13px;margin:0 0 4px;">'
                                 'Click any tag to insert it into the selected prompt box. '
                                 'Toggle the target with the radio below.</p>'
                             )
@@ -2084,9 +2075,10 @@ def _build_generate_tab():
                         smartsplit_banner = gr.HTML(_build_smartsplit_banner())
 
                     # ── Output column (next to the controls, no scrolling) ────
-                    with gr.Column(scale=4, min_width=360, elem_id="gen-output-col"):
+                    with gr.Column(scale=6, min_width=360, elem_id="gen-output-col", elem_classes=["nd-canvas-col"]):
                         output_gallery = gr.Gallery(
                             label="Output",
+                            elem_id="gen-canvas", elem_classes=["nd-canvas"],
                             columns=3,
                             object_fit="contain",
                             height=640,
@@ -2196,7 +2188,7 @@ def _build_generate_tab():
         if not sd.loaded_loras:
             return ""
         badges = "".join(
-            f'<span style="background:#a6e3a1;color:#1e1e2e;padding:2px 8px;'
+            f'<span style="background:#a6e3a1;color:#141416;padding:2px 8px;'
             f'border-radius:9px;margin:2px;font-size:13px;">Slot {i+1}: {n}</span>'
             for i, (_, v) in enumerate(sorted(sd._lora_adapters.items()))
             for n in [v[0]]
@@ -2426,7 +2418,7 @@ def _build_generate_tab():
                 prompt = merge_prompts(added_tags, prompt)
             if added_neg:
                 neg_prompt = merge_prompts(neg_prompt, added_neg)
-        tags_note = ((f'<br><span style="color:#9399b2;">Auto-added quality tags: <code>{added_tags}</code>'
+        tags_note = ((f'<br><span style="color:#a5a3ad;">Auto-added quality tags: <code>{added_tags}</code>'
                       + (f' · negative: <code>{added_neg}</code>' if added_neg else "") + '</span>')
                      if (added_tags or added_neg) else "") + fixes_note
         # ── 🧹 Negative hygiene: each repeated prompt tag once, drop the negative tags the prompt asks for, keep their repeats once
@@ -2474,7 +2466,7 @@ def _build_generate_tab():
                 skip_note = (f'<br><span style="color:#fab387;">SmartSplit does not apply: {", ".join(skipped)} — '
                              f'switch SmartSplit off in Settings to use them.</span>' if skipped else "")
                 info_html = (
-                    f'<p style="color:#a6adc8;font-size:13px;">'
+                    f'<p style="color:#a5a3ad;font-size:13px;">'
                     f'SmartSplit | Seed:{seed} | Steps:{steps} | {width}×{height}<br>'
                     f'{_smartsplit_pipe.timing_html(timing)}{skip_note}{tags_note}</p>'
                 )
@@ -2592,7 +2584,7 @@ def _build_generate_tab():
             polish_note_html = f'<br>✨ Polish Auto → {polish_name}' if polish_name else ""
             halt_note = (f'<br><span style="color:#fab387;">{halted} — saved the images from before it.</span>'
                          if halted else "")
-            info_html = (f'<p style="color:#a6adc8;font-size:13px;">{info}{polish_note_html}{hires_note}{i2i_note}{hd_note}{fd_note}{md_note}{ed_note}{ed_skip}{cs_note}{pc_note}'
+            info_html = (f'<p style="color:#a5a3ad;font-size:13px;">{info}{polish_note_html}{hires_note}{i2i_note}{hd_note}{fd_note}{md_note}{ed_note}{ed_skip}{cs_note}{pc_note}'
                          f'{"<br>🌡 Paused " + _fmt_elapsed(cool_wait[0]) + " to let the laptop cool" if cool_wait[0] >= 1 else ""}'
                          f'{halt_note}{tags_note}</p>')
             if use_i2i and init_img is not None and imgs:
@@ -2624,7 +2616,7 @@ def _build_generate_tab():
                 **_booster_record(sd, ex),
             ), pipe=sd)
             if saved:
-                info_html += (f'<p style="color:#9399b2;font-size:13px;margin:2px 0;">'
+                info_html += (f'<p style="color:#a5a3ad;font-size:13px;margin:2px 0;">'
                               f'Saved: {", ".join(p.name for p in saved)}</p>')
             try:
                 import torch as _t
@@ -2634,7 +2626,7 @@ def _build_generate_tab():
                     alloc_gb = _t.cuda.memory_allocated(dev) / 2**30
                     peak_gb  = _t.cuda.max_memory_reserved(dev) / 2**30
                     info_html += (
-                        f'<p style="color:#9399b2;font-size:13px;margin:2px 0;">'
+                        f'<p style="color:#a5a3ad;font-size:13px;margin:2px 0;">'
                         f'VRAM: {alloc_gb:.1f} GB held by the model · peak {peak_gb:.1f} of '
                         f'{total_gb:.1f} GB during this run</p>'
                     )
@@ -2815,7 +2807,7 @@ def _build_generate_tab():
         )
 
     load_model_btn.click(
-        lambda m: f'<p style="color:#89b4fa;">⏳ {_load_desc(m)}</p>' if m else gr.update(),
+        lambda m: f'<p style="color:#ff9a6b;">⏳ {_load_desc(m)}</p>' if m else gr.update(),
         [model_dd], [model_status], queue=False,
     ).then(do_load_model, [model_dd, vae_dd], [model_status, user_preset_dd])
     _lora_out = [lora_status, active_loras_html]
@@ -2930,7 +2922,7 @@ def _build_generate_tab():
                          + ", ".join(html.escape(m) for m in missing) + "</b>")
         if no_room:
             parts.append("no free slot for: " + ", ".join(no_room))
-        note = ('<p style="color:#89b4fa;font-size:13px;margin:4px 0;">'
+        note = ('<p style="color:#ff9a6b;font-size:13px;margin:4px 0;">'
                 + " · ".join(parts) + "</p>")
         return (clean, *[v for s in slots for v in s], note)
 
@@ -2976,7 +2968,7 @@ def _build_generate_tab():
         merged = d1 + [f"(neg) {d}" for d in d2]
         note = ('<p style="font-size:13px;color:#a6e3a1;margin:2px 0;">🧹 Merged: '
                 + html.escape("; ".join(merged)) + "</p>") if merged else \
-            '<p style="font-size:13px;color:#a6adc8;margin:2px 0;">🧹 No duplicate tags.</p>'
+            '<p style="font-size:13px;color:#a5a3ad;margin:2px 0;">🧹 No duplicate tags.</p>'
         return new_pos, new_neg, token_report_html(new_pos, new_neg, _tokenizer()) + note
     tidy_btn.click(do_tidy, [prompt_txt, neg_prompt_txt], [prompt_txt, neg_prompt_txt, token_html],
                    queue=False)
@@ -3716,7 +3708,7 @@ def _build_generate_tab():
         except Exception:
             meta = {}
         if not (meta.get("prompt") or meta.get("imagegen")):
-            return (*keep, True, '<p style="font-size:13px;color:#a6adc8;">No generation settings in this image '
+            return (*keep, True, '<p style="font-size:13px;color:#a5a3ad;">No generation settings in this image '
                                   '— img2img mode is on; write a prompt for it.</p>', *tail)
         return _i2i_restore_outputs(_restore_plan(meta))
 
@@ -3737,7 +3729,7 @@ def _build_generate_tab():
                    "Keep it ticked to make variations of it (strength 0.3–0.5 keeps the composition); ")
         note = ('<p style="font-size:13px;color:#a6e3a1;margin:4px 0;">📋 Restored '
                 + (source_note or ("exactly (NaviDiffusion record)" if plan["exact"] else "from its A1111-style parameters"))
-                + ": " + _plan_summary(plan) + '</p><p style="font-size:13px;color:#a6adc8;margin:2px 0;">'
+                + ": " + _plan_summary(plan) + '</p><p style="font-size:13px;color:#a5a3ad;margin:2px 0;">'
                 + how + "batch size was set to 1 so the seed matches.</p>")
         strength = gr.update()
         if strength_value is not None:
@@ -3822,7 +3814,7 @@ def _build_generate_tab():
     def on_gallery_select(evt: gr.SelectData, imgs, seeds):
         i = evt.index if isinstance(evt.index, int) else 0
         img = imgs[i] if imgs and i < len(imgs) else None
-        note = (f'<p style="color:#a6adc8;font-size:13px;">Image {i + 1} selected — seed '
+        note = (f'<p style="color:#a5a3ad;font-size:13px;">Image {i + 1} selected — seed '
                 f'<b>{seeds[i]}</b>. ♻️ Last seed reuses it; Send to… sends it.</p>'
                 if seeds and i < len(seeds) else "")
         return img, i, note
@@ -3928,7 +3920,7 @@ def _build_generate_tab():
         fixes = f1 + f2
         note = ('<p style="font-size:13px;color:#a6e3a1;margin:2px 0;">💡 Fixed: '
                 + ", ".join(f"{html.escape(a)} → <b>{html.escape(b)}</b>" for a, b in fixes) + "</p>") if fixes else \
-            '<p style="font-size:13px;color:#a6adc8;margin:2px 0;">💡 No near-miss Danbooru tags found.</p>'
+            '<p style="font-size:13px;color:#a5a3ad;margin:2px 0;">💡 No near-miss Danbooru tags found.</p>'
         return p2, n2, note
 
     spell_btn.click(do_fix_spellings, [prompt_txt, neg_prompt_txt], [prompt_txt, neg_prompt_txt, gen_info])
@@ -3949,7 +3941,7 @@ def _build_generate_tab():
         from backend import wildcards as _wc
         import random as _r
         if not (_wc.is_dynamic(prompt) or _wc.is_dynamic(neg)):
-            return ('<p style="color:#a6adc8;font-size:13px;">No {a|b} groups or __wildcards__ in the prompt — '
+            return ('<p style="color:#a5a3ad;font-size:13px;">No {a|b} groups or __wildcards__ in the prompt — '
                     'every image gets the same prompt.</p>')
         rows, missing = [], []
         for _ in range(4):
@@ -3957,7 +3949,7 @@ def _build_generate_tab():
             rows.append(f'<li><code>{html.escape(_wc.resolve(prompt, sd_, missing))}</code></li>')
         warn = ("<br>⚠ Unknown: " + ", ".join(f"<code>__{html.escape(m)}__</code>" for m in missing)
                 if missing else "")
-        return f'<ul style="font-size:13px;color:#cdd6f4;margin:2px 0;">{"".join(rows)}</ul>{warn}'
+        return f'<ul style="font-size:13px;color:#ecebf0;margin:2px 0;">{"".join(rows)}</ul>{warn}'
 
     def do_wc_refresh():
         from backend.wildcards import list_wildcards
@@ -3995,7 +3987,7 @@ def _build_generate_tab():
         if not card:
             return ""
         loras = ", ".join(f"{Path(l['file']).stem} ×{l['weight']:g}" for l in card["loras"]) or "no LoRA"
-        return (f'<p style="color:#a6adc8;font-size:13px;margin:2px 0;">🎴 <b>{html.escape(card["name"])}</b> · '
+        return (f'<p style="color:#a5a3ad;font-size:13px;margin:2px 0;">🎴 <b>{html.escape(card["name"])}</b> · '
                 f'{html.escape(card.get("checkpoint") or "current checkpoint")} · {html.escape(loras)} · '
                 f'{len(card["outfits"])} outfit(s)'
                 + (f' · 📌 {len(card["profiles"])} checkpoint profile(s)' if card.get("profiles") else "")
@@ -4418,14 +4410,14 @@ def _build_generate_tab():
 def _build_bridge_tab():
     with gr.Tab("🌉 SD→SDXL Bridge"):
         gr.HTML(
-            '<p style="color:#a6adc8;font-size:13px;">'
+            '<p style="color:#a5a3ad;font-size:13px;">'
             '<b>SD 1.5 → SDXL img2img Bridge</b> — Use your SD 1.5 LoRAs to generate a base '
             'image, then automatically refine it with SDXL for higher detail and resolution. '
             'This is the best way to use SD 1.5 character LoRAs at SDXL quality.</p>'
         )
         with gr.Accordion("📖 How the Bridge Works", open=False):
             gr.HTML('''
-<div style="font-size:13px;color:#cdd6f4;line-height:1.5;">
+<div style="font-size:13px;color:#ecebf0;line-height:1.5;">
 <ol style="padding-left:18px;margin:4px 0;">
 <li><b>Stage 1 — SD 1.5 generates a base image</b> at 512×512 (or 512×768) using your SD 1.5 model + LoRA.
    The character/style from your LoRA is baked into this base.</li>
@@ -4784,7 +4776,7 @@ def _build_bridge_tab():
                 status += ('<p style="color:#f9e2af;font-size:13px;">ℹ Free memory (RAM + page file) was short, so the Bridge held one '
                            'model at a time; a larger page file avoids the reload.</p>')
             if tag_notes:
-                status += ('<p style="color:#89b4fa;font-size:13px;">🧬 LoRA tags from the prompt: '
+                status += ('<p style="color:#ff9a6b;font-size:13px;">🧬 LoRA tags from the prompt: '
                            + " · ".join(tag_notes) + "</p>")
             # stage 2 runs on whatever LoRAs the resident SDXL model has from the Generate tab (round 3, F5)
             xl_loras = [str(v[0]) for _, v in sorted(_sdxl._lora_adapters.items())] if s2_imgs else []
@@ -4818,7 +4810,7 @@ def _build_bridge_tab():
 def _build_upscale_tab():
     with gr.Tab("🔍 Upscale", id="upscale"):
         gr.HTML(
-            '<p style="color:#a6adc8;font-size:13px;">'
+            '<p style="color:#a5a3ad;font-size:13px;">'
             'Upscale any image 2×–8× using Lanczos (CPU) or '
             'Real-ESRGAN (ONNX/PyTorch, auto-downloads ~67 MB model on first use).</p>'
         )
@@ -4931,7 +4923,7 @@ def _build_upscale_tab():
         path = _unique_output(base)
         out.save(path, pnginfo=meta)
         out.info["saved_path"] = str(path)
-        return out, (f'<p style="color:#a6adc8;font-size:13px;">{info}{detail_note}<br>'
+        return out, (f'<p style="color:#a5a3ad;font-size:13px;">{info}{detail_note}<br>'
                      f'Saved: outputs/{path.name}</p>')
 
     upscale_btn.click(do_upscale, [up_input, up_scale, up_method, up_sd_cb, up_sd_den], [up_output, up_info])
@@ -5008,7 +5000,7 @@ def _build_upscale_tab():
 def _build_png_info_tab(gen_controls: dict, up_input: gr.Image):
     with gr.Tab("📄 PNG Info", id="pnginfo"):
         gr.HTML(
-            '<p style="color:#a6adc8;font-size:13px;">'
+            '<p style="color:#a5a3ad;font-size:13px;">'
             'Inspect generation parameters embedded in PNG images, and transfer '
             'them directly to <b>Generate</b>, <b>img2img</b>, or <b>Upscale</b>.</p>'
         )
@@ -5024,13 +5016,13 @@ def _build_png_info_tab(gen_controls: dict, up_input: gr.Image):
                 png_action_status = gr.HTML("")
 
             with gr.Column(scale=1):
-                png_details_html = gr.HTML('<div style="color:#9399b2;padding:20px;text-align:center;">Drop or upload an image to inspect its metadata.</div>')
+                png_details_html = gr.HTML('<div style="color:#a5a3ad;padding:20px;text-align:center;">Drop or upload an image to inspect its metadata.</div>')
                 with gr.Accordion("Raw Parameters", open=False):
                     png_raw_text = gr.Code(label="Raw Chunk Content", language="markdown", lines=8)
 
         def on_image_change(img):
             if img is None:
-                return '<div style="color:#9399b2;padding:20px;text-align:center;">Drop or upload an image to inspect its metadata.</div>', ""
+                return '<div style="color:#a5a3ad;padding:20px;text-align:center;">Drop or upload an image to inspect its metadata.</div>', ""
             meta = read_png_info(img)
             html = format_png_info_html(meta)
             return html, meta.get("raw_text") or "No parameters chunk found."
@@ -5160,13 +5152,13 @@ def _build_watermark_tab():
 
     with gr.Tab("🗑️ Watermark Remover"):
         gr.HTML(
-            '<p style="color:#a6adc8;font-size:13px;">'
+            '<p style="color:#a5a3ad;font-size:13px;">'
             'Detect and remove watermarks, logos, and embedded text from images. '
             'Uses OCR scanning to find text regions plus an edge-density heuristic '
             'for corner logos. <b>LaMa</b> (default) gives the cleanest result for almost all '
             'watermarks; OpenCV is instant but only suits thin text; SD repaints the area with '
             'your loaded model and may invent new details.</p>'
-            f'<p style="color:#a6adc8;font-size:13px;">{_ocr_note}&nbsp; {_lama_note}</p>'
+            f'<p style="color:#a5a3ad;font-size:13px;">{_ocr_note}&nbsp; {_lama_note}</p>'
         )
 
         # ── State: detected regions list ─────────────────────────────────────
@@ -5186,7 +5178,7 @@ def _build_watermark_tab():
                     eraser=gr.Eraser(default_size=20),
                 )
                 gr.HTML(
-                    '<p style="color:#a6adc8;font-size:13px;">'
+                    '<p style="color:#a5a3ad;font-size:13px;">'
                     '🖌️ Upload an image, then <b>paint red</b> over any '
                     'extra areas you want removed. Auto-Detect finds text '
                     'automatically; your brush marks are merged with it.</p>'
@@ -5525,7 +5517,7 @@ def _build_civitai_tab(model_dd, lora_dd, vae_dd, more_lora_dds=()):
 
     with gr.Tab("🌐 Civitai Hub"):
         gr.HTML(
-            '<p style="color:#a6adc8;font-size:13px;">'
+            '<p style="color:#a5a3ad;font-size:13px;">'
             'Browse and download Stable Diffusion models and LoRAs from Civitai. '
             'An API key is required for NSFW content and higher download speeds.</p>'
         )
@@ -5583,7 +5575,7 @@ def _build_civitai_tab(model_dd, lora_dd, vae_dd, more_lora_dds=()):
         with gr.Row():
             prev_page_btn = gr.Button("◀ Previous Page", size="sm", scale=1, interactive=False)
             with gr.Column(scale=2):
-                page_label = gr.HTML('<p style="text-align:center;color:#9399b2;font-size:13px;">Page 1</p>')
+                page_label = gr.HTML('<p style="text-align:center;color:#a5a3ad;font-size:13px;">Page 1</p>')
             next_page_btn = gr.Button("Next Page ▶", size="sm", scale=1, interactive=False)
 
         gr.Markdown("---")
@@ -5591,7 +5583,7 @@ def _build_civitai_tab(model_dd, lora_dd, vae_dd, more_lora_dds=()):
         # Model detail + version selector— shown after clicking Select on a card
         with gr.Row():
             with gr.Column(scale=2):
-                detail_html  = gr.HTML('<p style="color:#a6adc8;font-size:13px;">Click <b>📥 Select</b> on any card above to load details and choose a version to download.</p>')
+                detail_html  = gr.HTML('<p style="color:#a5a3ad;font-size:13px;">Click <b>📥 Select</b> on any card above to load details and choose a version to download.</p>')
             with gr.Column(scale=1):
                 version_dd   = gr.Dropdown([""], label="Version", value="", interactive=True)
                 dl_btn       = gr.Button("⬇ Download Selected Version", variant="primary")
@@ -5630,7 +5622,7 @@ def _build_civitai_tab(model_dd, lora_dd, vae_dd, more_lora_dds=()):
 
         if _search_all_results:
             page_html = (
-                f'<p style="text-align:center;color:#a6adc8;font-size:13px;">'
+                f'<p style="text-align:center;color:#a5a3ad;font-size:13px;">'
                 f'Page {_search_page + 1} / {total_pages}'
                 f' &nbsp;({len(_search_all_results)} results total)</p>'
             )
@@ -5733,13 +5725,13 @@ def _build_civitai_tab(model_dd, lora_dd, vae_dd, more_lora_dds=()):
     def do_set_api_key(key):
         k = (key or "").strip()
         if not k:        # the box is empty by design (the saved key isn't shown): keep it
-            return ('<p style="color:#a6adc8;">No new key entered — the saved key (if any) stays. '
+            return ('<p style="color:#a5a3ad;">No new key entered — the saved key (if any) stays. '
                     'Type <code>clear</code> to remove it.</p>')
         if k.lower() == "clear":
             civitai.set_api_key("")
             _persist_key("civitai", "")
             os.environ.pop("CIVITAI_API_KEY", None)
-            return '<p style="color:#a6adc8;">API key removed.</p>'
+            return '<p style="color:#a5a3ad;">API key removed.</p>'
         civitai.set_api_key(k)
         _persist_key("civitai", k)
         os.environ["CIVITAI_API_KEY"] = k
@@ -5753,7 +5745,7 @@ def _build_civitai_tab(model_dd, lora_dd, vae_dd, more_lora_dds=()):
             global _current_model
             if idx >= len(_search_results):
                 return (
-                    '<p style="color:#a6adc8;">No model at this index.</p>',
+                    '<p style="color:#a5a3ad;">No model at this index.</p>',
                     gr.update(choices=[], value=None),
                 )
             _current_model = _search_results[idx]
@@ -5822,7 +5814,7 @@ def _build_civitai_tab(model_dd, lora_dd, vae_dd, more_lora_dds=()):
             if (str(Path(result)) in {v for _, v in _ck}
                     and not (current_ckpt and Path(str(current_ckpt)).is_file())):
                 model_upd = gr.update(choices=_ck, value=str(Path(result)))
-                msg += ('<p style="color:#89b4fa;font-size:13px;margin-top:4px;">'
+                msg += ('<p style="color:#ff9a6b;font-size:13px;margin-top:4px;">'
                         'Selected as the checkpoint on the 🎨 Generate tab.</p>')
             lora_upd  = gr.update(choices=_lora_choices())
             vae_upd   = gr.update(choices=["none"] + list_vaes())
@@ -5846,14 +5838,14 @@ def _build_civitai_tab(model_dd, lora_dd, vae_dd, more_lora_dds=()):
 # ── inline help CSS (re-uses Help tab palette) ─────────────────────────────
 _TRAIN_CSS = (
     '<style>'
-    '.tr-note{background:#1e1e2e;border-left:3px solid #fab387;padding:8px 12px;'
-    'margin:6px 0;border-radius:0 6px 6px 0;font-size:13px;color:#a6adc8;line-height:1.55}'
-    '.tr-tip{background:#1e1e2e;border-left:3px solid #a6e3a1;padding:8px 12px;'
-    'margin:6px 0;border-radius:0 6px 6px 0;font-size:13px;color:#a6adc8;line-height:1.55}'
-    '.tr-warn{background:#1e1e2e;border-left:3px solid #f38ba8;padding:8px 12px;'
-    'margin:6px 0;border-radius:0 6px 6px 0;font-size:13px;color:#a6adc8;line-height:1.55}'
+    '.tr-note{background:#141416;border-left:3px solid #fab387;padding:8px 12px;'
+    'margin:6px 0;border-radius:0 6px 6px 0;font-size:13px;color:#a5a3ad;line-height:1.55}'
+    '.tr-tip{background:#141416;border-left:3px solid #a6e3a1;padding:8px 12px;'
+    'margin:6px 0;border-radius:0 6px 6px 0;font-size:13px;color:#a5a3ad;line-height:1.55}'
+    '.tr-warn{background:#141416;border-left:3px solid #f38ba8;padding:8px 12px;'
+    'margin:6px 0;border-radius:0 6px 6px 0;font-size:13px;color:#a5a3ad;line-height:1.55}'
     '.tr-h{color:#cba6f7;font-weight:700;font-size:14px;margin:10px 0 4px}'
-    '.tr-dim{color:#9399b2;font-size:13px}'
+    '.tr-dim{color:#a5a3ad;font-size:13px}'
     '</style>'
 )
 
@@ -5874,10 +5866,10 @@ def _build_train_tab(gen_lora_dds=()):
         # ── Header ─────────────────────────────────────────────────────────
         gr.HTML(
             _TRAIN_CSS +
-            '<div style="background:#313244;padding:12px 16px;border-radius:8px;margin-bottom:6px">'
+            '<div style="background:#26262b;padding:12px 16px;border-radius:8px;margin-bottom:6px">'
             '<span style="color:#cba6f7;font-size:16px;font-weight:700">'
             '🎓 LoRA Training Studio</span><br>'
-            '<span style="color:#a6adc8;font-size:13px">'
+            '<span style="color:#a5a3ad;font-size:13px">'
             'Train your own LoRA (Low-Rank Adaptation) weights for SD 1.5 or SDXL / Pony / Illustrious. '
             'The trained LoRA is saved as a standard <code>.safetensors</code> file that works with '
             'the Generate tab, Civitai community LoRAs, and other tools like ComfyUI.</span>'
@@ -6267,7 +6259,7 @@ def _build_history_tab(gen_controls: dict, up_input, png_input) -> dict:
     from backend import history as H
     PAGE = 48
     with gr.Tab("🗂 History", id="history") as tab:
-        gr.HTML('<p style="color:#a6adc8;font-size:13px;">Everything in <code>outputs/</code>, newest first. Search '
+        gr.HTML('<p style="color:#a5a3ad;font-size:13px;">Everything in <code>outputs/</code>, newest first. Search '
                 'by prompt words, model, LoRA, seed or sampler (all words must match). Click an image for its '
                 'settings; ⭐ marks favourites. <b>📄 Open in PNG Info</b> → <b>Send to Generate</b> restores '
                 'everything it was made with.</p>')
@@ -6283,7 +6275,7 @@ def _build_history_tab(gen_controls: dict, up_input, png_input) -> dict:
                                show_label=False)
         with gr.Row():
             h_prev = gr.Button("◀ Newer", size="sm")
-            h_page = gr.HTML('<p style="text-align:center;color:#a6adc8;"></p>')
+            h_page = gr.HTML('<p style="text-align:center;color:#a5a3ad;"></p>')
             h_next = gr.Button("Older ▶", size="sm")
         h_names, h_pageno, h_sel = gr.State([]), gr.State(0), gr.State(None)
         h_info = gr.HTML("")
@@ -6306,7 +6298,7 @@ def _build_history_tab(gen_controls: dict, up_input, png_input) -> dict:
             t = H.thumbnail(n)
             if t:
                 items.append((t, ("⭐ " if n in favs else "") + n.rsplit(".", 1)[0][-22:]))
-        label = (f'<p style="text-align:center;color:#a6adc8;font-size:13px;">page {page + 1} of '
+        label = (f'<p style="text-align:center;color:#a5a3ad;font-size:13px;">page {page + 1} of '
                  f'{max(1, (len(names) + PAGE - 1) // PAGE)} · {len(names)} image(s)</p>')
         return items, label, page
 
@@ -6316,8 +6308,8 @@ def _build_history_tab(gen_controls: dict, up_input, png_input) -> dict:
         models = sorted({e.get("model") for e in idx.values() if e.get("model")}, key=str.lower)
         loras = sorted({l for e in idx.values() for l in (e.get("loras") or [])}, key=str.lower)
         items, label, page = _page(names, 0)
-        status = (f'<p style="color:#a6adc8;font-size:13px;">{len(names)} of {len(idx)} image(s) match.</p>'
-                  if idx else '<p style="color:#a6adc8;">No images in outputs/ yet.</p>')
+        status = (f'<p style="color:#a5a3ad;font-size:13px;">{len(names)} of {len(idx)} image(s) match.</p>'
+                  if idx else '<p style="color:#a5a3ad;">No images in outputs/ yet.</p>')
         return (items, label, names, page, None, "", status,
                 gr.update(choices=["All"] + models, value=model if model in models else "All"),
                 gr.update(choices=["All"] + loras, value=lora if lora in loras else "All"))
@@ -6334,7 +6326,7 @@ def _build_history_tab(gen_controls: dict, up_input, png_input) -> dict:
         if not p.is_file():
             return '<p style="color:#f38ba8;">That file is gone.</p>'
         star = "⭐ favourite · " if name in H.favourites() else ""
-        return (f'<p style="color:#cdd6f4;font-size:13px;margin:4px 0;">{star}<b>{html.escape(name)}</b></p>'
+        return (f'<p style="color:#ecebf0;font-size:13px;margin:4px 0;">{star}<b>{html.escape(name)}</b></p>'
                 + format_png_info_html(read_png_info(str(p))))
 
     def do_hist_select(names, page, evt: gr.SelectData):
@@ -6422,7 +6414,7 @@ def _build_settings_tab():
 
 
                 gr.Markdown("### 📂 Output folder")
-                gr.HTML(f'<p style="color:#a6adc8;font-size:14px;">Generated images are saved to '
+                gr.HTML(f'<p style="color:#a5a3ad;font-size:14px;">Generated images are saved to '
                         f'<code>{OUTPUTS_DIR}</code></p>')
                 settings_open_out = gr.Button("📂 Open output folder", size="sm")
                 settings_open_msg = gr.HTML("")
@@ -6606,7 +6598,7 @@ def _build_settings_tab():
                     else:
                         if _sd15.pipe is not None and hasattr(_sd15.pipe, "text_encoder"):      # "Text Encoder → cpu" moved it off the GPU
                             _sd15.pipe.text_encoder.to(_sd15.device)
-                        msg = '<p style="color:#a6adc8;">SmartSplit disabled.</p>'
+                        msg = '<p style="color:#a5a3ad;">SmartSplit disabled.</p>'
                     return msg
 
                 apply_split_btn.click(
@@ -6617,7 +6609,7 @@ def _build_settings_tab():
 
             else:
                 gr.HTML(
-                    f'<p style="color:#9399b2;font-size:13px;">'
+                    f'<p style="color:#a5a3ad;font-size:13px;">'
                     f'SmartSplit not available on this system.<br>'
                     f'{_cap.reason}</p>'
                 )
@@ -6719,7 +6711,7 @@ def _build_gpu_notes_html(profile) -> str:
     if not notes:
         return ""
     return (
-        '<ul style="font-size:13px;color:#a6adc8;padding-left:16px;margin:4px 0;">'
+        '<ul style="font-size:13px;color:#a5a3ad;padding-left:16px;margin:4px 0;">'
         + "".join(notes)
         + "</ul>"
     )
@@ -6767,14 +6759,14 @@ def _build_smartsplit_cap_html(cap: SmartSplitCapability) -> str:
         return ""
     parts = []
     if cap.dgpu_available:
-        parts.append(f'<span style="color:#89b4fa;">dGPU: {cap.dgpu_name}</span>')
+        parts.append(f'<span style="color:#ff9a6b;">dGPU: {cap.dgpu_name}</span>')
     if cap.igpu_name:
         parts.append(f'<span style="color:#a6e3a1;">iGPU: {cap.igpu_name}</span>')
     if cap.npu_available:
         parts.append(f'<span style="color:#cba6f7;">NPU: {cap.npu_name}</span>')
     inner = " &nbsp;|&nbsp; ".join(parts)
     return (
-        f'<div style="background:#181825;border:1px solid #313244;border-radius:8px;'
+        f'<div style="background:#1b1b1f;border:1px solid #26262b;border-radius:8px;'
         f'padding:8px 12px;font-size:13px;margin:4px 0;">'
         f'🔀 <b>SmartSplit capable:</b>&nbsp; {inner}'
         f'</div>'
@@ -7276,46 +7268,8 @@ _KEYBOARD_JS = """
 
 
 def build_app() -> gr.Blocks:
-    css = """
-    body, .gradio-container { background: #1e1e2e !important; color: #cdd6f4 !important; }
-    .gradio-container { max-width: 1920px !important; }   /* use the screen; gallery needs the room */
-    .gr-button-primary { background: #89b4fa !important; color: #1e1e2e !important; }
-    .gr-button-secondary { border: 1px solid #45475a !important; color: #cdd6f4 !important; }
-    .gr-input, .gr-dropdown, textarea, input[type=text] {
-        background: #181825 !important; color: #cdd6f4 !important;
-        border: 1px solid #45475a !important;
-    }
-    .gr-panel { background: #1e1e2e !important; }
-    [role="tablist"] button { color: #cdd6f4 !important; }
-    .block:has(> .html-container > .prose:empty) { display: none !important; }   /* an empty message box takes no room */
-    [role="tablist"] button[aria-selected="true"] { border-bottom: 2px solid #89b4fa !important; }
-
-    /* the output column stays in view while the long controls column scrolls */
-    /* (overflow: clip clips like hidden but isn't a scroll container, so sticky works against the page) */
-    .gradio-container { overflow: clip !important; }
-    #gen-output-col { position: sticky; top: 8px; align-self: flex-start; }
-
-    """ + _i18n.CSS + """
-    /* ── Readability & accessibility ─────────────────────────────────────── */
-    .gradio-container { font-size: 15px; }
-    [role="tablist"] button { font-size: 15px !important; }
-    :root { color-scheme: dark; }  /* dark scrollbars */
-    /* a wrapped accordion title: the arrow stretched to its height and, rotated, stuck out (a stray scrollbar) */
-    button.label-wrap { gap: 8px; }
-    button.label-wrap > span:first-child { text-align: left; }
-    button.label-wrap > .icon { align-self: center; flex: none; }
-    .grid-wrap { overflow-y: auto !important; }
-    [data-testid="block-info"], .info, span.info { font-size: 13px !important; color: #bac2de !important; }
-    a { color: #89b4fa; text-decoration: underline; }
-    /* Keyboard users can see where focus is */
-    :focus-visible { outline: 3px solid #89b4fa !important; outline-offset: 2px !important; }
-    button:focus-visible, [role="tab"]:focus-visible { box-shadow: 0 0 0 3px #89b4fa !important; }
-    /* Respect the OS "reduce motion" setting */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important;
-                               transition-duration: .01ms !important; scroll-behavior: auto !important; }
-    }
-    """
+    from backend import theme as _theme
+    css = _i18n.CSS + _theme.CSS
 
     with gr.Blocks(
         title="NaviDiffusion",
@@ -7323,14 +7277,8 @@ def build_app() -> gr.Blocks:
     ) as app:
         _profile = get_profile()
         gr.HTML(
-            f'<div style="display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap;">'
-            f'<span style="font-size:28px;font-weight:700;color:#cdd6f4;">🦞 NaviDiffusion</span>'
-            f'&nbsp;&nbsp;{_device_badge()}'
-            + (f'&nbsp;{_npu_badge(_profile.npu)}' if _profile.npu.available else '')
-            + f'<span style="color:#9399b2;font-size:13px;margin-left:auto;">'
-            f'Diffusers · ZLUDA · ROCm</span>'
-            + _i18n.toggle_button_html() +
-            f'</div>'
+            _theme.header_html(_device_badge() + (_npu_badge(_profile.npu) if _profile.npu.available else ''),
+                               _theme.hints_button_html() + _i18n.toggle_button_html())
         )
 
         with gr.Tabs() as main_tabs:
@@ -7382,14 +7330,9 @@ def build_app() -> gr.Blocks:
     # The table is read after every tab was built, so it holds every hint registered with T().
     # Gradio 6 takes the theme, stylesheet and page script in launch(); main() passes these on.
     app.page_options = dict(
-        theme=gr.themes.Base(
-            primary_hue="blue",
-            neutral_hue="slate",
-            font=["Inter", "ui-sans-serif", "system-ui", "sans-serif"],      # plain names: local fonts, nothing is fetched
-            font_mono=["ui-monospace", "Consolas", "monospace"],
-        ),
+        theme=_theme.make_theme(),
         css=css,
-        js=_i18n.page_js(_KEYBOARD_JS),
+        js=_i18n.page_js("() => { (" + _KEYBOARD_JS.strip() + ")(); (" + _theme.JS.strip() + ")(); }"),
     )
     _serialize_gpu_events(app)
     return app

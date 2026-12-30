@@ -152,9 +152,9 @@ def english_left(texts, prose: bool = True) -> list[str]:
 CSS = """
 html:not([data-ig-lang="en"]) .ig-en { display: none !important; }
 html[data-ig-lang="en"] .ig-zh { display: none !important; }
-#ig-lang-btn { margin-left: 12px; padding: 4px 12px; border: 1px solid #45475a; border-radius: 6px; background: #313244;
-               color: #cdd6f4; font-size: 13px; cursor: pointer; }
-#ig-lang-btn:hover { border-color: #89b4fa; }
+#ig-lang-btn { margin-left: 12px; padding: 4px 12px; border: 1px solid #3a3a42; border-radius: 6px; background: #26262b;
+               color: #ecebf0; font-size: 13px; cursor: pointer; }
+#ig-lang-btn:hover { border-color: #ff9a6b; }
 """
 
 

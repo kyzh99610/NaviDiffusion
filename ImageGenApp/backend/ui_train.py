@@ -45,15 +45,15 @@ def build_handlers(ns, n_lora_dds):
         bkt_html += f'{capt_count} have captions · '
         bkt_html += f'avg crop {avg_crop:.1f}% · max crop {max_crop:.1f}%</p>'
         bkt_html += '<table style="width:100%;font-size:13px;border-collapse:collapse;margin:6px 0">'
-        bkt_html += ('<tr style="background:#313244"><th style="padding:4px 8px;text-align:left">Bucket</th>'
+        bkt_html += ('<tr style="background:#26262b"><th style="padding:4px 8px;text-align:left">Bucket</th>'
                      '<th style="padding:4px 8px;text-align:left">Ratio</th>'
                      '<th style="padding:4px 8px;text-align:left">Images</th></tr>')
         for bkt, cnt in sorted(result["stats"].items(),
                                key=lambda x: -x[1]):
             w, h = bkt.split("×")
             ratio = int(w) / max(int(h), 1)
-            bkt_html += (f'<tr><td style="padding:3px 8px;color:#89b4fa">{bkt}</td>'
-                         f'<td style="padding:3px 8px;color:#9399b2">{ratio:.2f}</td>'
+            bkt_html += (f'<tr><td style="padding:3px 8px;color:#ff9a6b">{bkt}</td>'
+                         f'<td style="padding:3px 8px;color:#a5a3ad">{ratio:.2f}</td>'
                          f'<td style="padding:3px 8px">{cnt}</td></tr>')
         bkt_html += '</table>'
         if max_crop > 15:
@@ -240,7 +240,7 @@ def build_handlers(ns, n_lora_dds):
             progress(cur / max(tot, 1), desc=msg)
 
         msg = ns._trainer.prepare(callback=cb)
-        log = (f'<p style="font-size:13px;color:#a6adc8">'
+        log = (f'<p style="font-size:13px;color:#a5a3ad">'
                f'Model: {Path(model_path).stem} ({cfg.model_type.upper()})<br>'
                f'Dataset: {ds_dir} ({f"{len(ns._trainer.items)} images" if ns._trainer.items or "✅" in msg else "not read: Prepare stopped before it"})<br>'
                f'LoRA rank={rank} alpha={alpha} | LR={lr} | TE={train_te}<br>'
@@ -259,9 +259,9 @@ def build_handlers(ns, n_lora_dds):
         if _warn:
             log += f'<p style="color:#f9e2af;font-size:13px;">{html.escape(_warn)}</p>'
         if getattr(ns._trainer, "mode_note", ""):
-            log += f'<p style="font-size:13px;color:#a6adc8;">{html.escape(ns._trainer.mode_note)}</p>'
+            log += f'<p style="font-size:13px;color:#a5a3ad;">{html.escape(ns._trainer.mode_note)}</p>'
         if getattr(ns._trainer, "dropped_tags", None):
-            log += ('<p style="font-size:13px;color:#a6adc8;">Let the trigger carry the character: left out of every caption (tag, captions): '
+            log += ('<p style="font-size:13px;color:#a5a3ad;">Let the trigger carry the character: left out of every caption (tag, captions): '
                     + html.escape(", ".join(f"{t} ({k})" for t, k in ns._trainer.dropped_tags)) + '</p>')
         return f'<p style="color:{color}">{msg}</p>', log
 

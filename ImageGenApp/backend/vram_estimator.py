@@ -197,7 +197,7 @@ def vram_bar_html(
     """
     if total_mb <= 0:
         return (
-            '<div style="font-size:13px;color:#9399b2;padding:4px 0;">'
+            '<div style="font-size:13px;color:#a5a3ad;padding:4px 0;">'
             f'<b>{label}:</b> {used_mb / 1024:.1f} GB estimated '
             f'(total VRAM unknown)</div>'
         )
@@ -234,13 +234,13 @@ def vram_bar_html(
         # Label row
         f'<div style="display:flex;justify-content:space-between;font-size:13px;'
         f'margin-bottom:3px;">'
-        f'<span style="color:#cdd6f4;">{icon} <b>{label}</b></span>'
+        f'<span style="color:#ecebf0;">{icon} <b>{label}</b></span>'
         f'<span style="color:{text_color};font-weight:bold;">'
         f'{used_g:.1f} / {total_g:.1f} GB &nbsp;({pct_display*100:.0f}%)'
         f'</span>'
         f'</div>'
         # Track
-        f'<div style="background:#313244;border-radius:4px;height:10px;overflow:hidden;">'
+        f'<div style="background:#26262b;border-radius:4px;height:10px;overflow:hidden;">'
         f'<div style="width:{bar_w};height:100%;background:{bar_color};'
         f'border-radius:4px;transition:width 0.3s ease,background 0.3s ease;">'
         f'</div>'

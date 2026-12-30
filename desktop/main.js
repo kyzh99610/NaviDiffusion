@@ -216,7 +216,7 @@ function createWindow() {
     minWidth: 900, minHeight: 600,
     title: 'NaviDiffusion',
     icon: path.join(__dirname, 'assets', 'icon.png'),
-    backgroundColor: '#1e1e2e',
+    backgroundColor: '#0f0f11',
     autoHideMenuBar: true,
     show: false,
     webPreferences: {

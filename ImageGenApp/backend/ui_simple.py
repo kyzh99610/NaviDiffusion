@@ -40,7 +40,7 @@ for _en, _zh in (("Saved setting", "已保存的设置"), ("Character card", "�
     T(_en, _zh)
 
 _P = '<p style="font-size:14px;margin:4px 0;line-height:1.6;color:{c};">{t}</p>'
-OK, WARN, ERR, MUTED = "#a6e3a1", "#f9e2af", "#f38ba8", "#a6adc8"
+OK, WARN, ERR, MUTED = "#a6e3a1", "#f9e2af", "#f38ba8", "#a5a3ad"
 
 
 def _p(en, zh, colour=MUTED, tag="p"):
@@ -140,8 +140,8 @@ def plan_html(p: dict, measured: float | None = None) -> str:
     head = _p("What I'll do", "我将要做", "#cba6f7")
     body = "".join(f'<li style="margin:2px 0;">{r}</li>' for r in rows)
     notes = "".join(_p(en, zh, WARN) for en, zh in p["notes"])
-    return (f'<div style="border:1px solid #45475a;border-radius:10px;padding:8px 14px;background:#181825;">{head}'
-            f'<ul style="margin:4px 0 4px 18px;padding:0;font-size:14px;line-height:1.6;color:#cdd6f4;">{body}</ul>{notes}</div>')
+    return (f'<div style="border:1px solid #3a3a42;border-radius:10px;padding:8px 14px;background:#1b1b1f;">{head}'
+            f'<ul style="margin:4px 0 4px 18px;padding:0;font-size:14px;line-height:1.6;color:#ecebf0;">{body}</ul>{notes}</div>')
 
 
 # ── what the after-picture check found, in words ─────────────────────────────────────────────────────────────
@@ -181,7 +181,7 @@ def check_html(scored: list, files: list) -> tuple[str, list[int]]:
         else:
             rows.append(L(f"Picture {k} {stars}: looks fine", f"第 {k} 张 {stars}：看起来没问题"))
     body = "".join(f'<li style="margin:2px 0;">{r}</li>' for r in rows)
-    return f'<ul style="margin:4px 0 4px 18px;padding:0;font-size:14px;line-height:1.6;color:#cdd6f4;">{body}</ul>', bad
+    return f'<ul style="margin:4px 0 4px 18px;padding:0;font-size:14px;line-height:1.6;color:#ecebf0;">{body}</ul>', bad
 
 
 def result_html(n: int, secs: float, check: str, bad: list[int], details: str) -> str:
@@ -282,9 +282,10 @@ def build_tab(ns) -> dict:
                     go = gr.Button("✨ Make the pictures", variant="primary", size="lg", scale=3, elem_id="simple-go")
                     stop = gr.Button("⏹ Stop", size="lg", scale=1)
                 refresh = gr.Button("🔄 Refresh the lists", size="sm")
-            with gr.Column(scale=6, min_width=420):
+            with gr.Column(scale=6, min_width=420, elem_classes=["nd-canvas-col"]):
                 plan_box = gr.HTML("")
-                gallery = gr.Gallery(label="Pictures", columns=2, height=640, object_fit="contain", preview=False, show_label=False)
+                gallery = gr.Gallery(label="Pictures", columns=2, height=640, object_fit="contain", preview=False, show_label=False,
+                                     elem_id="simple-canvas", elem_classes=["nd-canvas"])
                 result = gr.HTML("")
                 with gr.Row():
                     more = gr.Button("🔀 More like the picked one", size="sm")

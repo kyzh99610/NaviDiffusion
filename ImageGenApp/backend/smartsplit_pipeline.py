@@ -889,7 +889,7 @@ class SmartSplitPipeline:
         vae = timing.get("vae_decode_s", 0)
         tot = timing.get("total_s", 0)
         return (
-            f'<span style="font-size:13px;color:#a6adc8;">'
+            f'<span style="font-size:13px;color:#a5a3ad;">'
             f'Text({self.te_on}):{te:.2f}s  '
             f'UNet({self.cfg.unet_device.upper()}):{un:.1f}s  '
             f'VAE({self.vae_on}):{vae:.2f}s  '

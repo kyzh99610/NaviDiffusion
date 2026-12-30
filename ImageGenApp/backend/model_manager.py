@@ -440,10 +440,10 @@ def get_model_info(path: str) -> str:
         title = meta.get("modelspec.title") or meta.get("ss_output_name")
         if title:
             from html import escape
-            parts.insert(0, f'<span style="font-weight:bold;color:#cdd6f4;">{escape(str(title))}</span>')
+            parts.insert(0, f'<span style="font-weight:bold;color:#ecebf0;">{escape(str(title))}</span>')
 
         base_html = (
-            '<p style="font-size:13px;color:#a6adc8;margin:2px 0 4px;line-height:1.4;">'
+            '<p style="font-size:13px;color:#a5a3ad;margin:2px 0 4px;line-height:1.4;">'
             + " &nbsp;·&nbsp; ".join(parts) + "</p>"
         )
 

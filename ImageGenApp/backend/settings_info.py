@@ -259,7 +259,7 @@ def card_html(name: str, d: dict | None, local_checkpoints=(), local_loras=(), m
         rows.append(("✨ Polish", "off — the passes run as saved"))
     if s["picks"]:
         top = s["picks"].most_common(1)[0][0]
-        rows.append(("Passes", e(_passes_text(passes(dict(extra_of(d), **PO.recipe(top))))) + f" <span style='color:#a6adc8'>({e(top)})</span>"))
+        rows.append(("Passes", e(_passes_text(passes(dict(extra_of(d), **PO.recipe(top))))) + f" <span style='color:#a5a3ad'>({e(top)})</span>"))
     else:
         rows.append(("Passes", e(_passes_text(s["passes"]))))
     if s["wildcards"]:
@@ -269,7 +269,7 @@ def card_html(name: str, d: dict | None, local_checkpoints=(), local_loras=(), m
     rows.append(("Time", t))
     if s["note"]:
         rows.append(("Note", e(s["note"][:300])))
-    body = "".join(f"<tr><td style='color:#a6adc8;padding:1px 8px 1px 0;vertical-align:top;white-space:nowrap'>{k}</td><td>{v}</td></tr>" for k, v in rows)
+    body = "".join(f"<tr><td style='color:#a5a3ad;padding:1px 8px 1px 0;vertical-align:top;white-space:nowrap'>{k}</td><td>{v}</td></tr>" for k, v in rows)
     w = "".join(f"<p style='color:#f9e2af;margin:2px 0'>⚠ {x}</p>" for x in warn)
-    return (f"<div style='font-size:13px;border:1px solid #45475a;border-radius:8px;padding:6px 10px;margin:4px 0'>"
+    return (f"<div style='font-size:13px;border:1px solid #3a3a42;border-radius:8px;padding:6px 10px;margin:4px 0'>"
             f"<b>{e(name)}</b>{w}<table style='border-collapse:collapse;margin-top:4px'>{body}</table></div>")

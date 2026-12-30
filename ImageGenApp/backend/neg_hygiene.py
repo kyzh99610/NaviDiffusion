@@ -191,4 +191,4 @@ def note_html(dropped: list[str], merged: int, prompt_merged: int = 0) -> str:
         parts_zh.append(f"合并了 {merged} 个重复的标签")
     if parts_en:
         out.append(L(f"🧹 Negative: {' · '.join(parts_en)}", f"🧹 反向提示词：{' · '.join(parts_zh)}"))
-    return "".join(f'<br><span style="color:#9399b2;">{o}</span>' for o in out)
+    return "".join(f'<br><span style="color:#a5a3ad;">{o}</span>' for o in out)

@@ -228,7 +228,7 @@ def chips_for(slots: list[tuple[str, str]]) -> tuple[list[list[str]], list[list]
         notes.append(f"{label} <b>{_esc(kw.name)}</b>" + L(f": {src}", f"：{src_zh}"))
     note = ""
     if notes:
-        note = ('<p style="font-size:13px;color:#a6adc8;margin:2px 0;">🏷️ '
+        note = ('<p style="font-size:13px;color:#a5a3ad;margin:2px 0;">🏷️ '
                 + L("Click a keyword to add it to the prompt (duplicates are merged, the stronger weight wins). 🔑 = trigger word, "
                     "🗝 = likely trigger, 📋 = the creator’s full prompt (e.g. an outfit), % = share of the training images that had the "
                     "tag — higher means the LoRA ties it to its subject more strongly.",

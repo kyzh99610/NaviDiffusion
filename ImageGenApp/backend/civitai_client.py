@@ -463,9 +463,9 @@ class CivitaiClient:
             f'<img src="{preview_url}" style="width:100%;height:200px;border-radius:6px;'
             f'object-fit:cover;display:block;" />'
             if preview_url else
-            '<div style="height:200px;background:#1e1e2e;border-radius:6px;'
+            '<div style="height:200px;background:#141416;border-radius:6px;'
             'display:flex;align-items:center;justify-content:center;'
-            'color:#a6adc8;font-size:13px;">No preview</div>'
+            'color:#a5a3ad;font-size:13px;">No preview</div>'
         )
 
         # Count companion embedding files across versions
@@ -489,23 +489,23 @@ class CivitaiClient:
 
         return f"""
 <div style="border:1px solid #333;border-radius:10px;padding:10px;
-            background:#16161e;font-family:sans-serif;color:#cdd6f4;">
+            background:#16161e;font-family:sans-serif;color:#ecebf0;">
   {img_html}
   <div style="margin-top:8px;display:flex;align-items:flex-start;gap:6px;">
     <b style="font-size:13px;flex:1;overflow:hidden;display:-webkit-box;
               -webkit-line-clamp:2;-webkit-box-orient:vertical;">{name}</b>
-    <span style="flex-shrink:0;font-size:13px;color:#fff;background:#313244;
+    <span style="flex-shrink:0;font-size:13px;color:#fff;background:#26262b;
                  border-radius:4px;padding:2px 5px;">{model_type}</span>
     {companion_badge}
   </div>
-  <div style="font-size:13px;color:#a6adc8;margin-top:4px;
+  <div style="font-size:13px;color:#a5a3ad;margin-top:4px;
               white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
     {base_model} · {creator}
   </div>
   <div style="font-size:13px;margin-top:6px;display:flex;justify-content:space-between;align-items:center;">
     <span>⬇ {dl:,} &nbsp;👍 {thumbs_up:,} ({approval:.0f}%)</span>
     <a href="https://civitai.com/models/{model_id}" target="_blank"
-       style="color:#89b4fa;text-decoration:none;">Civitai ↗</a>
+       style="color:#ff9a6b;text-decoration:none;">Civitai ↗</a>
   </div>
 </div>"""
 

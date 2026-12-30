@@ -22,7 +22,7 @@ POWER_INFO = T("Sets the two sliders below for the way the laptop is powered. Fu
 def pause_status(limit, temp_now) -> str:
     """The Pause-while-hot status line. With no thermal zone nothing can ever wait, so a limit must not read as protection."""
     if not limit:
-        return '<p style="color:#a6adc8;font-size:13px;">Pause while hot: off</p>'
+        return '<p style="color:#a5a3ad;font-size:13px;">Pause while hot: off</p>'
     if temp_now is None:
         return f'<p style="color:#f9e2af;font-size:13px;">⚠ Saved {limit:g} °C, but this PC reports no thermal zone: nothing will wait.</p>'
     return f'<p style="color:#a6e3a1;font-size:13px;">✅ Pausing above {limit:g} °C (resume at {limit - 8:g} °C)</p>'
@@ -96,7 +96,7 @@ def build_prefs_section(ns) -> None:
         f = _smp.set_cool(v)
         ns._save_pref("cool", f)
         return (f'<p style="color:#a6e3a1;font-size:13px;">✅ Cool mode: pause {f:g}× the step time</p>' if f
-                else '<p style="color:#a6adc8;font-size:13px;">Cool mode off</p>'), power_choice()
+                else '<p style="color:#a5a3ad;font-size:13px;">Cool mode off</p>'), power_choice()
     cool_sl.release(on_cool, [cool_sl], [cool_status, power_rb])
     _t_now = _thm.read_temp()
     therm_sl = gr.Slider(0, 96, value=_thm.GUARD["limit"], step=1,
@@ -120,7 +120,7 @@ def build_prefs_section(ns) -> None:
         name = next((k for k, v in POWER_LABELS.items() if v == choice), "custom")
         got = _thm.set_profile(name, _smp)
         if got is None:                                          # "Custom": the sliders stay as they are
-            return ('<p style="color:#a6adc8;font-size:13px;">Custom: set the two sliders below.</p>',
+            return ('<p style="color:#a5a3ad;font-size:13px;">Custom: set the two sliders below.</p>',
                     gr.update(), gr.update())
         cool, limit = got
         ns._save_pref("cool", cool)

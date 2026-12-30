@@ -6,29 +6,29 @@
 <title>NaviDiffusion</title>
 <style>
   :root { color-scheme: dark; }
-  html, body { margin: 0; height: 100%; background: #1e1e2e; color: #cdd6f4;
+  html, body { margin: 0; height: 100%; background: #0f0f11; color: #ecebf0;
                font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
   main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; box-sizing: border-box; }
   img { width: 104px; height: 104px; }
   h1 { margin: 0; font-size: 30px; font-weight: 700; }
-  #status { font-size: 18px; color: #cdd6f4; min-height: 27px; text-align: center; }
-  #detail { font-size: 14px; color: #bac2de; min-height: 21px; text-align: center; max-width: 900px; overflow-wrap: anywhere; }
-  .bar { width: 420px; max-width: 80vw; height: 6px; border-radius: 3px; background: #313244; overflow: hidden; }
-  .bar::after { content: ""; display: block; width: 35%; height: 100%; border-radius: 3px; background: #89b4fa;
+  #status { font-size: 18px; color: #ecebf0; min-height: 27px; text-align: center; }
+  #detail { font-size: 14px; color: #c2c0ca; min-height: 21px; text-align: center; max-width: 900px; overflow-wrap: anywhere; }
+  .bar { width: 420px; max-width: 80vw; height: 6px; border-radius: 3px; background: #26262b; overflow: hidden; }
+  .bar::after { content: ""; display: block; width: 35%; height: 100%; border-radius: 3px; background: #ff9a6b;
                 animation: slide 1.4s ease-in-out infinite; }
   @keyframes slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(310%); } }
   @media (prefers-reduced-motion: reduce) { .bar::after { animation: none; width: 100%; opacity: .6; } }
-  #elapsed { font-size: 14px; color: #a6adc8; }
+  #elapsed { font-size: 14px; color: #a5a3ad; }
   details { width: 900px; max-width: 92vw; }
-  summary { cursor: pointer; color: #a6adc8; font-size: 14px; }
-  summary:focus-visible, button:focus-visible { outline: 3px solid #89b4fa; outline-offset: 2px; }
-  pre { background: #181825; border: 1px solid #45475a; border-radius: 8px; padding: 10px 12px; font-size: 13px;
-        color: #bac2de; max-height: 34vh; overflow: auto; white-space: pre-wrap; }
+  summary { cursor: pointer; color: #a5a3ad; font-size: 14px; }
+  summary:focus-visible, button:focus-visible { outline: 3px solid #ff9a6b; outline-offset: 2px; }
+  pre { background: #1b1b1f; border: 1px solid #3a3a42; border-radius: 8px; padding: 10px 12px; font-size: 13px;
+        color: #c2c0ca; max-height: 34vh; overflow: auto; white-space: pre-wrap; }
   .err { color: #f38ba8; }
   .actions { display: none; gap: 12px; }
-  button { font: inherit; font-size: 15px; padding: 9px 18px; border-radius: 8px; border: 1px solid #45475a;
-           background: #313244; color: #cdd6f4; cursor: pointer; }
-  button.primary { background: #89b4fa; color: #1e1e2e; border-color: #89b4fa; font-weight: 600; }
+  button { font: inherit; font-size: 15px; padding: 9px 18px; border-radius: 8px; border: 1px solid #3a3a42;
+           background: #26262b; color: #ecebf0; cursor: pointer; }
+  button.primary { background: #ff9a6b; color: #141416; border-color: #ff9a6b; font-weight: 600; }
 </style>
 </head>
 <body>

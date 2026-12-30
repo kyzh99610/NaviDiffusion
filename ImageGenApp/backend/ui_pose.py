@@ -41,7 +41,7 @@ def _files_status() -> str:
     depth = pc.list_models("depth")
     en.append("depth ControlNet: " + (", ".join(depth) if depth else "❌ none in models/controlnet/"))
     zh.append("深度 ControlNet：" + (", ".join(depth) if depth else "❌ models/controlnet/ 里没有"))
-    return '<p style="color:#9399b2;font-size:12px;">' + L(html.escape(" · ".join(en)), html.escape(" · ".join(zh))) + "</p>"
+    return '<p style="color:#a5a3ad;font-size:12px;">' + L(html.escape(" · ".join(en)), html.escape(" · ".join(zh))) + "</p>"
 
 
 DEPTH_ESTIMATOR_CHOICE = f"Depth estimator (Depth-Anything-V2-Small, {comp.ESTIMATORS[comp.ESTIMATOR_FILE]['mb']} MB, {comp.ESTIMATORS[comp.ESTIMATOR_FILE]['license']})"

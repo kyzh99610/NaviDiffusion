@@ -219,7 +219,7 @@ def check_plan(ns, plan: dict, now=None) -> str:
             + (f"<p>Explore: from round 2, {plan.get('explore', 0) * 100:.0f} % of each setting's pictures are close variations of its best one so far.</p>"
                if plan.get("explore") else "<p>Explore: off (every picture gets a new seed).</p>"))
     w = "".join(f"<p style='color:#f9e2af;margin:2px 0'>⚠ {x}</p>" for x in warn)
-    table = ("<table style='font-size:13px;border-collapse:collapse'><tr style='color:#a6adc8'><td>saved setting</td><td>per round</td>"
+    table = ("<table style='font-size:13px;border-collapse:collapse'><tr style='color:#a5a3ad'><td>saved setting</td><td>per round</td>"
              "<td>✨ Polish</td><td>per picture</td><td>checkpoint</td></tr>" + "".join(rows) + "</table>")
     return w + head + table
 

@@ -328,69 +328,69 @@ def format_png_info_html(meta: dict[str, Any]) -> str:
     from html import escape
     meta = {k: (escape(v) if isinstance(v, str) else v) for k, v in meta.items()}
     if meta.get("note") and not meta.get("prompt"):
-        return f'<p style="color:#9399b2;font-size:13px;padding:12px;">{meta["note"]}. See Raw Parameters.</p>'
+        return f'<p style="color:#a5a3ad;font-size:13px;padding:12px;">{meta["note"]}. See Raw Parameters.</p>'
     if not meta.get("raw_text") and not meta.get("prompt"):
-        return '<p style="color:#9399b2;font-size:13px;padding:12px;">No generation metadata detected in this image.</p>'
+        return '<p style="color:#a5a3ad;font-size:13px;padding:12px;">No generation metadata detected in this image.</p>'
 
     badges = []
     if meta.get("model"):
-        badges.append(f'<span style="background:#313244;color:#cdd6f4;padding:3px 8px;border-radius:4px;font-size:13px;">📦 Model: <b>{meta["model"]}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#ecebf0;padding:3px 8px;border-radius:4px;font-size:13px;">📦 Model: <b>{meta["model"]}</b></span>')
     if meta.get("sampler"):
-        badges.append(f'<span style="background:#313244;color:#89b4fa;padding:3px 8px;border-radius:4px;font-size:13px;">🎛️ Sampler: <b>{meta["sampler"]}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#ff9a6b;padding:3px 8px;border-radius:4px;font-size:13px;">🎛️ Sampler: <b>{meta["sampler"]}</b></span>')
     if meta.get("steps") is not None:
-        badges.append(f'<span style="background:#313244;color:#a6e3a1;padding:3px 8px;border-radius:4px;font-size:13px;">👣 Steps: <b>{meta["steps"]}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#a6e3a1;padding:3px 8px;border-radius:4px;font-size:13px;">👣 Steps: <b>{meta["steps"]}</b></span>')
     if meta.get("cfg_scale") is not None:
-        badges.append(f'<span style="background:#313244;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">🎯 CFG: <b>{meta["cfg_scale"]}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">🎯 CFG: <b>{meta["cfg_scale"]}</b></span>')
     if meta.get("seed") is not None:
-        badges.append(f'<span style="background:#313244;color:#fab387;padding:3px 8px;border-radius:4px;font-size:13px;">🎲 Seed: <b>{meta["seed"]}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#fab387;padding:3px 8px;border-radius:4px;font-size:13px;">🎲 Seed: <b>{meta["seed"]}</b></span>')
     if meta.get("width") and meta.get("height"):
-        badges.append(f'<span style="background:#313244;color:#cba6f7;padding:3px 8px;border-radius:4px;font-size:13px;">📐 Size: <b>{meta["width"]}×{meta["height"]}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#cba6f7;padding:3px 8px;border-radius:4px;font-size:13px;">📐 Size: <b>{meta["width"]}×{meta["height"]}</b></span>')
     if meta.get("loras"):
-        badges.append(f'<span style="background:#313244;color:#f38ba8;padding:3px 8px;border-radius:4px;font-size:13px;">🧬 LoRAs: <b>{meta["loras"]}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#f38ba8;padding:3px 8px;border-radius:4px;font-size:13px;">🧬 LoRAs: <b>{meta["loras"]}</b></span>')
 
     if meta.get("vae"):
-        badges.append(f'<span style="background:#313244;color:#94e2d5;padding:3px 8px;border-radius:4px;font-size:13px;">🎨 VAE: <b>{meta["vae"]}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#94e2d5;padding:3px 8px;border-radius:4px;font-size:13px;">🎨 VAE: <b>{meta["vae"]}</b></span>')
     if meta.get("strength") is not None:
-        badges.append(f'<span style="background:#313244;color:#fab387;padding:3px 8px;border-radius:4px;font-size:13px;">🖼 img2img strength: <b>{meta["strength"]}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#fab387;padding:3px 8px;border-radius:4px;font-size:13px;">🖼 img2img strength: <b>{meta["strength"]}</b></span>')
     if meta.get("clip_skip") and int(meta["clip_skip"]) > 1:
-        badges.append(f'<span style="background:#313244;color:#b4befe;padding:3px 8px;border-radius:4px;font-size:13px;">✂️ CLIP skip: <b>{meta["clip_skip"]}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#b4befe;padding:3px 8px;border-radius:4px;font-size:13px;">✂️ CLIP skip: <b>{meta["clip_skip"]}</b></span>')
     if meta.get("var_strength"):
-        badges.append(f'<span style="background:#313244;color:#f5c2e7;padding:3px 8px;border-radius:4px;font-size:13px;">🔀 Variation: <b>{meta.get("var_seed")} ×{meta["var_strength"]}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#f5c2e7;padding:3px 8px;border-radius:4px;font-size:13px;">🔀 Variation: <b>{meta.get("var_seed")} ×{meta["var_strength"]}</b></span>')
     if isinstance(meta.get("hires"), dict):
         h = meta["hires"]
-        badges.append(f'<span style="background:#313244;color:#89dceb;padding:3px 8px;border-radius:4px;font-size:13px;">🔍 Hires fix: <b>×{h.get("scale")} · denoise {h.get("denoise")} · {h.get("steps")} steps</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#89dceb;padding:3px 8px;border-radius:4px;font-size:13px;">🔍 Hires fix: <b>×{h.get("scale")} · denoise {h.get("denoise")} · {h.get("steps")} steps</b></span>')
     if isinstance(meta.get("face_detail"), dict):
-        badges.append(f'<span style="background:#313244;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">✨ Face detail: <b>denoise {meta["face_detail"].get("denoise")}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">✨ Face detail: <b>denoise {meta["face_detail"].get("denoise")}</b></span>')
     if isinstance(meta.get("hand_detail"), dict):
-        badges.append(f'<span style="background:#313244;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">✋ Hand detail: <b>denoise {meta["hand_detail"].get("denoise")}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">✋ Hand detail: <b>denoise {meta["hand_detail"].get("denoise")}</b></span>')
     if isinstance(meta.get("eye_detail"), dict):
-        badges.append(f'<span style="background:#313244;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">👁 Eye detail: <b>denoise {meta["eye_detail"].get("denoise")}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">👁 Eye detail: <b>denoise {meta["eye_detail"].get("denoise")}</b></span>')
     if isinstance(meta.get("colour"), dict):
-        badges.append(f'<span style="background:#313244;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">🎨 Colour strength: <b>{meta["colour"].get("strength")}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">🎨 Colour strength: <b>{meta["colour"].get("strength")}</b></span>')
     if isinstance(meta.get("pose_control"), dict):
-        badges.append(f'<span style="background:#313244;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">🧍 Pose control: <b>{escape(str(meta["pose_control"].get("model")))}, {meta["pose_control"].get("strength")}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">🧍 Pose control: <b>{escape(str(meta["pose_control"].get("model")))}, {meta["pose_control"].get("strength")}</b></span>')
     if isinstance(meta.get("composition_control"), dict):
-        badges.append(f'<span style="background:#313244;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">🧍 Composition control: <b>{escape(str(meta["composition_control"].get("model")))}, {meta["composition_control"].get("strength")}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">🧍 Composition control: <b>{escape(str(meta["composition_control"].get("model")))}, {meta["composition_control"].get("strength")}</b></span>')
     if isinstance(meta.get("polish"), dict) and meta["polish"].get("recipe"):
-        badges.append(f'<span style="background:#313244;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">✨ Polish: <b>{escape(str(meta["polish"]["recipe"]))}{" (auto)" if meta["polish"].get("auto") else ""}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">✨ Polish: <b>{escape(str(meta["polish"]["recipe"]))}{" (auto)" if meta["polish"].get("auto") else ""}</b></span>')
     if isinstance(meta.get("max_detail"), dict):
-        badges.append('<span style="background:#313244;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">🔬 Max detail: <b>2× Real-ESRGAN</b></span>')
+        badges.append('<span style="background:#26262b;color:#f9e2af;padding:3px 8px;border-radius:4px;font-size:13px;">🔬 Max detail: <b>2× Real-ESRGAN</b></span>')
     if meta.get("model_hash"):
-        badges.append(f'<span style="background:#313244;color:#a6adc8;padding:3px 8px;border-radius:4px;font-size:13px;">#️⃣ Model hash: <b>{meta["model_hash"]}</b></span>')
+        badges.append(f'<span style="background:#26262b;color:#a5a3ad;padding:3px 8px;border-radius:4px;font-size:13px;">#️⃣ Model hash: <b>{meta["model_hash"]}</b></span>')
     badge_html = " ".join(badges)
 
     html = f"""
-    <div style="background:#1e1e2e;padding:12px;border-radius:8px;border:1px solid #313244;margin:8px 0;">
+    <div style="background:#141416;padding:12px;border-radius:8px;border:1px solid #26262b;margin:8px 0;">
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
             {badge_html}
         </div>
         <div style="margin-bottom:8px;">
             <b style="color:#a6e3a1;font-size:13px;">➕ Prompt:</b>
-            <div style="background:#181825;padding:8px;border-radius:6px;font-size:13px;color:#cdd6f4;white-space:pre-wrap;max-height:120px;overflow-y:auto;border:1px solid #313244;">{meta.get("prompt") or "(empty)"}</div>
+            <div style="background:#1b1b1f;padding:8px;border-radius:6px;font-size:13px;color:#ecebf0;white-space:pre-wrap;max-height:120px;overflow-y:auto;border:1px solid #26262b;">{meta.get("prompt") or "(empty)"}</div>
         </div>
         <div style="margin-bottom:4px;">
             <b style="color:#f38ba8;font-size:13px;">➖ Negative Prompt:</b>
-            <div style="background:#181825;padding:8px;border-radius:6px;font-size:13px;color:#bac2de;white-space:pre-wrap;max-height:80px;overflow-y:auto;border:1px solid #313244;">{meta.get("negative_prompt") or "(empty)"}</div>
+            <div style="background:#1b1b1f;padding:8px;border-radius:6px;font-size:13px;color:#c2c0ca;white-space:pre-wrap;max-height:80px;overflow-y:auto;border:1px solid #26262b;">{meta.get("negative_prompt") or "(empty)"}</div>
         </div>
     </div>
     """

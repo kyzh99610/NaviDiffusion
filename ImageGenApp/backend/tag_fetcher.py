@@ -83,12 +83,12 @@ def fetch_danbooru_tags_html(category_id: int = 0, limit: int = 60) -> str:
     if not tags:
         return '<p style="color:#f38ba8;font-size:13px;">Could not reach Danbooru API.</p>'
     badges = " ".join(
-        f'<span class="db-tag" style="background:#313244;color:#cdd6f4;padding:2px 8px;'
+        f'<span class="db-tag" style="background:#26262b;color:#ecebf0;padding:2px 8px;'
         f'margin:2px;border-radius:12px;font-size:13px;display:inline-block;'
         f'cursor:pointer;white-space:nowrap;" title="click to copy">{t}</span>'
         for t in tags
     )
     return (
-        f'<p style="font-size:13px;color:#a6adc8;margin:2px 0 4px;">'
+        f'<p style="font-size:13px;color:#a5a3ad;margin:2px 0 4px;">'
         f'Top {len(tags)} Danbooru general tags (click to copy):</p>' + badges
     )
