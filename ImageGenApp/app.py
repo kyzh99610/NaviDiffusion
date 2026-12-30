@@ -7299,6 +7299,12 @@ def build_app() -> gr.Blocks:
     /* ── Readability & accessibility ─────────────────────────────────────── */
     .gradio-container { font-size: 15px; }
     [role="tablist"] button { font-size: 15px !important; }
+    :root { color-scheme: dark; }  /* dark scrollbars */
+    /* a wrapped accordion title: the arrow stretched to its height and, rotated, stuck out (a stray scrollbar) */
+    button.label-wrap { gap: 8px; }
+    button.label-wrap > span:first-child { text-align: left; }
+    button.label-wrap > .icon { align-self: center; flex: none; }
+    .grid-wrap { overflow-y: auto !important; }
     [data-testid="block-info"], .info, span.info { font-size: 13px !important; color: #bac2de !important; }
     a { color: #89b4fa; text-decoration: underline; }
     /* Keyboard users can see where focus is */
