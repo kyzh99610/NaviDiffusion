@@ -149,6 +149,9 @@ Measured on an RX 9070 XT (gfx1201, 16 GB), Adrenalin 26.10.1, 2026-11-01. Plain
 | SD 1.5 512×768, 20 steps | 2.45 s | **0.98 s** | 5.05 s |
 | SDXL peak allocated | 12.45 GB | **8.1 GB** | 9.65 GB |
 
+In the app (2026-12-30, Python 3.12, diffusers 0.38), which saves VRAM under ZLUDA: SDXL 10.4 s against 3.4 s native, SD 1.5 2.4 s against 0.9 s,
+peak 8.2 / 8.3 GB. The old pins (diffusers 0.36, transformers 4.44) gave the same times within 2 % and the same pictures.
+
 Same-seed pictures differ by 3-6/255 between the stacks (same composition). Through the app's own code with PAG 2 and two LoRAs fused, 832×1216, AYS 12 steps:
 3.0 s per picture; hires 1.5× (8 effective steps) 5.6 s; hires to 1400×2040 7.3 s at 8.3 GB peak, no spill.
 

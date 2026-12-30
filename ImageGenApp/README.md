@@ -33,7 +33,7 @@ install_rocm.bat        :: Python 3.12 + PyTorch for the GPUs in this PC, into .
 launch.bat              :: now starts on native ROCm by itself; launch.bat --zluda keeps ZLUDA
 ```
 
-On an RX 9070 XT: SDXL 1024×1024 at 20 steps 3.7 s against ZLUDA's 6.9 s, SD 1.5 512×768 0.98 s against 2.45 s, a third less VRAM. A picture size used for the first time costs 30-70 s once (kernels are compiled and cached). On a Radeon 780M (`launch.bat --gpu 1` next to a discrete card): SD 1.5 512×768 ~60 s, SDXL 832×1216 at 12 AYS steps ~133 s (441 s the first time), 10.9 GB of shared memory. `run_rocm.bat <script.py>` runs any script in that environment. Keep the repo folder's path under about 60 characters: the kernels' file names are long. Details in `../AGENTS.md`.
+On an RX 9070 XT: SDXL 1024×1024 at 20 steps 3.4 s against ZLUDA's 10.4 s, SD 1.5 512×768 0.9 s against 2.4 s. A picture size used for the first time costs 30-70 s once (kernels are compiled and cached). On a Radeon 780M (`launch.bat --gpu 1` next to a discrete card): SD 1.5 512×768 ~60 s, SDXL 832×1216 at 12 AYS steps ~133 s (441 s the first time), 10.9 GB of shared memory. `run_rocm.bat <script.py>` runs any script in that environment. Keep the repo folder's path under about 60 characters: the kernels' file names are long. Details in `../AGENTS.md`.
 
 ---
 
