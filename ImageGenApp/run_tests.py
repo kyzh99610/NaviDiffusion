@@ -42,6 +42,18 @@ class Skip(Exception):
     """Raised by a test whose hardware isn't present on this machine."""
 
 
+def _cached_clip_tokenizer():
+    """The SD 1.5 tokenizer from the local cache; skips the test without it (transformers 5 returns an empty one, no error)."""
+    try:
+        from transformers import CLIPTokenizer
+        tok = CLIPTokenizer.from_pretrained("stable-diffusion-v1-5/stable-diffusion-v1-5", subfolder="tokenizer", local_files_only=True)
+    except Exception:
+        tok = None
+    if tok is None or len(tok) < 40000:
+        raise Skip("SD 1.5 CLIP tokenizer not in .hf_cache")
+    return tok
+
+
 def needs_npu():
     """Skip unless this machine has a Ryzen AI NPU *and* the Ryzen AI environment
     (only the 8700G machines in the hardware matrix do)."""
@@ -5093,15 +5105,30 @@ def _tiny_sd(tok):
     return sdp, pipe
 
 
+@test("Token counter with nothing downloaded: transformers' empty tokenizer is refused, the estimate is used; the page script and theme build")
+def _():
+    from unittest import mock
+    import transformers
+    from backend import prompt_tools as PT, theme
+
+    class Hollow:
+        def __len__(self): return 2
+    PT._cached_tokenizer.cache_clear()
+    try:
+        with mock.patch.object(transformers.CLIPTokenizer, "from_pretrained", return_value=Hollow()):
+            assert PT._cached_tokenizer() is None
+            assert PT.count_tokens("red hair, blue sky") == 6
+    finally:
+        PT._cached_tokenizer.cache_clear()
+    theme.make_theme()
+    assert "http" not in theme.CSS and "@import" not in theme.CSS            # the page loads nothing from other servers
+    assert not theme.make_theme()._stylesheets, theme.make_theme()._stylesheets
+
+
 @test("Samplers on a tiny CPU pipeline: same seed → same image, batch image i == seed+i (DPM++ SDE too), PNDM at 1–3 steps")
 def _():
     import torch, numpy as np
-    try:
-        from transformers import CLIPTokenizer
-        tok = CLIPTokenizer.from_pretrained("stable-diffusion-v1-5/stable-diffusion-v1-5", subfolder="tokenizer",
-                                            local_files_only=True)
-    except Exception:
-        raise Skip("SD 1.5 CLIP tokenizer not in .hf_cache")
+    tok = _cached_clip_tokenizer()
     sdp, pipe = _tiny_sd(tok)
     arr = lambda im: np.asarray(im.convert("RGB"), dtype=np.int16)
 
@@ -5211,12 +5238,7 @@ def _():
 def _():
     import torch
     from safetensors.torch import save_file
-    try:
-        from transformers import CLIPTokenizer
-        tok = CLIPTokenizer.from_pretrained("stable-diffusion-v1-5/stable-diffusion-v1-5", subfolder="tokenizer",
-                                            local_files_only=True)
-    except Exception:
-        raise Skip("SD 1.5 CLIP tokenizer not in .hf_cache")
+    tok = _cached_clip_tokenizer()
     sdp, pipe = _tiny_sd(tok)
     tmp = Path(_tf.mkdtemp())
 
@@ -5259,12 +5281,7 @@ def _():
 def _():
     import torch
     from safetensors.torch import save_file
-    try:
-        from transformers import CLIPTokenizer
-        tok = CLIPTokenizer.from_pretrained("stable-diffusion-v1-5/stable-diffusion-v1-5", subfolder="tokenizer",
-                                            local_files_only=True)
-    except Exception:
-        raise Skip("SD 1.5 CLIP tokenizer not in .hf_cache")
+    tok = _cached_clip_tokenizer()
     sdp, pipe = _tiny_sd(tok)
     tmp = Path(_tf.mkdtemp())
     mods = dict(pipe.unet.named_modules())
@@ -5292,12 +5309,7 @@ def _():
 def _():
     import torch
     from safetensors.torch import save_file
-    try:
-        from transformers import CLIPTokenizer
-        tok = CLIPTokenizer.from_pretrained("stable-diffusion-v1-5/stable-diffusion-v1-5", subfolder="tokenizer",
-                                            local_files_only=True)
-    except Exception:
-        raise Skip("SD 1.5 CLIP tokenizer not in .hf_cache")
+    tok = _cached_clip_tokenizer()
     sdp, pipe = _tiny_sd(tok)
     tmp = Path(_tf.mkdtemp())
     mods = dict(pipe.unet.named_modules())
@@ -7342,12 +7354,7 @@ def _():
 @test("Prompt weights: Norm-keep (multiply, keep the tokens' mean length) is the default; A1111 (old: keep the mean value) and Compel unchanged; names and labels map to modes; SDXL cache keyed by mode")
 def _():
     import torch, inspect
-    try:
-        from transformers import CLIPTokenizer
-        tok = CLIPTokenizer.from_pretrained("stable-diffusion-v1-5/stable-diffusion-v1-5", subfolder="tokenizer",
-                                            local_files_only=True)
-    except Exception:
-        raise Skip("SD 1.5 CLIP tokenizer not in .hf_cache")
+    tok = _cached_clip_tokenizer()
     from transformers import CLIPTextModel, CLIPTextConfig
     from compel import Compel, ReturnedEmbeddingsType
     from backend import prompt_syntax as PS
@@ -7422,12 +7429,7 @@ def _():
 @test("SDXL chunk cache: a new wildcard pick / a detail pass's own prompt encodes only its new 75-token chunks (the long negative comes from the cache), the result equals a fresh encode, and Clear LoRAs empties both caches")
 def _():
     import torch
-    try:
-        from transformers import CLIPTokenizer
-        tok = CLIPTokenizer.from_pretrained("stable-diffusion-v1-5/stable-diffusion-v1-5", subfolder="tokenizer",
-                                            local_files_only=True)
-    except Exception:
-        raise Skip("SD 1.5 CLIP tokenizer not in .hf_cache")
+    tok = _cached_clip_tokenizer()
     from types import SimpleNamespace
     from transformers import CLIPTextModel, CLIPTextModelWithProjection, CLIPTextConfig
     from backend import sdxl_pipeline as SX
