@@ -198,6 +198,10 @@ def get_device(gpu_index: int | None = None, backend: str | None = None) -> str:
     return "cpu"
 
 
+# diffusers must find a torch 2.4 it can import (ZLUDA, DirectML); newer torch: nothing to do
+from backend import torch_compat as _torch_compat
+_torch_compat.apply()
+
 # Resolved at startup — can be overridden at runtime via set_active_gpu()
 DEVICE: str = get_device()          # None: SELECTED_GPU_INDEX, and for DirectML the discrete GPU unless a GPU was chosen
 

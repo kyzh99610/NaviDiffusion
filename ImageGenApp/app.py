@@ -1821,6 +1821,7 @@ def _build_generate_tab():
                         # img2img toggle
                         with gr.Accordion("🖼 Image-to-Image (optional)", open=False) as i2i_acc:
                             init_image  = gr.Image(label="Input Image", type="pil")
+                            i2i_name_tb = gr.Textbox(visible=False)          # the dropped file's own name, filled in by the page
                             strength_sl = gr.Slider(0.05, 1.0, value=0.75, step=0.05, label="Denoise Strength",
                                                     info=T("How much the input picture changes: 0.05–0.2 touch-up, 0.3 subtle, 0.5 restyle, 0.8+ mostly new. Batch Size N = N variations. To recolour an outfit, keep the seed and edit the prompt; for small things (a hair pin, the expression) use 🖌 Inpaint.", "输入图改动多少：0.05–0.2 小修，0.3 轻微，0.5 换风格，0.8 以上基本是新图。批量数 N = N 个变体。想换衣服颜色：保持种子、改提示词；小地方（发夹、表情）用 🖌 局部重绘。"))
                             use_i2i_cb  = gr.Checkbox(label="Use img2img mode", value=False,
@@ -2086,7 +2087,7 @@ def _build_generate_tab():
                             object_fit="contain",
                             height=640,
                             preview=True,
-                            show_download_button=True,
+                            buttons=["download", "fullscreen"],
                         )
                         last_generated_images = gr.State([])
                         selected_gallery_image = gr.State(None)
@@ -3772,7 +3773,6 @@ def _build_generate_tab():
         scene = re.sub(r"[^\w\- ]+", " ", str(rec.get("scene") or hit["name"])).strip().replace("_", " ")[:50]
         return outs + [f"fork/{scene}" if scene else gr.update()]
 
-    i2i_name_tb = gr.Textbox(visible=False)
     # the dropped file's own name lives only in the browser (Gradio's PIL value has lost it): the js runs before on_i2i_manifest
     # and hands it over as the second input (a js-only step does not trigger a following .then in Gradio 4.19)
     init_image.upload(on_i2i_drop, [init_image, restore_cb], _restore_outputs).then(
@@ -4522,7 +4522,7 @@ def _build_bridge_tab():
             br_stage1_out = gr.Image(label="Stage 1 — SD 1.5 Base", height=400)
             br_stage2_out = gr.Image(label="Stage 2 — SDXL Refined", height=400)
         br_gallery = gr.Gallery(label="Bridge Results", columns=4, height=300,
-                                show_download_button=True)
+                                buttons=["download", "fullscreen"])
 
         # ── Bridge callback ──────────────────────────────────────────────────
         def do_bridge(
@@ -4858,7 +4858,7 @@ def _build_upscale_tab():
                     up_batch_info = gr.HTML("")
 
             with gr.Column():
-                up_output = gr.Image(label="Upscaled Output", type="pil", show_download_button=True)
+                up_output = gr.Image(label="Upscaled Output", type="pil", buttons=["download", "fullscreen"])
 
     def do_upscale(image, scale, method, sd_detail=False, sd_denoise=0.3, progress=gr.Progress()):
         if image is None:
@@ -5286,7 +5286,7 @@ def _build_watermark_tab():
                 wm_output  = gr.Image(
                     label="Cleaned Output",
                     type="pil",
-                    show_download_button=True,
+                    buttons=["download", "fullscreen"],
                 )
 
     # ── Helpers to extract bg image and brush mask from ImageEditor ──────────
@@ -7309,14 +7309,6 @@ def build_app() -> gr.Blocks:
     with gr.Blocks(
         title="ImageGen Studio",
         analytics_enabled=False,
-        theme=gr.themes.Base(
-            primary_hue="blue",
-            neutral_hue="slate",
-            font=["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
-            font_mono=["ui-monospace", "Consolas", "monospace"],
-        ),
-        css=css,
-        js=_KEYBOARD_JS,
     ) as app:
         _profile = get_profile()
         gr.HTML(
@@ -7377,7 +7369,17 @@ def build_app() -> gr.Blocks:
 
     # 中文 / English: the labels (the API's names) stay English on the server; the page swaps what it shows (backend/i18n.py).
     # The table is read after every tab was built, so it holds every hint registered with T().
-    app.js = _i18n.page_js(_KEYBOARD_JS)
+    # Gradio 6 takes the theme, stylesheet and page script in launch(); main() passes these on.
+    app.page_options = dict(
+        theme=gr.themes.Base(
+            primary_hue="blue",
+            neutral_hue="slate",
+            font=["Inter", "ui-sans-serif", "system-ui", "sans-serif"],      # plain names: local fonts, nothing is fetched
+            font_mono=["ui-monospace", "Consolas", "monospace"],
+        ),
+        css=css,
+        js=_i18n.page_js(_KEYBOARD_JS),
+    )
     _serialize_gpu_events(app)
     return app
 
@@ -7394,7 +7396,7 @@ _GPU_FNS = {"do_generate_ui", "do_xy_grid", "do_autoloop", "do_bridge", "do_inpa
 
 def _serialize_gpu_events(blocks) -> int:
     n = 0
-    for f in blocks.fns:
+    for f in blocks.fns.values():
         if f.fn is not None and (getattr(f.fn, "__name__", "") in _GPU_FNS or getattr(f.fn, "_gpu_job", False)):
             f.concurrency_id, f.concurrency_limit = "gpu", 1
             if not getattr(f.fn, "_gpu_locked", False):
@@ -7454,8 +7456,11 @@ def main():
         share=args.share,
         inbrowser=not args.no_browser,
         show_error=True,
-        show_api=False,
+        footer_links=[],
+        run_history=False,          # Gradio 6 would keep every run (prompts, pictures) in the browser
+        ssr_mode=False,
         quiet=True,
+        **app.page_options,
     )
 
 

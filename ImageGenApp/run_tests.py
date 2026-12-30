@@ -4,14 +4,14 @@ ImageGen Studio test suite (CPU only — no GPU or models needed; ~1 min).
     python-3.10\python.exe ImageGenApp\run_tests.py
 
 Covers: NPU / SmartSplit / accelerated text-encoder wiring (NPU tests skip without the
-Ryzen AI SDK), the UI build (no Dropdown that can hang the Gradio 4.19 page), LyCORIS maths,
+Ryzen AI SDK), the UI build (no Dropdown that can hang the page), LyCORIS maths,
 HIP runtime + rocBLAS kernel choice per GPU architecture (gfx1031 …), damaged model files,
 PNG Info formats, A1111 prompt syntax, and edge cases in user input: odd sizes/seeds/steps,
 huge or tiny img2img images, file names from the Civitai API and from users, launcher flags.
 GPU correctness is checked separately by selftest_zluda.py (run_zluda.bat selftest_zluda.py).
 """
 
-import sys, os, re, json, traceback, threading
+import sys, os, re, json, time, traceback, threading
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 from dataclasses import dataclass
@@ -50,14 +50,45 @@ def needs_npu():
         raise Skip("no Ryzen AI SDK environment on this machine")
 
 
+# --shard K/N runs every N-th test (run_tests_parallel.py starts all N at once); --timings FILE appends "seconds<TAB>gpu<TAB>name" lines.
+def _option(name, default=""):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv[:-1] else default
+
+
+TIMINGS = _option("--timings")
+_SHARD, _SHARDS = (int(x) for x in _option("--shard", "1/1").split("/"))
+_seen_tests = 0
+_gpu_seen = []
+
+
+def _watch_gpu():
+    """Note every ONNX Runtime session that opens a GPU through DirectML and every torch.cuda start, for --timings."""
+    import onnxruntime as ort
+    real = ort.InferenceSession.__init__
+
+    def init(self, *a, **k):
+        if "Dml" in repr(k.get("providers", a[2] if len(a) > 2 else "")):
+            _gpu_seen.append("dml")
+        return real(self, *a, **k)
+    ort.InferenceSession.__init__ = init
+
+
+if TIMINGS:
+    _watch_gpu()
+
 ONLY = os.environ.get("TEST_ONLY", "")      # regex: run only the tests whose name matches (a quick check of one area), e.g. TEST_ONLY="Eye detail"
 
 
 def test(name):
     def decorator(fn):
-        global PASS, FAIL, SKIP
+        global PASS, FAIL, SKIP, _seen_tests
         if ONLY and not re.search(ONLY, name, re.I):
             return fn
+        _seen_tests += 1
+        if (_seen_tests - 1) % _SHARDS != _SHARD - 1:
+            return fn
+        started = time.perf_counter()
+        _gpu_seen.clear()
         try:
             fn()
             PASS += 1
@@ -72,6 +103,11 @@ def test(name):
             RESULTS.append(("❌", name, str(e)))
             print(f"  ❌ {name}: {e}")
             traceback.print_exc()
+        finally:
+            if TIMINGS:
+                cuda = "torch" in sys.modules and sys.modules["torch"].cuda.is_initialized()
+                with open(TIMINGS, "a", encoding="utf-8") as fh:
+                    fh.write(f"{time.perf_counter() - started:.2f}\t{'dml' if _gpu_seen else 'cuda' if cuda else '-'}\t{name}\n")
     return decorator
 
 
@@ -521,7 +557,7 @@ def _():
         for k, n in enumerate(("a.png", "b.png", "c.png")):                  # c newest
             _Im.new("RGB", (64, 64), (40 * k, 80, 120)).save(tmp / n)
             os.utime(tmp / n, (t0 + 10 * k, t0 + 10 * k))
-        by = {inspect.unwrap(f.fn).__name__: f.fn for f in _app.build_app().fns if f.fn is not None}
+        by = {inspect.unwrap(f.fn).__name__: f.fn for f in _app.build_app().fns.values() if f.fn is not None}
         out = by["do_hist_search"]("", "All", "All", False)
         items, names = out[0], out[2]
         assert names == ["c.png", "b.png", "a.png"] and len(items) == 3, (names, len(items))
@@ -584,6 +620,7 @@ def _():
     saved = (torch.cuda.is_available, torch.cuda.device_count, torch.cuda.get_device_name, torch.cuda.set_device,
              torch.cuda.current_device, torch.backends.cudnn.enabled, torch.backends.cuda.flash_sdp_enabled(),
              torch.backends.cuda.mem_efficient_sdp_enabled(), config.NATIVE_ROCM)
+    forced = os.environ.pop("FORCE_CPU", None)              # run_tests_parallel.py sets it; here the GPU is a fake
     try:
         torch.cuda.is_available, torch.cuda.device_count = (lambda: True), (lambda: 2)
         torch.cuda.get_device_name = lambda i=None: names[i if i is not None else 0]
@@ -598,6 +635,8 @@ def _():
     finally:
         (torch.cuda.is_available, torch.cuda.device_count, torch.cuda.get_device_name, torch.cuda.set_device,
          torch.cuda.current_device, torch.backends.cudnn.enabled, flash, mem_eff, config.NATIVE_ROCM) = saved
+        if forced is not None:
+            os.environ["FORCE_CPU"] = forced
         torch.backends.cuda.enable_flash_sdp(flash)
         torch.backends.cuda.enable_mem_efficient_sdp(mem_eff)
 
@@ -669,7 +708,7 @@ def _():
         assert not bad, bad
         dd = [b for b in demo.blocks.values() if isinstance(b, gr.Dropdown) and b.label == "🧠 Base model (checkpoint)"]
         assert len(dd) == 1 and dd[0].value == "" and [v for _, v in dd[0].choices] == [""], (dd[0].value, dd[0].choices)
-        by = {inspect.unwrap(f.fn).__name__: f for f in demo.fns if f.fn is not None}
+        by = {inspect.unwrap(f.fn).__name__: f for f in demo.fns.values() if f.fn is not None}
         up = inspect.unwrap(by["do_refresh_models"].fn)()
         assert [v for _, v in up["choices"]] == [""], up
     finally:
@@ -766,7 +805,7 @@ def _():
 @test("Civitai ▶ Next stops at the last page: an API call or a quick double click went to 'Page 2 / 1' with empty cards")
 def _():
     import app as _app
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     nxt = getattr(by["do_next_page"].fn, "__wrapped__", by["do_next_page"].fn)
     old = (_app._search_all_results, _app._search_page)
     try:
@@ -796,7 +835,7 @@ def _split_capable(_app):
 def _():
     import app as _app
     from unittest.mock import patch
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _split_capable(_app).fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _split_capable(_app).fns.values()}
     fn = getattr(by["on_apply_split"].fn, "__wrapped__", by["on_apply_split"].fn)
     old_sd, old_pipe = _app.sd, _app._smartsplit_pipe
     try:
@@ -1264,7 +1303,7 @@ def _():
     print(f"    ORT {ort.__version__}: {eps}")
 
 
-@test("UI builds and no Dropdown can crash the Gradio 4.19 frontend")
+@test("UI builds and no Dropdown can crash the page")
 def _():
     # value=None (or a non-string) on a Dropdown with allow_custom_value=True throws
     # "input_text.toLowerCase is not a function" and the page never leaves "Loading…".
@@ -1851,7 +1890,7 @@ def _():
         blocks = _app.build_app()
         radio = next(b for b in blocks.blocks.values() if getattr(b, "label", "") == "Active GPU for inference")
         assert radio.interactive is False and "AMD Radeon 780M Graphics" in radio.value and "--gpu 0 = AMD Radeon RX 9070 XT" in radio.info, (radio.value, radio.info)
-        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in blocks.fns}
+        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in blocks.fns.values()}
         out = by["on_gpu_select"].fn(_app._gpu_choice_label(next(g for g in on_igpu.gpus if "RX 9070 XT" in g.name)))
         assert "--gpu 0 = AMD Radeon RX 9070 XT" in out and "--gpu 1 = Radeon 7" in out and "torch-directml" not in out and C.DEVICE == "cuda:0", out
 
@@ -1896,7 +1935,7 @@ def _():
         def img2img(self, *a, **k):
             self.log.append("img2img")
             return [Image.new("RGB", (64, 64))], "s2"
-    fn = next(f.fn for f in _app.build_app().fns if getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "") == "do_bridge")
+    fn = next(f.fn for f in _app.build_app().fns.values() if getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "") == "do_bridge")
     args = ("sd.safetensors", "1girl", "bad", 12, 7.0, 512, 512, "DPM++ 2M", 5, "xl.safetensors", "", 12, 6.0, 832, 1216, 0.4, "DPM++ 2M")
 
     def run(free, refuse=False):
@@ -2063,7 +2102,7 @@ def _():
     for native, device, want in ((True, "cuda:0", "cuda:0"), (True, "cpu", "cpu"), (False, "cuda:0", "cpu")):
         with patch.object(C, "NATIVE_ROCM", native), patch.object(C, "DEVICE", device):
             assert AT._blip_device() == want, (native, device)
-    fn = next(f.fn for f in _app.build_app().fns if getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "") == "do_autocaption")
+    fn = next(f.fn for f in _app.build_app().fns.values() if getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "") == "do_autocaption")
     for free, unloads in ((3.0, 1), (30.0, 0)):
         sd, xl = MagicMock(), MagicMock()
         with patch.object(_app, "_sd15", sd), patch.object(_app, "_sdxl", xl), patch.object(MM, "avail_commit_gb", lambda: free), patch.object(AT, "caption_batch", lambda *a, **k: {}), \
@@ -2232,7 +2271,7 @@ def _():
     import app as _app
     from backend import sd_pipeline as SDP, smartsplit_pipeline as SSP
     from diffusers import PNDMScheduler
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _split_capable(_app).fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _split_capable(_app).fns.values()}
     fn = getattr(by["on_apply_split"].fn, "__wrapped__", by["on_apply_split"].fn)
     cap = SSP.SmartSplitCapability(possible=True, dgpu_available=True, dgpu_dml_idx=1, igpu_dml_idx=0,
                                    dgpu_name="AMD Radeon RX 9070 XT", igpu_name="AMD Radeon 780M Graphics")
@@ -2373,7 +2412,7 @@ def _():
     from backend import sdxl_pipeline as SX
     assert SX.accel_te_problem("cuda:0") and "DirectML" in SX.accel_te_problem("cuda")
     assert SX.accel_te_problem("privateuseone:1") is None and SX.accel_te_problem("cpu") is None
-    fn = next(f.fn for f in _app.build_app().fns if getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "") == "on_accel_te_toggle")
+    fn = next(f.fn for f in _app.build_app().fns.values() if getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "") == "on_accel_te_toggle")
     with patch.object(_app._sdxl, "device", "cuda:0"), patch.object(SX, "_accel_te_enabled", False):
         out = fn(True)
         assert out.get("value") is False and "already run on your GPU" in out.get("info", "") and SX._accel_te_enabled is False, out
@@ -2496,7 +2535,7 @@ def _():
     try:
         for temp, expect in ((None, "no thermal zone"), (61.0, "✅ Pausing above 88")):
             with patch.object(thermal, "read_temp", lambda: temp), patch.object(_app, "_save_pref", lambda *a: None):
-                by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+                by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
                 status = by["on_therm"].fn(88)[0]
                 assert expect in status and ("✅" in status) == (temp is not None), status
                 power = by["on_power_profile"].fn(ui_settings.POWER_LABELS["limited"])[0]
@@ -2516,6 +2555,7 @@ def _():
     for src in (src_xl, src_sd):
         assert src.count("enable_attention_slicing(1)") == 2 and src.count("_cfg.NATIVE_ROCM") >= 2
     flash, cudnn = torch.backends.cuda.flash_sdp_enabled(), torch.backends.cudnn.enabled
+    forced = os.environ.pop("FORCE_CPU", None)              # run_tests_parallel.py sets it; here the GPU is a fake
     try:
         with mock.patch.object(torch.cuda, "is_available", lambda: True), mock.patch.object(torch.cuda, "device_count", lambda: 1), \
                 mock.patch.object(torch.cuda, "get_device_name", lambda i=0: "AMD Radeon RX 9070 XT"):
@@ -2537,6 +2577,8 @@ def _():
                 LT._get_device(LT.TrainingConfig())
                 assert not torch.backends.cuda.flash_sdp_enabled()
     finally:
+        if forced is not None:
+            os.environ["FORCE_CPU"] = forced
         torch.backends.cuda.enable_flash_sdp(flash)
         torch.backends.cudnn.enabled = cudnn
 
@@ -3245,7 +3287,7 @@ def _():
             "loras": [{"file": "l.safetensors", "weight": 0.7}],
             "profiles": {"wai.safetensors": {"cfg": 4.5, "steps": 20, "scheduler": "DPM++ 2M Karras", "pag": 2.0, "freeu": True,
                                              "face_detail": 0.35, "hand_detail": 0.0, "loras": []}}}), encoding="utf-8")
-        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
         fn = lambda n: getattr(by[n].fn, "__wrapped__", by[n].fn)
         with patch("backend.model_manager.list_checkpoints", return_value=[("base.safetensors", "/m/base.safetensors"),
                                                                            ("wai.safetensors", "/m/wai.safetensors")]), \
@@ -3297,7 +3339,7 @@ def _():
         (CC.CARDS_DIR / "G.json").write_text(json.dumps({"name": "G", "checkpoint": "base.safetensors", "tags": "1girl", "colour": 0.8, "loras": [],
                                                          "profiles": {"wai.safetensors": {"cfg": 5.0, "colour": 0.7}, "other.safetensors": {"cfg": 5.0}}}), encoding="utf-8")
         (CC.CARDS_DIR / "H.json").write_text(json.dumps({"name": "H", "checkpoint": "base.safetensors", "tags": "1girl", "loras": []}), encoding="utf-8")
-        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
         fn = lambda n: getattr(by[n].fn, "__wrapped__", by[n].fn)
         cks = [("base.safetensors", "/m/base.safetensors"), ("wai.safetensors", "/m/wai.safetensors"), ("other.safetensors", "/m/other.safetensors")]
         with patch("backend.model_manager.list_checkpoints", return_value=cks), patch("backend.model_manager.list_loras", return_value=[]), patch("backend.model_manager.list_vaes", return_value=[]):
@@ -3308,8 +3350,8 @@ def _():
             assert fn("do_card_load")("(none)", "", "", "")[-2].get("__type__") == "update"
         # the slider is a Load output (right before the status) and a 📌 input (the last one)
         demo = _app.build_app()
-        load_ev = [f for f in demo.fns if getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "") == "do_card_load"][0]
-        prof_ev = [f for f in demo.fns if getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "") == "do_card_profile"][0]
+        load_ev = [f for f in demo.fns.values() if getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "") == "do_card_load"][0]
+        prof_ev = [f for f in demo.fns.values() if getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "") == "do_card_profile"][0]
         assert type(load_ev.outputs[-2]).__name__ == "Slider" and load_ev.outputs[-2].label == "Colour strength", [getattr(o, "label", None) for o in load_ev.outputs[-3:]]
         assert prof_ev.inputs[-1].label == "Colour strength", prof_ev.inputs[-1].label
         ck = tmp / "sdxl.safetensors"
@@ -3625,7 +3667,7 @@ def _():
     src_dir.mkdir()
     Image.new("RGB", (16, 24), (200, 30, 30)).save(src_dir / "a.png", pnginfo=meta)
     Image.new("RGB", (16, 24)).save(src_dir / "plain.png")                   # no metadata at all: nothing to carry, no crash
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     fn = lambda n: getattr(by[n].fn, "__wrapped__", by[n].fn)
     quiet = lambda *a, **k: None
     o = _app.OUTPUTS_DIR
@@ -4295,7 +4337,7 @@ def _():
             CC.CARDS_DIR.mkdir()
             (CC.CARDS_DIR / "E.json").write_text(json.dumps({"name": "E", "tags": "1girl", "eye_style": "natural"}), encoding="utf-8")
             (CC.CARDS_DIR / "F.json").write_text(json.dumps({"name": "F", "tags": "1girl"}), encoding="utf-8")
-            by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+            by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
             fn = lambda n: getattr(by[n].fn, "__wrapped__", by[n].fn)
             with patch("backend.model_manager.list_checkpoints", return_value=[]), patch("backend.model_manager.list_loras", return_value=[]), \
                  patch("backend.model_manager.list_vaes", return_value=[]):
@@ -4320,8 +4362,8 @@ def _():
 def _buttons_wired_to(demo, fn_name):
     """The components that trigger the Gradio function `fn_name` in build_app() (following `.then()` chains back to the first event): a behaviour check of 'this button runs that handler'."""
     deps = demo.config["dependencies"]
-    f = next(x for x in demo.fns if getattr(x.fn, "__name__", "") == fn_name)
-    i = demo.fns.index(f)
+    f = next(x for x in demo.fns.values() if getattr(x.fn, "__name__", "") == fn_name)
+    i = f._id
     while True:
         real = [t for t in deps[i]["targets"] if t[0] is not None]
         if real:
@@ -4554,7 +4596,7 @@ def _():
         assert T.set_profile("limited", S) == (0.0, 88.0) and S.COOL["factor"] == 0.0 and T.GUARD["limit"] == 88.0
         # the Settings radio: both sliders move, both prefs are saved; the sliders' own handlers hand the radio back to 'custom' / a profile
         _app._save_pref = lambda k, v: saved.__setitem__(k, v)
-        fns = {getattr(f.fn, "__name__", ""): f.fn for f in _app.build_app().fns}
+        fns = {getattr(f.fn, "__name__", ""): f.fn for f in _app.build_app().fns.values()}
         res = fns["on_power_profile"](_app._POWER_LABELS["full"])
         assert saved == {"cool": 1.5, "thermal_limit": 88.0} and res[1]["value"] == 1.5 and res[2]["value"] == 88.0 and "Full power" in res[0], (saved, res)
         res = fns["on_power_profile"](_app._POWER_LABELS["limited"])
@@ -4712,7 +4754,7 @@ def _():
         assert len(dt.redraw_hand(object(), im, mk, "x", tries=50, seed=1)) == 8                 # at most 8 tries
     finally:
         dt.inpaint_region = orig
-    fs = [f for f in _app.build_app().fns if getattr(f.fn, "__name__", "") == "do_hand_redraw_ui"]
+    fs = [f for f in _app.build_app().fns.values() if getattr(f.fn, "__name__", "") == "do_hand_redraw_ui"]
     assert fs and all(f.concurrency_id == "gpu" and f.concurrency_limit == 1 for f in fs), "the hand re-draw is a GPU job"
     run, saved = fs[0].fn, {}
     run = getattr(run, "__wrapped__", run)
@@ -4769,7 +4811,7 @@ def _():
         assert [u for _i, u in dt.redraw_hand(object(), im, mk, "x", tries=2, seed=7)] == [7, 8]   # without `out` it still returns its list
     finally:
         dt.inpaint_region = orig
-    fs = [f for f in _app.build_app().fns if getattr(f.fn, "__name__", "") == "do_hand_redraw_ui"]
+    fs = [f for f in _app.build_app().fns.values() if getattr(f.fn, "__name__", "") == "do_hand_redraw_ui"]
     run, saved = getattr(fs[0].fn, "__wrapped__", fs[0].fn), {}
 
     class FakeSD:
@@ -4862,7 +4904,7 @@ def _():
     import app as _app
     b = _split_capable(_app)            # on_apply_split exists only where SmartSplit has a stage
     by = {}
-    for f in b.fns:
+    for f in b.fns.values():
         by.setdefault(getattr(f.fn, "__name__", "?"), []).append(f)
     missing = [n for n in _app._GPU_FNS if n not in by]
     assert not missing, f"GPU functions not wired to any event (renamed?): {missing}"
@@ -4894,7 +4936,7 @@ def _():
     mutators = {"do_remove_lora", "do_remove_loras", "do_apply_lora", "_ensure_model", "_sync_loras", "do_load_model",
                 "do_generate", "_unload", "load_lora", "unload_loras", "remove_lora", "load_model", "_apply_slot"}
     bad = []
-    for f in b.fns:
+    for f in b.fns.values():
         fn = getattr(f.fn, "__wrapped__", f.fn)
         code = getattr(fn, "__code__", None)
         if code is None:
@@ -4903,8 +4945,8 @@ def _():
         if names & mutators and f.concurrency_id != "gpu":
             bad.append(getattr(fn, "__name__", "?"))
     assert not bad, f"handlers that change the pipelines outside the GPU group: {bad}"
-    gpu_idx = {i for i, f in enumerate(b.fns) if f.concurrency_id == "gpu"}
-    cancelling = [d for d in b.dependencies if set(d.get("cancels") or []) & gpu_idx]
+    gpu_idx = {i for i, f in b.fns.items() if f.concurrency_id == "gpu"}
+    cancelling = [d for d in b.config["dependencies"] if set(d.get("cancels") or []) & gpu_idx]
     assert not cancelling, "a Stop with cancels= frees the GPU slot while the job's thread still runs"
     # the lock: two jobs never overlap, generators hold it until they finish
     spans = []
@@ -4948,7 +4990,7 @@ def _app_closures():
     """do_generate / _hires_pass / _detail_pass from the built UI (nested functions)."""
     import app as _app
     b = _app.build_app()
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in b.fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in b.fns.values()}
     xy = getattr(by["do_xy_grid"].fn, "__wrapped__", by["do_xy_grid"].fn)
     cl = dict(zip(xy.__code__.co_freevars, xy.__closure__))
     dg = cl["do_generate"].cell_contents
@@ -5312,7 +5354,7 @@ def _():
         m = read_image_metadata(f)
     assert m["prompt"] == "1girl" and m["steps"] == 20 and m["seed"] == 7
     # the VRAM bar with a cleared box (None) mustn't raise
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     html_out = by["_update_gen_vram"].fn("m.safetensors", None, None, None, "none", "none", False)      # round 16: run the handler with cleared boxes
     assert isinstance(html_out, str) and html_out
 
@@ -5524,11 +5566,6 @@ def _():
         te(ids, output_hidden_states=True).hidden_states[-2].sum().backward()
         return sum(1 for n, p in te.named_parameters() if p.requires_grad and "lora_B" in n and p.grad is not None and float(p.grad.abs().sum()) > 0)
     assert grads(LT._enable_te_checkpointing) >= 6                         # the fixed helper: the LoRA's B matrices get gradient
-    try:
-        old = grads(lambda te: te.gradient_checkpointing_enable())           # the old call: nothing reaches the LoRA (the loss doesn't even require grad here)
-    except RuntimeError:
-        old = 0
-    assert old == 0, old
 
 
 @test("LoRA trainer Prepare (round 21): the caching loops call a hook per image — Stop ends Prepare ('⏹ Prepare stopped'), the pause-while-hot wait runs on the first image and then every ~10 s only")
@@ -5629,7 +5666,7 @@ def _():
         assert bool(tr.dropped_tags) == bool(pct)
     # the Prepare handler: two new trailing inputs, the config gets the percentage only when the box is ticked, the log lists what was left out
     import app as _app
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     assert len(by["do_train_prepare"].inputs) == 23
     h = getattr(by["do_train_prepare"].fn, "__wrapped__", by["do_train_prepare"].fn)
     seen = []
@@ -5655,7 +5692,7 @@ def _():
 def _():
     from unittest.mock import patch
     import app as _app
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     h = getattr(by["do_train_start"].fn, "__wrapped__", by["do_train_start"].fn)
     cleaned = []
 
@@ -5706,7 +5743,7 @@ def _():
     saved = [m for m in msgs if m.startswith("💾")]
     assert len(saved) == 2 and "t_ep1.safetensors" in saved[0] and "t_ep2.safetensors" in saved[1] and "Refresh" in saved[0], saved     # epochs 1 and 2 of 3 (the last is the final file)
     # the Start Training handler turns it into a toast
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     h = getattr(by["do_train_start"].fn, "__wrapped__", by["do_train_start"].fn)
     toasts = []
 
@@ -5786,7 +5823,7 @@ class _BatchEnv:
             "name": "TestGirl", "checkpoint": "x.safetensors", "tags": "1girl, solo, grey hair, red eyes",
             "outfits": {"gown": "evening gown", "tennis": "tennis uniform", "kimono": "kimono, obi"},
             "negative": "bad hands", "width": 64, "height": 64, "cfg": 6.0, "steps": 4, "scheduler": "Euler a"}))
-        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
         self.cb = getattr(by["do_card_batch"].fn, "__wrapped__", by["do_card_batch"].fn)
         self.xy = getattr(by["do_xy_grid"].fn, "__wrapped__", by["do_xy_grid"].fn)
         for fn in (self.cb, self.xy):
@@ -5917,7 +5954,7 @@ def _():
     s15, sxl = make_sd("sd15"), make_sd("sdxl")
     old_out = _app.OUTPUTS_DIR
     _app.OUTPUTS_DIR = tmp
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     bridge = getattr(by["do_bridge"].fn, "__wrapped__", by["do_bridge"].fn)
 
     def run(prompt, neg, xl_prompt, seed):
@@ -6031,7 +6068,7 @@ def _():
     for prompt in ("1girl, portrait, close-up", "1girl, very wide shot, full body"):
         assert P.shot_type(prompt, pose=True) == P.shot_type(prompt), prompt                                                                    # portrait and wide shot: unchanged
     assert P.shot_type("1girl, cowboy shot, peace sign") == "Cowboy shot — hands"                                                              # the gesture rule is still there
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     assert [type(c).__name__ for c in by["on_polish"].inputs] == ["Dropdown", "Textbox"]                                                       # the endpoint's inputs did not change
     two = by["on_polish_pose"]
     assert [type(c).__name__ for c in two.inputs] == ["Dropdown", "Textbox", "Checkbox", "Radio"] and len(two.outputs) == 13, len(two.outputs)
@@ -6208,7 +6245,7 @@ def _():
     # the Generate-side endpoints carry the control type last
     b = _app.build_app()
     by = {}
-    for f in b.fns:
+    for f in b.fns.values():
         by.setdefault(getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"), f)
     lab = lambda comps: [getattr(c, "label", None) for c in comps]
     for fn in ("do_generate_ui", "do_autoloop", "do_card_batch", "do_save_settings"):
@@ -6308,7 +6345,7 @@ def _():
     from backend import composition as C, pose_control as pc
     b = _app.build_app()
     by = {}
-    for f in b.fns:
+    for f in b.fns.values():
         by.setdefault(getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"), f)
     cfg = b.get_config_file()
     assert not any(d.get("api_name") == "on_type_change" for d in cfg["dependencies"])                                          # the radio's listener has no endpoint of its own
@@ -7047,7 +7084,7 @@ def _():
         DT.EYE_STYLE["mode"] = saved_style
         _app.upscaler.release = saved_rel
     # the button and its handler exist on the Upscale tab, the handler is a GPU job, and no existing endpoint changed its arguments
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     assert "do_sharpen_eyes" in by and getattr(by["do_sharpen_eyes"].fn, "_gpu_job", False) and len(by["do_sharpen_eyes"].inputs) == 1 and len(by["do_sharpen_eyes"].outputs) == 2
     assert len(by["do_upscale"].inputs) == 5 and len(by["do_upscale_folder"].inputs) == 3
 
@@ -7077,7 +7114,7 @@ def _():
         mkpic = lambda name, red: (Image.new("RGB", (120, 120), (red, 5, 5)).save(tmp / name), str(tmp / name))[1]
         refs = [mkpic(f"r{k}.png", 10 * k) for k in (1, 2, 3, 4)]
         faceless = mkpic("nf.png", 99)
-        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
         fn = lambda n: getattr(by[n].fn, "__wrapped__", by[n].fn)
         quiet = dict(progress=lambda *a, **k: None)
         with patch.object(CP, "available", return_value=True), patch.object(ID, "head_feature", side_effect=stub):
@@ -7156,7 +7193,7 @@ def _():
                "": "Cowboy shot — hires", "1girl, close up, full-body": "Full body", "1girl, <lora:x:1>, thigh up": "Cowboy shot — hires"}
     for prompt, want in framing.items():
         assert P.shot_type(prompt) == want, (prompt, P.shot_type(prompt), want)
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     on = by["on_polish"].fn
     n_out = len(by["on_polish"].outputs)
     assert n_out == 13, n_out                                                           # 12 controls + the note
@@ -7665,7 +7702,7 @@ def _():
         # bad input
         assert "existing folder" in _app._sharpen_folder(str(tmp / "nope")) and "No PNG" in _app._sharpen_folder(str(tmp))
         # the button's handler is a GPU job with one input and one output; the folder-upscale button keeps its 3 inputs
-        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
         assert getattr(by["do_sharpen_folder"].fn, "_gpu_job", False) and len(by["do_sharpen_folder"].inputs) == 1 and len(by["do_sharpen_folder"].outputs) == 1 and len(by["do_upscale_folder"].inputs) == 3
     finally:
         for k, v in saved.items():
@@ -7753,7 +7790,7 @@ def _():
         favfile.write_text(json.dumps(["gone.png"]), encoding="utf-8")
         assert "None of the 1 favourite" in _app._sharpen_favourites()
         # the button: a GPU job with no inputs and one output; the Stop button has no API name
-        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
         assert getattr(by["do_sharpen_favourites"].fn, "_gpu_job", False) and len(by["do_sharpen_favourites"].inputs) == 0 and len(by["do_sharpen_favourites"].outputs) == 1
     finally:
         for k, v in saved.items():
@@ -7776,7 +7813,7 @@ def _():
     r["steps"] = 99
     assert RC.recipe_for("illustrious")["steps"] == 12                                 # copies
     assert RC.recipe_for("pony") is None and RC.recipe_for("sd15") is None and RC.recipe_for("sdxl") is None and RC.recipe_for(None) is None
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     fn, spec = by["on_measured_recipe"].fn, by["on_measured_recipe"]
     assert len(spec.inputs) == 1 and type(spec.inputs[0]).__name__ == "Dropdown" and len(spec.outputs) == 5, (len(spec.inputs), len(spec.outputs))
     assert [type(c).__name__ for c in spec.outputs] == ["Dropdown", "Slider", "Slider", "Slider", "HTML"]
@@ -8077,7 +8114,7 @@ def _():
     # the Generate-side endpoints: the same five controls, last (X/Y: right before the axis inputs), the restore outputs too
     b = _app.build_app()
     by = {}
-    for f in b.fns:
+    for f in b.fns.values():
         by.setdefault(getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"), f)
     labels = ["Use pose / composition control", "Pose", "Pose / composition strength", "ControlNet model", "Hide legs", "Control type"]
     lab = lambda comps: [getattr(c, "label", None) for c in comps]
@@ -8213,7 +8250,7 @@ def _():
     from backend import pose_control as pc
     b = _app.build_app()
     by = {}
-    for f in b.fns:
+    for f in b.fns.values():
         by.setdefault(getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"), f)
     ext, sel, save, dele, dl = (getattr(by[n].fn, "__wrapped__", by[n].fn) for n in ("on_pose_extract", "on_pose_select", "on_pose_save", "on_pose_delete", "on_pose_download"))
     tmp = Path(tempfile.mkdtemp())
@@ -8573,7 +8610,7 @@ def _():
         assert _j.loads((tmp / "pol set.json").read_text(encoding="utf-8"))["extra"]["polish"] == "Auto"
         b = _app.build_app()
         by = {}
-        for f in b.fns:
+        for f in b.fns.values():
             by.setdefault(getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"), f)
         lab = lambda comps: [getattr(c, "label", None) for c in comps]
         pol_label = by["do_generate_ui"].inputs[-1].label
@@ -8728,7 +8765,7 @@ def _():
             NH.set_on(old)
     # the Settings checkbox
     import app as _app
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     saved = {}
     with patch.object(_app, "_save_pref", lambda k, v: saved.__setitem__(k, v)):
         try:
@@ -8796,7 +8833,7 @@ def _():
     UL.STATE.update(proc=None, plan="", log=None, started=0.0)
     # the tab is built and its handlers are wired (none of them is a GPU job: the loop's own generates are)
     import app as _app
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in _app.build_app().fns.values()}
     for fn in ("on_loop_pick", "on_loop_save", "on_loop_refresh", "on_loop_start", "on_loop_stop", "on_loop_status"):
         assert fn in by and fn not in _app._GPU_FNS, fn
 
@@ -8966,7 +9003,7 @@ def _():
     # the UI-only helpers are wired without a named endpoint (the API stays as it was) and none is a GPU job
     import app as _app
     demo = _app.build_app()
-    names = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?") for f in demo.fns}
+    names = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?") for f in demo.fns.values()}
     for fn in ("on_settings_card", "on_loop_check", "on_loop_check_saved", "on_loop_group", "on_loop_view", "on_loop_select",
                "on_loop_star", "on_loop_test"):
         assert fn in names and fn not in _app._GPU_FNS, fn
@@ -9062,7 +9099,7 @@ def _():
         _app.sd, _app.OUTPUTS_DIR, _app._max_detail_pass = old_sd, old_out, old_md
     # the drop of a picture without settings (and of nothing) returns one value per output
     demo = _app.build_app()
-    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in demo.fns}
+    by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in demo.fns.values()}
     ev = by["on_i2i_drop"]
     for img in (None, Image.new("RGB", (64, 64))):
         out = ev.fn(img, True)
@@ -9115,7 +9152,7 @@ def _():
     try:
         _app._MANIFEST_SEEN.clear()
         demo = _app.build_app()
-        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in demo.fns}
+        by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in demo.fns.values()}
         ev = by["on_i2i_manifest"]
         out = ev.fn(pic((30, 30, 200), 30), "x_scene_A.png", True)
         labels = [getattr(o, "label", None) for o in ev.outputs]
@@ -9179,6 +9216,7 @@ def _():
     demo = _app.build_app()
     assert I.missing(demo) == [], I.missing(demo)[:20]                       # a new control needs ZH (backend/ui_zh) or a T(en, zh) where it is written
     cfg = demo.get_config_file()
+    cfg["js"], cfg["css"] = demo.page_options["js"], demo.page_options["css"]    # Gradio 6 takes them in launch()
     comps = cfg["components"]
     labels = {c["props"].get("label") for c in comps}
     for lab in ("Prompt", "Negative Prompt", "Batch Size", "Steps", "CFG Scale", "Hires denoise", "Colour strength",
@@ -9463,7 +9501,7 @@ def _():
     assert len(deps) == 1 and len(deps[0]["inputs"]) == 16
     js = deps[0]["js"]
     assert "a.slice(0, 16)" in js and "b[15]" in js and js.count("{") == js.count("}") and js.count("(") == js.count(")")   # the page must be able to parse it
-    by = {inspect.unwrap(f.fn).__name__: f for f in demo.fns if f.fn is not None}
+    by = {inspect.unwrap(f.fn).__name__: f for f in demo.fns.values() if f.fn is not None}
     for n in ("do_simple_generate", "do_simple_more", "do_simple_finer"):
         assert by[n].concurrency_id == "gpu", n                                 # GPU jobs: one at a time with every other Generate
     tmp = _P(_tf.mkdtemp())

@@ -84,7 +84,7 @@ def build_section(ns, ls: dict) -> SimpleNamespace:
             img = gr.Image(label="Composition picture — its depth map is made on the CPU" if is_comp else "Pose picture — a picture of a person (the skeleton is read on the CPU)",
                            type="pil", sources=["upload", "clipboard"], height=280)
             preview = gr.Image(label="Depth map, flattened (what the model gets)" if is_comp else "Skeleton (what the model gets)", interactive=False, height=280,
-                               show_download_button=False, value=None)
+                               buttons=["fullscreen"], value=None)
         with gr.Row():
             already_cb = gr.Checkbox(label="The picture is already a depth map (used as it is)" if is_comp else "The picture is already a pose image (skeleton on black)", value=False)
             extract_btn = gr.Button("🗺 Make the depth map" if is_comp else "🦴 Read skeleton from the picture", size="sm")

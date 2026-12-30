@@ -1,6 +1,6 @@
 """i18n.py — the 中文 / English switch of the whole UI.
 
-How it works (Gradio 4.19):
+How it works:
   * The server keeps every component's label and button text in English. Those are the names the positional HTTP API, the Studio Loop's
     overrides, the tests and the drivers use, so switching the language never changes the API.
   * The browser swaps what is shown. `page_js()` carries one dictionary English -> 中文: the control names of `backend/ui_zh.ZH` plus every
@@ -9,7 +9,7 @@ How it works (Gradio 4.19):
   * Messages and guide blocks that the server writes as HTML carry both languages: `L(en, zh)` = <span class="ig-en">…</span><span
     class="ig-zh">…</span>, and CSS shows the chosen one. A message already on screen follows the switch, and an HTTP client still finds the
     English text in it.
-  * The choice is kept in the browser (localStorage 'imagegen_lang'); 中文 is the default.
+  * The choice is kept in the browser (localStorage 'imagegen_lang'); until then the page follows the browser's language.
 Choice lists that hold technical names (samplers, files, the user's own setting names) are not translated.
 """
 from __future__ import annotations
@@ -168,7 +168,11 @@ _JS = r"""
   const IG_ZH = Object.assign(Object.create(null), __TABLE__);     // no prototype: a text 'toString' / 'valueOf' is not a key
   const IG_PAT = __PATTERNS__.map((p) => [new RegExp(p[0]), p[1]]);    // messages with values in them (backend/ui_messages.TEMPLATES)
   const IG_KEY = __KEY__;
-  const igLang = () => (localStorage.getItem(IG_KEY) === 'en' ? 'en' : 'zh');
+  const igLang = () => {                                          // the saved choice, else the browser's language
+    const saved = localStorage.getItem(IG_KEY);
+    if (saved === 'en' || saved === 'zh') return saved;
+    return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  };
   const igSkip = 'textarea, input, select, code, pre, script, style, .ig-en, .ig-zh, .ig-notr, ul.options, [data-testid="textbox"]';
   const igOrig = new WeakMap(), igShown = new WeakMap();
   const igText = (node) => {
@@ -249,4 +253,4 @@ def page_js(base_js: str | None = None) -> str:
 
 
 # the value a request's js= hands to the server (Generate in 一键出图 says which language its own messages should use)
-LANG_ARG_JS = f"() => (localStorage.getItem({json.dumps(LANG_KEY)}) === 'en' ? 'en' : 'zh')"
+LANG_ARG_JS = "() => (window.igLang ? window.igLang() : 'en')"
