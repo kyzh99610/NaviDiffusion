@@ -864,7 +864,7 @@ def _():
 print("\n[7/8] UI Wiring: NPU Badge, SmartSplit Controls")
 # ══════════════════════════════════════════════════════════════════════════
 
-@test("_npu_badge renders green for available NPU")
+@test("_npu_badge shows the accent dot for available NPU")
 def _():
     from app import _npu_badge
     from backend.hardware_detector import NPUInfo
@@ -873,14 +873,14 @@ def _():
     assert "NPU" in html
     assert "cba6f7" in html  # purple accent color for available NPU
 
-@test("_npu_badge renders gray for unavailable NPU")
+@test("_npu_badge shows a grey dot for unavailable NPU")
 def _():
     from app import _npu_badge
     from backend.hardware_detector import NPUInfo
     npu = NPUInfo(available=False, name="Not detected", backend="")
     html = _npu_badge(npu)
     assert "NPU" in html
-    assert "45475a" in html  # dark gray for unavailable NPU
+    assert "55545d" in html and "cba6f7" not in html  # a grey dot, not the accent
 
 @test("_build_npu_info includes usage instructions when available")
 def _():
