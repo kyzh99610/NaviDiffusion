@@ -333,7 +333,7 @@ ImageGenApp/
 ## Troubleshooting
 
 Install and startup problems (first image slow, black images, VRAM spill, window flashes and closes) are in
-the [main README](../README.md#troubleshooting).
+the [troubleshooting page](../docs/TROUBLESHOOTING.md).
 
 | Problem | Solution |
 |---|---|
