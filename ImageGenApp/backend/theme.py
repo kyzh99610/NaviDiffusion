@@ -103,6 +103,7 @@ button.label-wrap > span:first-child {{ text-align: left; }}
 button.label-wrap > .icon {{ align-self: center; flex: none; color: {MUTED}; }}
 button.label-wrap.open > .icon {{ color: {EMBER_SOFT}; }}
 a {{ color: {EMBER_SOFT}; text-decoration: underline; }}
+.prose td, .prose th {{ border-color: {LINE} !important; }}
 .gradio-container hr {{ border-color: #2c2c33 !important; margin: 4px 0 !important; }}
 
 /* Generate stays in reach while the long column of controls scrolls */
