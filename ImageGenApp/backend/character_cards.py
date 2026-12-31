@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from backend import safe_write
 
 try:
     from config import SETTINGS_DIR
@@ -178,7 +179,7 @@ def save_card(card: dict) -> Path:
         raise ValueError("A character card needs a name.")
     CARDS_DIR.mkdir(parents=True, exist_ok=True)
     f = CARDS_DIR / f"{c['name']}.json"
-    f.write_text(json.dumps(c, ensure_ascii=False, indent=2), encoding="utf-8")
+    safe_write.write_text(f, json.dumps(c, ensure_ascii=False, indent=2))
     return f
 
 

@@ -10,6 +10,7 @@ import importlib.util
 import os
 import sys
 from pathlib import Path
+from backend import safe_write
 
 # The app prints ✅ → ⚠ and emoji. A real console handles that, but when output is
 # redirected (log file, pipe, pythonw) Windows uses cp1252 and print() raises
@@ -248,7 +249,7 @@ def save_api_key(name: str, value: str):
     import json
     keys = _load_api_keys()
     keys[name] = value.strip()
-    _API_KEYS_FILE.write_text(json.dumps(keys, indent=2), encoding="utf-8")
+    safe_write.write_text(_API_KEYS_FILE, json.dumps(keys, indent=2))
 
 def load_api_key(name: str) -> str | None:
     """Read a single API key from the persisted file."""

@@ -13,6 +13,7 @@ import json
 import random
 import time
 from pathlib import Path
+from backend import safe_write
 from types import SimpleNamespace
 
 import gradio as gr
@@ -89,7 +90,7 @@ def _read_last(ns) -> dict:
 def _write_last(ns, c: dict) -> None:
     try:
         keep = {k: c[k] for k in ("source", "setting", "card", "outfit", "model", "variety", "framing", "detail", "shape", "colour", "look", "count")}
-        (ns.SETTINGS_DIR / LAST_FILE_NAME).write_text(json.dumps(keep, ensure_ascii=False, indent=1), encoding="utf-8")
+        safe_write.write_text((ns.SETTINGS_DIR / LAST_FILE_NAME), json.dumps(keep, ensure_ascii=False, indent=1))
     except (OSError, KeyError):
         pass
 

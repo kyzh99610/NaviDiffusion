@@ -8779,6 +8779,79 @@ def _():
 
 
 
+@test("Files that matter are swapped in whole: a failed write keeps the old file, no .tmp stays behind, a file somebody is reading is retried")
+def _():
+    from unittest import mock
+    from backend import safe_write as SW
+    d = Path(_tf.mkdtemp())
+    f = d / "a.json"
+    SW.write_text(f, "one — 一")
+    assert f.read_text(encoding="utf-8") == "one — 一"
+    real, calls = os.replace, []
+
+    def busy(a, b):
+        calls.append(1)
+        if len(calls) < 3:
+            raise PermissionError("in use")
+        return real(a, b)
+    with mock.patch.object(SW.os, "replace", busy):
+        SW.write_text(f, "two")
+    assert f.read_text(encoding="utf-8") == "two" and len(calls) == 3
+    with mock.patch.object(SW.os, "replace", side_effect=OSError("disk")):
+        try:
+            SW.write_text(f, "three")
+            raise AssertionError("the error was swallowed")
+        except OSError:
+            pass
+    assert f.read_text(encoding="utf-8") == "two" and [p.name for p in d.iterdir()] == ["a.json"]
+
+
+@test("🔁 Studio Loop picks an interrupted run up: records and unscored pictures are found, a cut-off last line is skipped, an ended run / a test run is not resumed, the best pictures take turns for enlarging, ⏯ Resume launches it")
+def _():
+    import json as _j
+    from types import SimpleNamespace
+    from backend import loop_plan as LP, ui_loop as UL
+    out = Path(_tf.mkdtemp()); root = out / "loop"
+    run = root / "night_20261230-0100"
+    for v in LP.VERDICTS + ("raw",):
+        (run / v).mkdir(parents=True)
+    assert LP.interrupted_run(root) is None                                   # no state.json: a run from an older version
+    (run / "state.json").write_text(_j.dumps(dict(round=2, ended="")), encoding="utf-8")
+    other = root / "_test_night_20261230-0200"; other.mkdir()
+    (other / "state.json").write_text(_j.dumps(dict(round=1, ended="")), encoding="utf-8")
+    assert LP.interrupted_run(root) == run and LP.interrupted_run(root, "night") == run and LP.interrupted_run(root, "nig") is None
+    rec = lambda n, s="a", v="best", stars=5, **k: dict(file=str(run / v / n), settings=s, round=1, verdict=v, stars=stars, why=[], seed=1, **k)
+    (run / "records.jsonl").write_text(_j.dumps(rec("1.png")) + "\n" + '{"file": "cut of', encoding="utf-8")
+    recs = LP.read_lines(run / "records.jsonl")
+    assert [Path(r["file"]).name for r in recs] == ["1.png"]
+    for q in ("raw/2.png", "ok/3.png"):                                       # 2: drawn, not scored; 3: filed, the crash came before its record
+        (run / q).write_bytes(b"x")
+    (run / "pending.jsonl").write_text("\n".join(_j.dumps(dict(file=str(run / "raw" / n), settings="a", round=1)) for n in ("1.png", "2.png", "3.png", "gone.png")), encoding="utf-8")
+    assert [Path(d["file"]).relative_to(run).as_posix() for d in LP.unscored(run, recs)] == ["raw/2.png", "ok/3.png"]
+    assert LP.drawn(run, "a", 1) == [False] * 4 and LP.drawn(run, "a", 2) == [] and LP.drawn(run, "b", 1) == []
+    # enlarging: ⭐ first (never a rejected one), then the best of each setting in turn
+    rs = [rec("a1"), rec("a2"), rec("b1", "b"), rec("s", "b", "ok", 4, favourite=True), rec("x", "b", "reject", 1, favourite=True), rec("o", v="ok")]
+    assert [Path(r["file"]).name for r in LP.finalists(rs, 9)] == ["s", "a1", "b1", "a2", "o"] and len(LP.finalists(rs, 2)) == 2 and LP.finalists(rs, 0) == []
+    assert LP.clean_plan({"presets": ["a"]})["finish"] == 0 and LP.clean_plan({"presets": ["a"], "finish": 999})["finish"] == 200
+    # the tab
+    sets = out / "settings"; (sets / "loop").mkdir(parents=True)
+    ns = SimpleNamespace(SETTINGS_DIR=sets, OUTPUTS_DIR=out, _ARGS=SimpleNamespace(port=7865))
+    calls, old = [], dict(UL.STATE)
+    UL.STATE.update(proc=None, plan="", log=None)
+    try:
+        assert "round 2" in UL.interrupted_note(ns) and "after 1 pictures" in UL.interrupted_note(ns)
+        proc = SimpleNamespace(poll=lambda: None)
+        assert "Going on" in UL.resume(ns, popen=lambda a, **k: (calls.append(a), proc)[1])
+        a = calls[0]
+        assert a[a.index("--resume") + 1] == str(run) and a[a.index("--raw") + 1] == str(out) and UL.STATE["plan"] == "night"
+        assert "already running" in UL.resume(ns) and UL.interrupted(ns) is None     # one at a time
+        UL.STATE["proc"] = None
+        (run / "state.json").write_text(_j.dumps(dict(round=2, ended="STOP file")), encoding="utf-8")
+        assert UL.interrupted_note(ns) == "" and "ended normally" in UL.resume(ns)
+    finally:
+        UL.STATE.clear(); UL.STATE.update(old)
+
+
 @test("🔁 Studio Loop tab: a plan is saved / picked back into the controls, ▶ Start launches studio_loop.py attached to this app (and refuses a second loop, a missing plan or missing saved settings), ⏹ Stop writes STOP into the latest run, 🔄 Status shows the log tail, the report head and the run's best pictures")
 def _():
     import json as _j

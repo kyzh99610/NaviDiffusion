@@ -12,6 +12,7 @@ import hashlib
 import json
 import threading
 from pathlib import Path
+from backend import safe_write
 
 from config import SETTINGS_DIR
 
@@ -75,7 +76,7 @@ def compute(path: str) -> str | None:
         c = _load()
         c[str(p.resolve()).lower()] = {"sha256": digest, "size": size, "mtime": mtime, "name": p.name}
         try:
-            _CACHE_FILE.write_text(json.dumps(c, indent=1), encoding="utf-8")
+            safe_write.write_text(_CACHE_FILE, json.dumps(c, indent=1))
         except OSError:
             pass
     return digest

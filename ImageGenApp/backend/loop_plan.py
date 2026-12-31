@@ -65,7 +65,7 @@ def own_files(raw, result, t0: float, attach: bool) -> list:
         return got
     return sorted(f for f in raw.glob("*.png") if f.stat().st_mtime >= t0 - 1)
 
-DEFAULTS = dict(per_round=2, rounds=0, stop_at="", max_hours=8.0, card="", polish="", seed_base=-1, explore=0.0,
+DEFAULTS = dict(per_round=2, rounds=0, stop_at="", max_hours=8.0, card="", polish="", seed_base=-1, explore=0.0, finish=0,
                 gate=dict(block_tags=list(BLOCK_TAGS), artifact_tags=list(ARTIFACT_TAGS), tag_threshold=0.5,
                           faces=1, min_stars_ok=4, park_after=2))
 
@@ -89,6 +89,7 @@ def clean_plan(d: dict) -> dict:
     out["max_hours"] = _num(d.get("max_hours"), 0.05, 72, DEFAULTS["max_hours"])
     out["seed_base"] = _num(d.get("seed_base"), -1, 2**32 - 1, -1, int)
     out["explore"] = _num(d.get("explore"), 0.0, 1.0, 0.0)
+    out["finish"] = _num(d.get("finish"), 0, 200, 0, int)
     stop = str(d.get("stop_at") or "").strip()
     if stop:
         try:
@@ -243,6 +244,73 @@ def next_counts(plan: dict, stats: dict) -> dict:
     return out
 
 
+def finalists(records: list[dict], n: int) -> list[dict]:
+    """The pictures the loop enlarges at the end: starred ones first (never a rejected one), then 'best', then 'ok', the settings taking turns."""
+    out = sorted((r for r in records if r.get("favourite") and r.get("verdict") != "reject"), key=rank_key)
+    for v in ("best", "ok"):
+        by: dict = {}
+        for r in sorted((r for r in records if r.get("verdict") == v and not r.get("favourite")), key=rank_key):
+            by.setdefault(r["settings"], []).append(r)
+        while any(by.values()):
+            out += [q.pop(0) for q in by.values() if q]
+    return out[:max(0, n)]
+
+
+# ---------------------------------------------------------------- picking an interrupted run up again
+def read_json(path, default=None):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return default
+
+
+def read_lines(path) -> list[dict]:
+    """The records of a .jsonl file; a last line cut off by a crash is skipped."""
+    out = []
+    try:
+        text = Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return out
+    for line in text.splitlines():
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(d, dict):
+            out.append(d)
+    return out
+
+
+def interrupted_run(root, plan: str = "") -> Path | None:
+    """The newest run folder under `root` when it never ended (the PC or the app went down), else None. Test runs don't count."""
+    root = Path(root)
+    runs = [p for p in root.iterdir() if (p / "state.json").is_file() and not p.name.startswith("_test_")
+            and (not plan or re.fullmatch(re.escape(plan) + r"_\d{8}-\d{4}", p.name))] if root.is_dir() else []
+    last = max(runs, key=lambda p: (p / "state.json").stat().st_mtime, default=None)
+    state = read_json(last / "state.json") if last else None
+    return last if isinstance(state, dict) and not state.get("ended") else None
+
+
+def drawn(run, settings: str, rnd: int) -> list[bool]:
+    """The pictures of a setting this round already has, one entry each: True for a variation of its best picture, False for a new one."""
+    return [bool(d.get("explore")) for d in read_lines(Path(run) / "pending.jsonl") if d.get("settings") == settings and d.get("round") == rnd]
+
+
+def unscored(run, records: list[dict]) -> list[dict]:
+    """Pictures that were rendered but have no record yet, from pending.jsonl: still where the app saved them, or already filed."""
+    done = {Path(r["file"]).name for r in records}
+    out = []
+    for d in read_lines(Path(run) / "pending.jsonl"):
+        f = Path(str(d.get("file") or ""))
+        if f.name in done:
+            continue
+        here = next((q for q in [f, *(Path(run) / v / f.name for v in VERDICTS)] if q.is_file()), None)
+        if here:
+            out.append(dict(d, file=str(here)))
+            done.add(f.name)
+    return out
+
+
 EXPLORE_STRENGTH = 0.1     # variation strength of an 'explore' picture: a close relative of the keeper (the 🔀 More like this value)
 
 
@@ -304,7 +372,7 @@ def should_stop(plan: dict, started: _dt.datetime, now: _dt.datetime, round_no: 
     return ""
 
 
-def report_md(plan: dict, records: list[dict], stopped: str, minutes: float) -> str:
+def report_md(plan: dict, records: list[dict], stopped: str, minutes: float, finals: list | None = None) -> str:
     """The short text report of a run: what to keep, what to fix. Written for a person or a language model to read."""
     st = preset_stats(records)
     tot = {v: sum(1 for r in records if r["verdict"] == v) for v in VERDICTS}
@@ -326,6 +394,8 @@ def report_md(plan: dict, records: list[dict], stopped: str, minutes: float) -> 
                   "Prompt tags (wildcard picks included) seen more among kept pictures, and more among review / reject (kept / not kept):", ""]
         lines += ["- keepers: " + (", ".join(f"{t} ({k}/{f})" for t, k, f in good) or "-"),
                   "- failures: " + (", ".join(f"{t} ({k}/{f})" for t, k, f in bad) or "-")]
+    if finals:
+        lines += ["", "## Enlarged (folder final)", ""] + [f"- {Path(f).name}" for f in finals]
     lines += ["", "## Best pictures", ""]
     best = sorted([r for r in records if r["verdict"] == "best"], key=rank_key)[:40]
     lines += [f"- {Path(r['file']).name} ({r['settings']}, seed {r.get('seed')})" for r in best] or ["- none yet"]

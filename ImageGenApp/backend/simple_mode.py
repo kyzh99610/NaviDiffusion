@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from backend import safe_write
 
 from backend import polish as PO
 from backend import wildcards as WC
@@ -502,6 +503,6 @@ def record_time(path, info: dict, secs_per_picture: float) -> None:
     xs = (old if isinstance(old, list) else [old] if isinstance(old, (int, float)) else []) + [round(float(secs_per_picture), 1)]
     d[time_key(info)] = xs[-5:]
     try:
-        Path(path).write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        safe_write.write_text(path, json.dumps(d, ensure_ascii=False, indent=1))
     except OSError:
         pass

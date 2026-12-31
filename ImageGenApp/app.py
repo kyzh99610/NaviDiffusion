@@ -18,6 +18,7 @@ import threading
 import time
 import warnings
 from pathlib import Path
+from backend import safe_write
 from typing import Any
 
 
@@ -610,7 +611,7 @@ def _save_generation_settings(prompt, neg_prompt, scheduler, steps, cfg,
         data["example_image"] = Path(str(example)).name
     f = SETTINGS_DIR / f"{sname}.json"
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(_json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    safe_write.write_text(f, _json.dumps(data, indent=2, ensure_ascii=False))
     return f"✅ Settings saved as '{sname}'"
 
 
@@ -671,7 +672,7 @@ def _read_last_bridge() -> dict:
 
 def _write_last_session(data: dict) -> None:
     try:
-        _LAST_SESSION_FILE.write_text(_json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        safe_write.write_text(_LAST_SESSION_FILE, _json.dumps(data, indent=2, ensure_ascii=False))
     except Exception as e:
         print(f"[Session] Could not save last session: {e}")
 
@@ -4267,7 +4268,7 @@ def _build_generate_tab():
             pend[pend_key] = base
             index["__pending__"] = pend
             idx_path.parent.mkdir(parents=True, exist_ok=True)
-            idx_path.write_text(_json.dumps(index, indent=1), encoding="utf-8")
+            safe_write.write_text(idx_path, _json.dumps(index, indent=1))
         cells, cell_seeds, t0, made, reused = [], [], time.time(), 0, 0
         total = len(outfits) * n_seeds
         try:
@@ -4300,7 +4301,7 @@ def _build_generate_tab():
                     if saved and "saved the images from before it" not in info:
                         index[key] = Path(saved).name
                         idx_path.parent.mkdir(parents=True, exist_ok=True)
-                        idx_path.write_text(_json.dumps(index, indent=1), encoding="utf-8")
+                        safe_write.write_text(idx_path, _json.dumps(index, indent=1))
                     yield [list(cells), f'<p style="color:#89dceb;font-size:13px;">🎴 {len(cells)}/{total} · '
                                         f'{html.escape(outfit or card["name"])} · seed {s_}</p>',
                            list(cells), list(cell_seeds), keep, keep]
@@ -4309,7 +4310,7 @@ def _build_generate_tab():
                 yield say("⏹ Outfit batch stopped.", "#fab387")
                 return
         if track and not _generation_abort.is_set() and len(cells) == total and pend.pop(pend_key, None) is not None:
-            idx_path.write_text(_json.dumps(index, indent=1), encoding="utf-8")      # finished: forget the seed
+            safe_write.write_text(idx_path, _json.dumps(index, indent=1))      # finished: forget the seed
         rows = (len(cells) + n_seeds - 1) // n_seeds
         n_real = len(cells)
         # ⭐ rating (CPU, only the checks whose models are already cached): one face / ≤ 2 hands, the card's hair / eye
@@ -4528,12 +4529,12 @@ def _build_bridge_tab():
         ):
             _generation_abort.clear()
             try:   # remembered for the next launch (seed is not — it starts random)
-                _LAST_BRIDGE_FILE.write_text(_json.dumps(dict(
+                safe_write.write_text(_LAST_BRIDGE_FILE, _json.dumps(dict(
                     sd15_model=sd15_model, prompt=prompt, neg=neg, sd15_steps=sd15_steps,
                     sd15_cfg=sd15_cfg, sd15_w=sd15_w, sd15_h=sd15_h, sd15_sched=sd15_sched,
                     sdxl_model=sdxl_model_choice, sdxl_prompt=sdxl_prompt, sdxl_steps=sdxl_steps,
                     sdxl_cfg=sdxl_cfg, sdxl_w=sdxl_w, sdxl_h=sdxl_h, denoise=denoise,
-                    sdxl_sched=sdxl_sched), indent=2, ensure_ascii=False), encoding="utf-8")
+                    sdxl_sched=sdxl_sched), indent=2, ensure_ascii=False))
             except Exception as e:
                 print(f"[Bridge] Could not save settings: {e}")
 
@@ -7051,7 +7052,7 @@ def _load_prefs() -> dict:
 def _save_pref(key: str, value) -> None:
     prefs = _load_prefs(); prefs[key] = value
     try:
-        _PREFS_FILE.write_text(_json.dumps(prefs, indent=1), encoding="utf-8")
+        safe_write.write_text(_PREFS_FILE, _json.dumps(prefs, indent=1))
     except OSError as e:
         print(f"[Prefs] could not save {key}: {e}")
 

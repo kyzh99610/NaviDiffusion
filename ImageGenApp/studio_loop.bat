@@ -5,6 +5,7 @@ setlocal
 :: the pictures (see studio_loop.py). Plans live in settings\loop\<name>.json.
 ::   studio_loop.bat <plan>                          starts its own app
 ::   studio_loop.bat <plan> --attach http://127.0.0.1:7860
+::   studio_loop.bat --resume                        go on after a crash or reset
 :: Stop it: create a file named STOP in the run folder, or close this window.
 :: -----------------------------------------------------------------------------
 set "APP_DIR=%~dp0"
@@ -16,6 +17,7 @@ pause
 exit /b
 :usage
 echo Usage: studio_loop.bat ^<plan^> [--attach URL]
+echo        studio_loop.bat --resume
 echo Plans in "%APP_DIR%settings\loop":
 if exist "%APP_DIR%settings\loop" dir /b "%APP_DIR%settings\loop\*.json"
 echo Example plan: "%APP_DIR%loop_example.json"

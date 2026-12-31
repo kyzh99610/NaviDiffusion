@@ -49,6 +49,8 @@
   out-of-memory, it just gets ~20× slower)
 - **🪄 Quick picture** (the first tab): a few plain choices and one button; a saved setting, a character card or a prompt, framing and
   detail mapped onto the measured recipes, every picture checked and the next steps suggested
+- **🔁 Studio Loop:** an unattended night: your saved settings round after round, every picture scored and sorted into best / ok / review /
+  reject, more of what works, less of what doesn't, the best ones enlarged at the end. A reset costs one picture: ⏯ Resume goes on from there.
 - **中文 / English**: one button switches the whole UI; hints, messages and the in-app help are written plainly in both languages
 
 Full feature documentation: [`ImageGenApp/README.md`](../ImageGenApp/README.md).

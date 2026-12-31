@@ -124,7 +124,7 @@ ZH = {
     "◀ Newer": "较新", "Older ▶": "较旧", "⭐ Favourite / unfavourite": "收藏 / 取消收藏", "📄 Open in PNG Info": "在图片信息中打开",
     "📂 Show in folder": "在文件夹中显示", "🔬 Sharpen eyes for every ⭐ favourite": "锐化所有收藏图的眼睛",
     "💾 Save plan": "保存计划", "📋 Check plan": "检查计划", "🧪 Test run (1 of each)": "试运行（每个 1 张）", "▶ Start": "开始",
-    "⏹ Stop after this setting": "本设置后停止", "🔄 Status": "状态", "➕ Add folder": "添加文件夹", "⭐ Star the clicked picture": "收藏所选图片",
+    "⏹ Stop after this setting": "本设置后停止", "⏯ Resume": "继续上次", "Enlarge the best pictures at the end (how many)": "结束时放大最好的图（几张）", "🔄 Status": "状态", "➕ Add folder": "添加文件夹", "⭐ Star the clicked picture": "收藏所选图片",
     "🔄 Re-detect Hardware": "重新检测硬件", "⚙ Apply SmartSplit Config": "应用分流配置",
     "🌐 Fetch Danbooru General Tags": "获取 Danbooru 通用标签", "🌐 Fetch Danbooru Quality Tags": "获取 Danbooru 质量标签",
     "✨ Add character tags (trigger words + tags in ≥ 50 % of its training images)": "添加角色标签",

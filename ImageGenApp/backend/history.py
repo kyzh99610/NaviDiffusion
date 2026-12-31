@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import threading
 from pathlib import Path
+from backend import safe_write
 
 from PIL import Image
 
@@ -71,7 +72,7 @@ def build_index(outputs: Path | None = None) -> dict[str, dict]:
             changed = True
         if changed:
             try:
-                INDEX_FILE.write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
+                safe_write.write_text(INDEX_FILE, json.dumps(index, ensure_ascii=False))
             except OSError:
                 pass
         return index
@@ -90,7 +91,7 @@ def toggle_favourite(name: str) -> bool:
         favs = favourites()
         on = name not in favs
         (favs.add if on else favs.discard)(name)
-        FAV_FILE.write_text(json.dumps(sorted(favs), ensure_ascii=False), encoding="utf-8")
+        safe_write.write_text(FAV_FILE, json.dumps(sorted(favs), ensure_ascii=False))
         return on
 
 

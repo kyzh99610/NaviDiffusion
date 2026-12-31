@@ -13,6 +13,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from backend import safe_write
 
 import gradio as gr
 
@@ -22,6 +23,9 @@ from backend.i18n import T          # 中文 / English: the Chinese of a hint (b
 APP = Path(__file__).resolve().parent.parent
 STATE = {"proc": None, "plan": "", "log": None, "started": 0.0}
 _POLISH = ["", "Auto", "Auto — best", "Cowboy shot — hires", "Cowboy shot", "Full body", "Portrait"]
+
+
+VIEWS = (*LP.VERDICTS, "final")        # final = the best pictures, enlarged at the end of a run
 
 
 def _loop_dir(ns) -> Path:
@@ -72,8 +76,8 @@ def merged_plan(ns, name, plan: dict) -> dict:
     for q in old.get("presets") or []:
         if isinstance(q, dict) and q.get("settings") and (q.get("count") is not None or q.get("prompt_suffix")):
             own[str(q["settings"]).strip()] = {k: q[k] for k in ("settings", "count", "prompt_suffix") if q.get(k) not in (None, "")}
-    out = {k: old[k] for k in ("gate", "rounds", "seed_base") if k in old}
-    out.update({k: v for k, v in plan.items() if k not in ("gate", "rounds", "seed_base")})
+    out = {k: old[k] for k in ("gate", "rounds", "seed_base", "finish") if k in old}
+    out.update({k: v for k, v in plan.items() if k not in ("gate", "rounds", "seed_base", "finish")})
     out["presets"] = [own.get(p["settings"], p["settings"]) for p in plan["presets"]]
     return out
 
@@ -105,8 +109,54 @@ def set_explore(ns, name, share) -> str:
         return ""
     d = json.loads(f.read_text(encoding="utf-8-sig"))
     d["explore"] = LP.clean_plan({"presets": ["x"], "explore": share})["explore"]
-    f.write_text(json.dumps(d, indent=1, ensure_ascii=False), encoding="utf-8")
+    safe_write.write_text(f, json.dumps(d, indent=1, ensure_ascii=False))
     return f"{d['explore']:g}"
+
+
+def set_finish(ns, name, count) -> str:
+    """Write how many of the best pictures the plan enlarges at the end (0 = none)."""
+    f = _loop_dir(ns) / f"{_safe(name)}.json"
+    if not _safe(name) or not f.exists():
+        return ""
+    d = json.loads(f.read_text(encoding="utf-8-sig"))
+    d["finish"] = LP.clean_plan({"presets": ["x"], "finish": count})["finish"]
+    safe_write.write_text(f, json.dumps(d, indent=1, ensure_ascii=False))
+    return str(d["finish"])
+
+
+def interrupted(ns) -> Path | None:
+    """The newest run of this app when it was cut short and nothing is running now."""
+    return None if running() else LP.interrupted_run(Path(ns.OUTPUTS_DIR) / "loop")
+
+
+def interrupted_note(ns) -> str:
+    run = interrupted(ns)
+    if run is None:
+        return ""
+    st = LP.read_json(run / "state.json", {})
+    n = len(LP.read_lines(run / "records.jsonl"))
+    return (f"<p style='color:#f9e2af'>⏯ The run <b>{html.escape(run.name)}</b> was cut short in round {int(st.get('round') or 1)} "
+            f"after {n} pictures. Press ⏯ Resume to go on where it stopped.</p>")
+
+
+def _launch(ns, args: list, plan: str, popen) -> None:
+    log = _loop_dir(ns) / f"{plan}.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    fh = open(log, "w", encoding="utf-8", errors="replace")
+    STATE.update(proc=popen([sys.executable, "-u", str(APP / "studio_loop.py"), *args, "--attach", _url(ns), "--raw", str(ns.OUTPUTS_DIR)],
+                            cwd=str(APP), stdout=fh, stderr=subprocess.STDOUT,
+                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)),
+                 plan=plan, log=log, started=time.time())
+
+
+def resume(ns, popen=subprocess.Popen) -> str:
+    if running():
+        return f"⚠ A loop is already running ({html.escape(STATE['plan'])}). Stop it first."
+    run = interrupted(ns)
+    if run is None:
+        return "No interrupted run: the newest one ended normally."
+    _launch(ns, ["--resume", str(run)], run.name.rsplit("_", 1)[0], popen)
+    return f"⏯ Going on with {html.escape(run.name)}."
 
 
 def set_exposure(ns, name, reject: bool) -> str:
@@ -115,7 +165,7 @@ def set_exposure(ns, name, reject: bool) -> str:
     if not _safe(name) or not f.exists():
         return ""
     d = json.loads(f.read_text(encoding="utf-8-sig"))
-    f.write_text(json.dumps(with_exposure(d, bool(reject)), indent=1, ensure_ascii=False), encoding="utf-8")
+    safe_write.write_text(f, json.dumps(with_exposure(d, bool(reject)), indent=1, ensure_ascii=False))
     return "on" if reject else "off"
 
 
@@ -128,7 +178,7 @@ def save_plan(ns, name, settings, per_round, stop_at, max_hours, card, polish) -
     out = merged_plan(ns, n, plan_from_controls(settings, per_round, stop_at, max_hours, card, polish))
     d = _loop_dir(ns)
     d.mkdir(parents=True, exist_ok=True)
-    (d / f"{n}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    safe_write.write_text((d / f"{n}.json"), json.dumps(out, indent=1, ensure_ascii=False))
     return n
 
 
@@ -227,7 +277,7 @@ def check_plan(ns, plan: dict, now=None) -> str:
 def view(ns, verdict: str = "best", run: Path | None = None) -> list[str]:
     """The pictures of one verdict folder of the latest run (newest first)."""
     run = run or latest_run(ns, STATE["plan"])
-    if run is None or verdict not in LP.VERDICTS:
+    if run is None or verdict not in VIEWS:
         return []
     return [str(p) for p in sorted((run / verdict).glob("*.png"), key=lambda p: -p.stat().st_mtime)[:48]]
 
@@ -250,10 +300,10 @@ def test_plan(ns, name) -> str:
     plan = read_plan(ns, name)
     if not plan:
         return ""
-    t = dict(plan, rounds=1, per_round=1, stop_at="", max_hours=3,
+    t = dict(plan, rounds=1, per_round=1, finish=min(1, plan["finish"]), stop_at="", max_hours=3,
              presets=[{"settings": q["settings"], "count": 1, "prompt_suffix": q["prompt_suffix"]} for q in plan["presets"]])
     n = "_test_" + _safe(name)
-    (_loop_dir(ns) / f"{n}.json").write_text(json.dumps(t, indent=1, ensure_ascii=False), encoding="utf-8")
+    safe_write.write_text((_loop_dir(ns) / f"{n}.json"), json.dumps(t, indent=1, ensure_ascii=False))
     return n
 
 
@@ -268,13 +318,7 @@ def start(ns, name, popen=subprocess.Popen, test: bool = False) -> str:
     missing = [p["settings"] for p in plan["presets"] if not (Path(ns.SETTINGS_DIR) / f"{p['settings']}.json").exists()]
     if missing:
         return f"⚠ Saved settings not found: {html.escape(', '.join(missing))}"
-    log = _loop_dir(ns) / f"{_safe(name)}.log"
-    fh = open(log, "w", encoding="utf-8", errors="replace")
-    STATE.update(proc=popen([sys.executable, "-u", str(APP / "studio_loop.py"), str(_loop_dir(ns) / f"{_safe(name)}.json"),
-                             "--attach", _url(ns), "--raw", str(ns.OUTPUTS_DIR)],
-                            cwd=str(APP), stdout=fh, stderr=subprocess.STDOUT,
-                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)),
-                 plan=_safe(name), log=log, started=time.time())
+    _launch(ns, [str(_loop_dir(ns) / f"{_safe(name)}.json")], _safe(name), popen)
     if test:
         return (f"🧪 Test run of “{html.escape(_safe(name)[6:])}”: one picture of each of its {len(plan['presets'])} saved setting(s), one round. "
                 "🔄 Status shows how it went; then ▶ Start the real plan.")
@@ -298,6 +342,7 @@ def status(ns) -> tuple[str, list]:
         lines.append(f"🟢 Running “{html.escape(STATE['plan'])}” for {mins:.0f} min.")
     elif STATE["proc"] is not None:
         lines.append(f"⚪ The last loop (“{html.escape(STATE['plan'])}”) has ended.")
+    lines.append(interrupted_note(ns))
     log = STATE["log"]
     if log and Path(log).exists():
         tail = Path(log).read_text(encoding="utf-8", errors="replace").splitlines()[-8:]
@@ -323,7 +368,7 @@ def build_tab(ns) -> None:
                     "whose pictures you ⭐ (here or in History) get more. Stops at the stop time, the hour budget, or ⏹ Stop.\n\n"
                     "**Evening:** pick a plan (or pick saved settings / ➕ a whole folder and 💾 save it) → **📋 Check plan** (what is missing, "
                     "time per round, how many rounds fit) → **▶ Start**. **Morning:** 🔄 Status → browse best / ok / review / reject → "
-                    "⭐ the pictures you like → `report.md` in the run folder lists what each setting got wrong.")
+                    "⭐ the pictures you like → `report.md` in the run folder lists what each setting got wrong. If the PC restarted overnight: **⏯ Resume**.")
         with gr.Row():
             plans = list_plans(ns)
             plan_dd = gr.Dropdown(plans, value=plans[0] if plans else None, label="Plan", scale=3)
@@ -341,7 +386,7 @@ def build_tab(ns) -> None:
                     v = {"settings": [q["settings"] for q in p["presets"]], "per_round": p["per_round"], "stop_at": p["stop_at"],
                          "max_hours": p["max_hours"], "card": p["card"] if p["card"] in cards else "",
                          "polish": p["polish"] if p["polish"] in pol_choices else "", "name": first,
-                         "check": None, "reject": rejects_exposure(p), "explore": p["explore"]}[key]
+                         "check": None, "reject": rejects_exposure(p), "explore": p["explore"], "finish": p["finish"]}[key]
                     return check_plan(ns, p) if key == "check" else v
                 return f
             refresh_btn = gr.Button("🔄", scale=0, min_width=60)
@@ -359,6 +404,8 @@ def build_tab(ns) -> None:
         explore_sl = gr.Slider(0, 1, value=_init("explore", 0.25), step=0.25,
                                label="Explore around the keepers (share of each later round)",
                                info=T("From round 2 on, this share of a setting's pictures reuses the seed of its best picture so far with a small variation (like 🔀 More like this); the rest get new seeds. 0 = always new seeds.", "从第 2 轮起，每个设置有这么多比例的图会沿用目前最好那张的种子，再做一点小变化（像 🔀 更多类似）；其余用新种子。0 = 一直用新种子。"))
+        finish_sl = gr.Slider(0, 50, value=_init("finish", 10), step=1, label="Enlarge the best pictures at the end (how many)",
+                              info=T("When the run ends, this many of its best pictures (yours with a ⭐ first) are enlarged 2× into the folder final. 0 = none.", "运行结束时，把最好的这么多张图（你标 ⭐ 的优先）放大 2 倍，存到 final 文件夹。0 = 不放大。"))
         reject_cb = gr.Checkbox(value=_init("reject", True),
                                 label="Reject pictures with exposure tags (the plan's block list: WD14 exposure tags and the 'explicit' rating). "
                                       "Clear it for a plan whose pictures may show that. The age guard (child-looking pictures) always stays on.")
@@ -367,15 +414,16 @@ def build_tab(ns) -> None:
             save_btn = gr.Button("💾 Save plan", scale=1)
         with gr.Row():
             start_btn = gr.Button("▶ Start", variant="primary")
+            resume_btn = gr.Button("⏯ Resume")
             test_btn = gr.Button("🧪 Test run (1 of each)")
             stop_btn = gr.Button("⏹ Stop after this setting")
             stat_btn = gr.Button("🔄 Status")
             check_btn = gr.Button("📋 Check plan")
-        msg = gr.HTML("")
+        msg = gr.HTML(lambda: interrupted_note(ns))
         check_html = gr.HTML(_init("check", ""))
         stat_html = gr.HTML("")
         with gr.Row():
-            verdict_rd = gr.Radio(list(LP.VERDICTS), value="best", label="Show the latest run's", scale=3)
+            verdict_rd = gr.Radio(list(VIEWS), value="best", label="Show the latest run's", scale=3)
             star_btn = gr.Button("⭐ Star the clicked picture", scale=1)
         best = gr.Gallery(label="Pictures of the latest run (click one, then ⭐: its setting gets more next round)", columns=6, height=420)
         picked = gr.State("")
@@ -438,7 +486,9 @@ def build_tab(ns) -> None:
 
         plan_dd.change(on_loop_pick, [plan_dd], [set_ms, per_sl, stop_tb, hours_nb, card_dd, polish_dd, name_tb])
         save_btn.click(on_loop_save, [name_tb, set_ms, per_sl, stop_tb, hours_nb, card_dd, polish_dd], [msg, plan_dd]).then(
-            lambda n, r, e: (set_exposure(ns, n, r), set_explore(ns, n, e)) and None, [name_tb, reject_cb, explore_sl], None, api_name=False)
+            lambda n, r, e, f: (set_exposure(ns, n, r), set_explore(ns, n, e), set_finish(ns, n, f)) and None,
+            [name_tb, reject_cb, explore_sl, finish_sl], None, api_name=False)
+        plan_dd.change(lambda n: (read_plan(ns, n) or {}).get("finish", 0) if n else 0, [plan_dd], [finish_sl], api_name=False)
         plan_dd.change(lambda n: (read_plan(ns, n) or {}).get("explore", 0.0) if n else 0.0, [plan_dd], [explore_sl], api_name=False)
         plan_dd.change(lambda n: rejects_exposure(read_plan(ns, n) if n else None), [plan_dd], [reject_cb], api_name=False)
         plan_dd.change(on_loop_check_saved, [plan_dd], [check_html], api_name=False)
@@ -451,5 +501,6 @@ def build_tab(ns) -> None:
         refresh_btn.click(on_loop_refresh, None, [plan_dd, set_ms, card_dd])
         refresh_btn.click(lambda: gr.update(choices=groups(ns)), None, [grp_dd], api_name=False)
         start_btn.click(on_loop_start, [plan_dd], [msg]).then(on_loop_status, None, [stat_html, best], api_name=False)
+        resume_btn.click(lambda: f"<p>{resume(ns)}</p>", None, [msg], api_name=False).then(on_loop_status, None, [stat_html, best], api_name=False)
         stop_btn.click(on_loop_stop, None, [msg])
         stat_btn.click(on_loop_status, None, [stat_html, best]).then(lambda: ("best", ""), None, [verdict_rd, picked], api_name=False)
