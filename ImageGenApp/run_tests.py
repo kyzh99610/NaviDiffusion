@@ -9772,7 +9772,7 @@ def _():
             patch.object(RE, "gpu_devices", lambda *a, **k: []):
         assert A._runtime()[-1] == "PROBLEM: path too long"
     # the launchers warn as well: only when native ROCm is what runs
-    dev = [{"name": "RX 9070 XT", "arch": "gfx1201", "integrated": False}]
+    dev = [{"name": "RX 9070 XT", "arch": "gfx1201", "integrated": False, "mem_gb": 16.0}]
     with patch.object(RE, "gpu_devices", lambda *a, **k: dev), patch.object(RE, "native_path_problem", lambda *a: "path too long"):
         with patch.object(RE, "native_python", lambda a: "py"):
             assert 'set "ROCM_NATIVE_NOTE=path too long"' in RE._bat(RE.choose())
