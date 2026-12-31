@@ -544,13 +544,13 @@ def _():
 
 @test("SmartSplit auto-rebuilds on SD 1.5 model load")
 def _():
-    src = Path(APP_DIR / "app.py").read_text(encoding="utf-8")
-    assert "_smartsplit_pipe = SmartSplitPipeline(sd.pipe, _smartsplit_cfg, stem)" in src
+    src = Path(APP_DIR / "backend" / "tab_generate.py").read_text(encoding="utf-8")
+    assert "ns._smartsplit_pipe = ns.SmartSplitPipeline(ns.sd.pipe, ns._smartsplit_cfg, stem)" in src
 
 @test("SmartSplit disables on SDXL model load")
 def _():
-    src = Path(APP_DIR / "app.py").read_text(encoding="utf-8")
-    assert '_smartsplit_pipe = None' in src
+    src = Path(APP_DIR / "backend" / "tab_generate.py").read_text(encoding="utf-8")
+    assert 'ns._smartsplit_pipe = None' in src
     assert 'SmartSplit disabled (SDXL not supported' in src
 
 @test("🗂 History's gallery clicks (never driven before): search lists newest first, a file gone since the index keeps its tile (a placeholder), so a click after it still picks the right picture; ⭐ toggles and the ⭐-only search finds it")
@@ -2497,7 +2497,7 @@ def _():
         assert MM.commit_problem(str(f), check_only=True) is None and MM._first_load == [True]
         free[0] = 0.0005
         assert MM.commit_problem(str(f)) is None and calls == ["x"] and MM._first_load == [False]
-    assert "check_only=True" in (Path(__file__).parent / "app.py").read_text(encoding="utf-8")
+    assert "check_only=True" in (Path(__file__).parent / "backend" / "tab_bridge.py").read_text(encoding="utf-8")
 
 
 @test("LoRA trainer: no whole-model .cpu() after training on a GPU (native ROCm or ZLUDA: its second copy ran the commit out); the CPU / DirectML paths keep it")
@@ -6804,7 +6804,7 @@ def _():
     assert _app._size_preset_now({"width": 900, "height": 600}) == "900×600" and _app._parse_size_preset("900×600") == (900, 600)
     assert _app._size_preset_now({}) == _app._size_preset_now({"width": _app.DEFAULT_WIDTH, "height": _app.DEFAULT_HEIGHT})
     assert _app._size_preset_now({"width": "x", "height": None})                       # damaged session values never raise
-    src = open(_app.__file__, encoding="utf-8").read()
+    src = (APP_DIR / "backend" / "tab_generate.py").read_text(encoding="utf-8")
     assert src.index('generate_btn = gr.Button("✨ Generate') < src.index('with gr.Accordion("🎲 Wildcards')
     assert len(_app._POWER_INFO.split()) < 60, len(_app._POWER_INFO.split())
 
