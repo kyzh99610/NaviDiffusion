@@ -6811,6 +6811,70 @@ def _():
     assert _app._identity_margins(card, outs, 2, 11)[10] is None       # a picture beyond the outfit list (stopped batch padding) never crashes
 
 
+@test("The text encoder runs in fp32 on ZLUDA and in fp16 on native ROCm (each time the one that repeats itself), and is back in fp16 afterwards")
+def _():
+    import torch
+    import config
+    from types import SimpleNamespace as NS
+    from backend import sd_pipeline as SDP
+    import backend.prompt_tools as PT
+    import compel
+    seen = []
+
+    class TE(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.w = torch.nn.Parameter(torch.zeros(1, dtype=torch.float16))
+        dtype = property(lambda self: self.w.dtype)
+        device = property(lambda self: self.w.device)
+
+    def enc(c, text, tok):
+        seen.append(te.dtype)
+        return torch.zeros(1, 77, 8, dtype=te.dtype)
+    te = TE()
+    pipe = NS(text_encoder=te, tokenizer=object(), unet=NS(dtype=torch.float16))
+    for native, want in ((False, torch.float32), (True, torch.float16)):
+        seen.clear()
+        with patch.object(config, "NATIVE_ROCM", native), patch.object(compel, "Compel", lambda **k: object()), patch.object(PT, "encode_chunked", enc), \
+                patch.object(PT, "pad_to_same_chunks", lambda c, p, n: (p, n)):
+            r = SDP._build_embeds(pipe, "a", "b", "cuda:0", 1)
+        assert seen == [want, want] and te.dtype == torch.float16, (native, seen, te.dtype)
+        assert r["prompt_embeds"].dtype == torch.float16, r
+
+
+@test("SD 1.5 redraws encode the same way whatever ran before: whole up to 1024 px, in tiles above, on every img2img / inpaint call; SDXL, DirectML and txt2img are left alone")
+def _():
+    from types import SimpleNamespace as NS
+    from PIL import Image
+    from backend import sampling as SM
+    seen = []
+
+    class Vae:
+        tiled = None
+        def enable_tiling(self): self.tiled = True
+        def disable_tiling(self): self.tiled = False
+
+    class Pipe:
+        def __init__(self, xl=False):
+            self.vae, self.unet, self.scheduler = Vae(), NS(attn_processors={}), NS()
+            if xl:
+                self.text_encoder_2 = object()
+        def __call__(self, image=None, **kw):
+            seen.append(self.vae.tiled)
+
+    def run(before, size, kind="img2img", device="cuda:0", xl=False, force=False):
+        p = Pipe(xl)
+        p.vae.tiled = before
+        SM.run_pipe(NS(device=device, boosters={}, force_tiled_decode=force), p, kind, image=Image.new("RGB", size))
+        return seen.pop()
+    for kind in ("img2img", "inpaint"):
+        assert [run(b, (768, 768), kind) for b in (True, False)] == [False, False], kind          # after a load / after a decode
+        assert [run(b, (1536, 768), kind) for b in (True, False)] == [True, True], kind
+    assert run(False, (512, 512), force=True) is True
+    for kw in (dict(kind="txt2img"), dict(device="privateuseone:0"), dict(xl=True)):
+        assert [run(b, (768, 768), **kw) for b in (True, False)] == [True, False], kw
+
+
 @test("Size preset shows the size now set (a matching preset, else W×H); the Generate row sits above the Wildcards accordion; the Power-profile hint is short")
 def _():
     import app as _app

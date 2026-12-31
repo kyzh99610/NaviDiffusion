@@ -411,6 +411,15 @@ def _cpu_vae_decode_sd(vae, latents) -> list:
     return imgs
 
 
+def set_tiling(vae, w: int, h: int, force: bool = False) -> None:
+    """SD 1.5 on the GPU: whole up to 1024 px, in tiles above. Set before every encode and decode: the VAE is shared, so a pass
+    that left it to the one before encoded in tiles after a model load and whole after a decode (one seed, two pictures)."""
+    if force or w > 1024 or h > 1024:
+        vae.enable_tiling()
+    else:
+        vae.disable_tiling()
+
+
 def _gpu_vae_decode(vae, latents, tag: str) -> list | None:
     """
     Decode latents on the GPU the VAE already lives on (ZLUDA path, cuDNN off).
@@ -487,9 +496,10 @@ def _build_embeds(pipe, prompt: str, neg_prompt: str, device: str, clip_skip: in
         if "privateuseone" in te_device:
             return {"prompt": plain_prompt(prompt), "negative_prompt": plain_prompt(neg_prompt), **skip_kw}
         # fp32 for the encode (see sdxl_pipeline._build_sdxl_embeds): fp16 encoding on ZLUDA
-        # isn't deterministic run to run; fp16→fp32→fp16 is lossless
+        # isn't deterministic run to run; fp16→fp32→fp16 is lossless. Native ROCm is the other way round:
+        # an fp32 matmul rounds differently from one app start to the next, fp16 never did
         import torch
-        te_half = pipe.text_encoder.dtype == torch.float16
+        te_half = pipe.text_encoder.dtype == torch.float16 and not _cfg.NATIVE_ROCM
         if te_half:
             pipe.text_encoder.float()
         c = Compel(
@@ -991,10 +1001,7 @@ class SDPipeline:
                 self._dml_cpu_vae = (vae, copy.deepcopy(vae).float().cpu())
             return _cpu_vae_decode_sd(self._dml_cpu_vae[1], latents)
         _, _, h, w = latents.shape
-        if h <= 128 and w <= 128 and not self.force_tiled_decode:
-            vae.disable_tiling()
-        else:
-            vae.enable_tiling()
+        set_tiling(vae, w * 8, h * 8, self.force_tiled_decode)
         images = _gpu_vae_decode(vae, latents, "SD")
         return images if images is not None else _cpu_vae_decode_sd(vae, latents)
 

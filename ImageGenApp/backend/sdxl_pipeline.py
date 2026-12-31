@@ -95,8 +95,9 @@ def _build_sdxl_embeds(pipe, prompt: str, neg_prompt: str) -> dict:
                 # same seed differ by 7–12/255 whenever the embedding cache was cleared (new session,
                 # LoRA change). fp32 gave bit-identical embeddings every time, ~0.5 s more per new
                 # prompt (cached after that); the fp32 copy (+1.6 GB) exists only during the encode.
-                te1_was_half = pipe.text_encoder.dtype == torch.float16
-                te2_was_half = pipe.text_encoder_2.dtype == torch.float16
+                # Native ROCm stays in fp16: there an fp32 matmul rounds differently from one app start to the next, fp16 never did.
+                te1_was_half = pipe.text_encoder.dtype == torch.float16 and not _cfg.NATIVE_ROCM
+                te2_was_half = pipe.text_encoder_2.dtype == torch.float16 and not _cfg.NATIVE_ROCM
                 if te1_was_half:
                     pipe.text_encoder.float()
                 if te2_was_half:

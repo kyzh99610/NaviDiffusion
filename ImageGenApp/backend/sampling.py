@@ -502,6 +502,9 @@ def run_pipe(sdp, pipe, kind: str, **call):
     import torch
     b = boosters(sdp)
     xl = hasattr(pipe, "text_encoder_2")
+    if kind != "txt2img" and not xl and "cuda" in str(getattr(sdp, "device", "")) and hasattr(call.get("image"), "size"):
+        from backend.sd_pipeline import set_tiling
+        set_tiling(pipe.vae, *call["image"].size, force=getattr(sdp, "force_tiled_decode", False))      # (SDXL encodes in tiles every time)
     unet = pipe.unet
     if b["cfg_rescale"] > 0:
         call["guidance_rescale"] = b["cfg_rescale"]
