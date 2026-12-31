@@ -9764,6 +9764,20 @@ def _():
             (Path(td) / "Lib" / "site-packages" / d).mkdir(parents=True)
         assert A.packages(Path(td)) == {"torch": "2.4.1+cu118", "onnxruntime-directml": "1.2"}
         assert A.packages(Path(td) / "none") == {}
+    assert A.shorten("short") == "short"
+    cut = A.shorten("ERROR first" + "x" * 9000 + "the end")                        # a crash dump keeps its first lines
+    assert cut.startswith("ERROR first") and cut.endswith("the end") and len(cut) < 5100 and "left out" in cut
+    from backend import rocm_env as RE
+    with patch.object(RE, "choose", lambda *a: {"native_python": "p", "arch": "gfx1201", "native_note": "path too long"}), \
+            patch.object(RE, "gpu_devices", lambda *a, **k: []):
+        assert A._runtime()[-1] == "PROBLEM: path too long"
+    # the launchers warn as well: only when native ROCm is what runs
+    dev = [{"name": "RX 9070 XT", "arch": "gfx1201", "integrated": False}]
+    with patch.object(RE, "gpu_devices", lambda *a, **k: dev), patch.object(RE, "native_path_problem", lambda *a: "path too long"):
+        with patch.object(RE, "native_python", lambda a: "py"):
+            assert 'set "ROCM_NATIVE_NOTE=path too long"' in RE._bat(RE.choose())
+        with patch.object(RE, "native_python", lambda a: ""):
+            assert "ROCM_NATIVE_NOTE" not in RE._bat(RE.choose())
     r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, '.'); from backend import about; t = about.report(); "
                         "assert not {'torch', 'config', 'gradio'} & set(sys.modules); sys.stdout.reconfigure(encoding='utf-8'); print(t)"],
                        cwd=A.APP_DIR, capture_output=True, text=True, encoding="utf-8", timeout=120)

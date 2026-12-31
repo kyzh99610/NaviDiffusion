@@ -111,7 +111,8 @@ def _runtime() -> list[str]:
         gpus = [f"HIP GPU {d.get('index', i)}: {d.get('name', '?')} ({d.get('arch', '?')})" for i, d in enumerate(rocm_env.gpu_devices(bins, unfiltered=True))]
         res = rocm_env.choose()
         if res.get("native_python"):
-            return (gpus or ["HIP GPUs: none found"]) + [f"Runtime picked: native ROCm, {res.get('arch') or '?'}"]
+            problem = res.get("native_note")                      # a folder moved deeper after the install: the kernels don't open, and torch crashes
+            return (gpus or ["HIP GPUs: none found"]) + [f"Runtime picked: native ROCm, {res.get('arch') or '?'}"] + ([f"PROBLEM: {problem}"] if problem else [])
         return (gpus or ["HIP GPUs: none found"]) + [f"Runtime picked: {res.get('runtime') or 'none'}, {res.get('arch') or '?'}"
                                                      + (f". Note: {res['note']}" if res.get("note") else "")]
     except Exception as e:                                       # a report never fails because one line of it did
@@ -134,6 +135,13 @@ def report() -> str:
     return scrub("\n".join(lines))
 
 
+def shorten(text: str, head: int = 3000, tail: int = 2000) -> str:
+    """The start of a long output says what went wrong, the end how it ended: a native crash prints pages of addresses between them."""
+    if len(text) <= head + tail:
+        return text
+    return f"{text[:head]}\n[... {len(text) - head - tail} characters left out ...]\n{text[-tail:]}"
+
+
 def self_test(timeout: int = 1500) -> str:
     """selftest_zluda.py through the launcher this GPU uses. The first run on ZLUDA compiles kernels, which takes minutes."""
     sys.path.insert(0, str(APP_DIR))
@@ -147,7 +155,7 @@ def self_test(timeout: int = 1500) -> str:
         r = subprocess.run(["cmd", "/c", str(APP_DIR / bat), "selftest_zluda.py"], cwd=APP_DIR, capture_output=True, timeout=timeout,
                            env=dict(os.environ, PYTHONUTF8="1"), stdin=subprocess.DEVNULL)
         out = (r.stdout + r.stderr).decode("utf-8", errors="replace").replace("\r\n", "\n").strip()
-        return scrub(f"{bat}, exit code {r.returncode}\n{out[-6000:]}")
+        return scrub(f"{bat}, exit code {r.returncode}\n{shorten(out)}")
     except subprocess.TimeoutExpired:
         return f"{bat}: no result after {timeout // 60} minutes"
     except OSError as e:

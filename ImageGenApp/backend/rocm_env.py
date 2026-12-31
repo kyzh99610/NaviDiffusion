@@ -179,6 +179,7 @@ def choose(gpu_index: int | None = None) -> dict:
     arch, name = dev["arch"], dev["name"]
     res = {"arch": arch, "gpu": name, "gpu_index": idx, "runtime": "", "rocm_bin": "",
            "hip_path": "", "tensile": "", "note": "", "native_python": native_python(arch)}
+    res["native_note"] = native_path_problem() if res["native_python"] else ""     # moved deeper after the install: torch crashes at its first matmul
     if gpu_index is not None and devs and not 0 <= gpu_index < len(devs):
         res["note"] = f"GPU {gpu_index} doesn't exist (HIP sees {len(devs)}) - using GPU 0"
     for label, b in cands:
@@ -219,6 +220,8 @@ def _bat(res: dict) -> str:
         lines.append(f'set "ROCM_NOTE={_bat_value(res["note"])}"')
     if res.get("native_python"):
         lines.append(f'set "ROCM_NATIVE_PY={_bat_value(res["native_python"])}"')
+    if res.get("native_note"):
+        lines.append(f'set "ROCM_NATIVE_NOTE={_bat_value(res["native_note"])}"')
     return "\n".join(lines)
 
 

@@ -106,6 +106,7 @@ if not exist "%PYTHON%" (
 set "HIP_FOUND=0"
 set "ROCM_BIN="
 set "ROCM_NOTE="
+set "ROCM_NATIVE_NOTE="
 set "ROCM_GPU_INDEX="
 set "ROCM_NATIVE_PY="
 set "IMAGEGEN_GPU=!GPU_INDEX!"
@@ -133,6 +134,7 @@ if "!USE_NATIVE!"=="1" (
     set "PYTHON=!ROCM_NATIVE_PY!"
     set "ROCBLAS_TENSILE_LIBPATH="
     echo [INFO] GPU !GPU_INDEX! !ROCM_ARCH! - native ROCm PyTorch
+    if defined ROCM_NATIVE_NOTE echo [WARN] !ROCM_NATIVE_NOTE!
 ) else if defined ROCM_BIN (
     set "HIP_FOUND=1"
     echo [INFO] GPU !GPU_INDEX! !ROCM_ARCH! - ROCm runtime: !ROCM_RUNTIME! ^(!ROCM_BIN!^)

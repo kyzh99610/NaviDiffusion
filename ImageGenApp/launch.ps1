@@ -94,6 +94,7 @@ if ($UseNative) {
     $env:IMAGEGEN_BACKEND = "cuda"
     Remove-Item Env:ROCBLAS_TENSILE_LIBPATH -ErrorAction SilentlyContinue
     Write-Host "[INFO] GPU $($Rocm.gpu_index) $($Rocm.arch) - native ROCm PyTorch"
+    if ($Rocm.native_note) { Write-Warning $Rocm.native_note }
 }
 $UseZluda = (-not $UseNative) -and (-not $NoZluda) -and (-not $Dml) -and (-not $Cpu) -and ($null -ne $ZludaExe) -and (Test-Path $ZludaExe) -and ($null -ne $RocmBin)
 $hfCache = Join-Path $RepoDir ".hf_cache"
