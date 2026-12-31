@@ -1,6 +1,6 @@
 """
 ui_settings.py - the preference block of the Settings tab (prompt weights, eye style, power profile, cool mode, pause while hot): its components and its handlers,
-moved out of app.py in round 12 (no behaviour change). `build_prefs_section(ns)` is called from app._build_settings_tab inside its column; `ns` is the app module, so the handlers
+moved out of app.py in round 12 (no behaviour change). `build_prefs_section(ns)` is called from tab_settings.build_tab inside its column; `ns` is the app module, so the handlers
 reach the app's own helpers at call time (`ns._save_pref` - the tests patch it on the app module) and nothing here imports app.
 """
 from __future__ import annotations

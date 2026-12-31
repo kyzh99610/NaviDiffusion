@@ -1,5 +1,5 @@
 """
-ui_inpaint.py - the handlers of the Inpaint accordion (🖌 Inpaint, 🦋 Swap, 🖐 Re-draw hand), moved out of app._build_generate_tab in round 16 (no behaviour change).
+ui_inpaint.py - the handlers of the Inpaint accordion (🖌 Inpaint, 🦋 Swap, 🖐 Re-draw hand), moved out of tab_generate.build_tab in round 16 (no behaviour change).
 `build_handlers(ns)` returns (do_inpaint_ui, do_swap_ui, do_hand_redraw_ui); `ns` is the app module, so everything the handlers use — the model (`ns.sd`, rebound on a model switch), the Generate tab's model helpers
 (`ns._GEN_HELPERS`, registered when the tab is built), `ns._save_outputs`, the abort flag — is looked up at call time (the tests patch these on the app module) and nothing here imports app.
 """

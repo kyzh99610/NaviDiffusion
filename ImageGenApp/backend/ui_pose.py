@@ -1,6 +1,6 @@
 """
 ui_pose.py - the Generate tab's 🧍 Pose / Composition control accordion (round 34, composition added in round 37): its components and its handlers (extract a skeleton or a depth map from a
-picture, save / delete poses, download the pinned files). `build_section(ns, ls)` is called from app._build_generate_tab right after the colour-strength accordion; `ns` is the app module
+picture, save / delete poses, download the pinned files). `build_section(ns, ls)` is called from tab_generate.build_tab right after the colour-strength accordion; `ns` is the app module
 (not used for state: the section only reads and writes backend.pose_control / backend.composition), `ls` the last session's settings. It returns the six controls that travel with every
 Generate (`extras`: checkbox, pose, strength, model, legs, control type), in the order of the extra keys pc_on / pc_pose / pc_strength / pc_model / pc_legs / pc_type.
 
