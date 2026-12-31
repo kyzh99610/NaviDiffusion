@@ -299,7 +299,7 @@ The app finds the newest AMD Ryzen AI SDK in `Program Files\RyzenAI` (1.9.0 meas
 
 ```
 ImageGenApp/
-├── app.py                    # Main Gradio application (entry point)
+├── app.py                    # Entry point: start-up, shared helpers, puts the tabs together
 ├── config.py                 # Paths, device detection, ZLUDA/cuDNN setup
 ├── requirements.txt          # Python dependencies
 ├── requirements-rocm.txt     # The same pins for native ROCm (Python 3.12)

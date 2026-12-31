@@ -22,7 +22,7 @@ AMD's native ROCm PyTorch instead (Python 3.12, no ZLUDA; see "Native ROCm PyTor
 <repo root>\                       ← runtimes/models are .gitignored (installer\setup.ps1 downloads them)
 ├── AGENTS.md                      ← this file
 ├── ImageGenApp/                   ← the app
-│   ├── app.py                     ← Gradio Blocks UI (~6000 lines), all callbacks, _save_outputs()
+│   ├── app.py                     ← Gradio Blocks UI (~2200 lines): start-up, shared helpers, _save_outputs(), puts the tabs together; each tab is backend/tab_NAME.py, parts of Generate are backend/gen_NAME.py
 │   ├── config.py                  ← paths, device detection, ZLUDA env/cuDNN setup (import first!)
 │   ├── launch.bat / launch.ps1    ← main launchers (native ROCm when installed, else ZLUDA v6 + therock_sdk PATH setup)
 │   ├── run_zluda.bat <script.py>  ← run any script under the launch.bat ZLUDA environment

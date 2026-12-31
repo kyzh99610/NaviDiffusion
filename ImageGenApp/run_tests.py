@@ -529,6 +529,20 @@ def _():
 print("\n[6/8] App.py SmartSplit Generation Path Routing")
 # ══════════════════════════════════════════════════════════════════════════
 
+class _UiName:
+    """One name of the `ui` namespace (backend/gen_*.py), read and replaced like a closure cell."""
+    def __init__(self, ui, name):
+        self.__dict__.update(ui=ui, name=name)
+    cell_contents = property(lambda self: getattr(self.ui, self.name), lambda self, v: setattr(self.ui, self.name, v))
+
+
+def _inner(fn) -> dict:
+    """The names a tab's handler sees: its own closure, and what it gets through `ui`."""
+    cells = dict(zip(fn.__code__.co_freevars, fn.__closure__ or ()))
+    ui = vars(cells["ui"].cell_contents) if "ui" in cells else {}
+    return {**{k: _UiName(cells["ui"].cell_contents, k) for k in ui}, **cells}
+
+
 @test("app.py (round 26: behaviour) exposes the SmartSplit components the Settings tab and Generate path use")
 def _():
     import app as _app
@@ -5004,9 +5018,9 @@ def _app_closures():
     b = _app.build_app()
     by = {getattr(getattr(f.fn, "__wrapped__", f.fn), "__name__", "?"): f for f in b.fns.values()}
     xy = getattr(by["do_xy_grid"].fn, "__wrapped__", by["do_xy_grid"].fn)
-    cl = dict(zip(xy.__code__.co_freevars, xy.__closure__))
+    cl = _inner(xy)
     dg = cl["do_generate"].cell_contents
-    gcl = dict(zip(dg.__code__.co_freevars, dg.__closure__))
+    gcl = _inner(dg)
     return _app, dg, gcl["_hires_pass"].cell_contents
 
 
@@ -5839,7 +5853,7 @@ class _BatchEnv:
         self.cb = getattr(by["do_card_batch"].fn, "__wrapped__", by["do_card_batch"].fn)
         self.xy = getattr(by["do_xy_grid"].fn, "__wrapped__", by["do_xy_grid"].fn)
         for fn in (self.cb, self.xy):
-            cl = dict(zip(fn.__code__.co_freevars, fn.__closure__))
+            cl = _inner(fn)
             cl["_ensure_model"].cell_contents = lambda *a, **k: (True, "ok")
             cl["_sync_loras"].cell_contents = lambda *a, **k: ""
         env = self
@@ -5893,7 +5907,7 @@ def _():
     assert not err and [round(v, 2) for v in vals] == [0.2, 0.3, 0.4], (vals, err)
     with _BatchEnv() as E:
         seen = []
-        cl = dict(zip(E.xy.__code__.co_freevars, E.xy.__closure__))
+        cl = _inner(E.xy)
         cl["do_generate"].cell_contents = lambda *a, **k: (seen.append(dict(k["extra"])) or [Image.new("RGB", (a[5], a[6]))], "info", [])
         for axis, on, den in (("Eye denoise", "ed_on", "ed_denoise"), ("Face denoise", "fd_on", "fd_denoise"), ("Hand denoise", "hd_on", "hd_denoise")):
             seen.clear()
@@ -5918,7 +5932,7 @@ def _():
     assert _app._sr_replace("pink eyes, b", "pink eyes", "") == "b" and _app._sr_replace("a, x", "x", "y") == "a, y"
     with _BatchEnv() as E:
         seen = []
-        cl = dict(zip(E.xy.__code__.co_freevars, E.xy.__closure__))
+        cl = _inner(E.xy)
         cl["do_generate"].cell_contents = lambda *a, **k: (seen.append((a[0], a[1])) or [Image.new("RGB", (a[5], a[6]))], "info", [])
         out = E.run_xy("Negative S/R", 'bad, "", "bad, worse"')
         assert seen == [("1girl", "bad"), ("1girl", ""), ("1girl", "bad, worse")], seen
@@ -6021,7 +6035,7 @@ def _():
         assert e2 and not v2, (bad, v2, e2)
     with _BatchEnv() as E:
         seen = []
-        cl = dict(zip(E.xy.__code__.co_freevars, E.xy.__closure__))
+        cl = _inner(E.xy)
         cl["do_generate"].cell_contents = lambda *a, **k: (seen.append(dict(k["extra"])) or [Image.new("RGB", (a[5], a[6]))], "info", [])
         E.run_xy("Colour strength", "1.0, 0.9, 0.8, 0.7")
         assert [s["cs"] for s in seen] == [1.0, 0.9, 0.8, 0.7], seen
@@ -6058,7 +6072,7 @@ def _():
         assert "waving (cowboy)" in _app._xy_values("Pose", "nonsense")[1] and "none" in _app._xy_values("Pose", "nonsense")[1]        # the refusal lists the poses
         with _BatchEnv() as E:
             seen = []
-            cl = dict(zip(E.xy.__code__.co_freevars, E.xy.__closure__))
+            cl = _inner(E.xy)
             cl["do_generate"].cell_contents = lambda *a, **k: (seen.append(dict(k["extra"])) or [Image.new("RGB", (a[5], a[6]))], "info", [])
             E.run_xy("Pose", "waving, mine, none")
             assert [(s["pc_on"], s["pc_pose"] if s["pc_on"] else None) for s in seen] == [(True, "★ waving (cowboy)"), (True, "mine"), (False, None)], seen
@@ -6440,7 +6454,7 @@ def _():
 
     def run(cfg, pipe, i2i=False):
         with _BatchEnv() as E, patch.object(SDP, "_load_scheduler", lambda *a, **k: None), patch.object(_app, "_smartsplit_cfg", cfg), patch.object(_app, "_smartsplit_pipe", pipe):
-            gen = dict(zip(E.cb.__code__.co_freevars, E.cb.__closure__))["do_generate"].cell_contents                       # the Generate tab's own do_generate
+            gen = _inner(E.cb)["do_generate"].cell_contents                       # the Generate tab's own do_generate
             _app._generation_abort.clear()                                                                                 # an earlier test's Stop must not end this run before it starts
             gen("1girl", "bad", "Euler a", 4, 6.0, 256, 256, 1, 11, Image.new("RGB", (256, 256)) if i2i else None, 0.5, i2i, True, _app._clean_extra({}),
                 progress=lambda *a, **k: None)
@@ -7247,8 +7261,8 @@ def _():
     from PIL import Image
     from unittest.mock import patch
     with _BatchEnv() as E:
-        gen = dict(zip(E.cb.__code__.co_freevars, E.cb.__closure__))["do_generate"].cell_contents
-        dpass = dict(zip(gen.__code__.co_freevars, gen.__closure__))["_detail_pass"].cell_contents
+        gen = _inner(E.cb)["do_generate"].cell_contents
+        dpass = _inner(gen)["_detail_pass"].cell_contents
         seen = {}
         fake = lambda kind: (lambda sdp, im, prompt, neg, **kw: (seen.setdefault(kind, []).append(kw["steps"]), (im, 1))[1])
         ex = _app._clean_extra(dict(fd_denoise=0.35, hd_denoise=0.35, ed_denoise=0.4))
@@ -7265,7 +7279,7 @@ def _():
 def _():
     import re as _re
     with _BatchEnv() as E:
-        gen = dict(zip(E.cb.__code__.co_freevars, E.cb.__closure__))["do_generate"].cell_contents
+        gen = _inner(E.cb)["do_generate"].cell_contents
         quiet = lambda *a, **k: None
         E._app._generation_abort.clear()                 # an earlier test may have left a Stop set
         for use_i2i, said in ((True, True), (False, False)):
@@ -7279,7 +7293,7 @@ def _():
 def _():
     import re as _re
     with _BatchEnv() as E:
-        gen = dict(zip(E.cb.__code__.co_freevars, E.cb.__closure__))["do_generate"].cell_contents
+        gen = _inner(E.cb)["do_generate"].cell_contents
         E._app._generation_abort.clear()
 
         def warned(family, sampler):
@@ -8552,9 +8566,9 @@ def _():
                 and [PL.shot_type(WC.resolve(P, b + i)) for i in range(4)].count("Portrait") >= 1)
     want = [PL.shot_type(WC.resolve(P, base + i)) for i in range(4)]
     with _BatchEnv() as E:
-        cl = dict(zip(E.xy.__code__.co_freevars, E.xy.__closure__))
+        cl = _inner(E.xy)
         dg = cl["do_generate"].cell_contents
-        gcl = dict(zip(dg.__code__.co_freevars, dg.__closure__))
+        gcl = _inner(dg)
         ran = []
         gcl["_hires_pass"].cell_contents = lambda imgs, seeds, prompt, neg, cfg, sched, ex, progress: (ran.append(("hires", prompt, ex["hires_steps"])) or (imgs, "<br>hires"))
         gcl["_detail_pass"].cell_contents = lambda kind, imgs, seeds, prompt, neg, steps, cfg, sched, ex, progress: (ran.append((kind, prompt)) or (imgs, "<br>" + kind))
@@ -8745,7 +8759,7 @@ def _():
     assert not any("repeated" in w for w in _pt.prompt_warnings("1girl, smile, {a|b}, {a|b}"))
     # a real Generate: the negative that reaches the pipeline (and the record) is the cleaned one
     with _BatchEnv() as E:
-        cl = dict(zip(E.xy.__code__.co_freevars, E.xy.__closure__))
+        cl = _inner(E.xy)
         dg = cl["do_generate"].cell_contents
         out_dir = E._app.OUTPUTS_DIR
         old = NH.CONFIG["on"]
