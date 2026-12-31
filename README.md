@@ -2,6 +2,8 @@
   <img src="docs/assets/header.svg" alt="NaviDiffusion: Stable Diffusion on AMD Radeon, on plain Windows" width="100%">
 </p>
 
+<p align="center"><b>English</b> · <a href="README.zh-CN.md">中文</a></p>
+
 <p align="center">
   <a href="https://github.com/kyzh99610/NaviDiffusion/actions/workflows/tests.yml"><img src="https://github.com/kyzh99610/NaviDiffusion/actions/workflows/tests.yml/badge.svg" alt="Test status"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 and 11">
@@ -73,7 +75,7 @@ Your browser opens at `http://127.0.0.1:7860`. No model yet? The **Civitai Hub**
 > [!NOTE]
 > The first picture is slow, once. The GPU kernels are compiled for your card: up to 15 minutes on ZLUDA, about a minute per picture size on native ROCm. After that, pictures take seconds.
 
-Step by step, with every launch option: [docs/INSTALL.md](docs/INSTALL.md)
+Step by step, with every launch option: [docs/INSTALL.md](docs/INSTALL.md). To update later, run `installer\update.bat`; what changed is in the [changelog](CHANGELOG.md).
 
 ## Speed
 
@@ -119,7 +121,7 @@ Each workaround was switched off in turn to prove it is needed: [docs/HOW-IT-WOR
 
 ## Contributing
 
-Results from cards that aren't marked as tested help the most: run `ImageGenApp\run_zluda.bat selftest_zluda.py` (or `run_rocm.bat`) and [open an issue](https://github.com/kyzh99610/NaviDiffusion/issues/new/choose) with the output.
+Results from cards that aren't marked as tested help the most: run `ImageGenApp\report.bat`, which tests the GPU and collects the versions without your name or folders, and paste the result into a [card report](https://github.com/kyzh99610/NaviDiffusion/issues/new?template=card_report.yml).
 
 For code, run the test suite before a pull request. It needs no GPU and takes about 90 seconds:
 
@@ -127,7 +129,7 @@ For code, run the test suite before a pull request. It needs no GPU and takes ab
 python-3.12\python.exe ImageGenApp\run_tests_parallel.py
 ```
 
-On native ROCm, use `python-rocm\Scripts\python.exe` instead. [AGENTS.md](AGENTS.md) describes the layout and the rules, for people and for AI assistants.
+On native ROCm, use `python-rocm\Scripts\python.exe` instead. More in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits and license
 

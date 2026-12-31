@@ -49,7 +49,7 @@ ZH = {
     "Raw Chunk Content": "原始数据块", "Tag threshold": "标签阈值",
     # civitai / models
     "Civitai API Key (required for NSFW/explicit content)": "Civitai API 密钥（NSFW 内容需要）", "Search": "搜索", "Type": "类型",
-    "Base Model": "基础模型", "Sort": "排序", "Version": "版本", "Model": "模型", "LoRA": "LoRA 模型", "Content": "内容", "Download Progress": "下载进度", "Detected Hardware": "检测到的硬件",
+    "Base Model": "基础模型", "Sort": "排序", "Version": "版本", "Model": "模型", "LoRA": "LoRA 模型", "Content": "内容", "Download Progress": "下载进度", "Detected Hardware": "检测到的硬件", "Problem report": "问题报告",
     "Installed Models": "已安装的模型", "Name search": "名称搜索", "Tag": "标签",
     "Download (SHA-256 checked, nothing downloads by itself)": "下载（SHA-256 校验，不会自动下载）", "HF Token": "HuggingFace 令牌",
     # train
@@ -93,7 +93,7 @@ ZH = {
     "📁 Batch — clean a whole folder (auto-detect)": "批量去水印", "🔎 Detection Settings": "检测设置",
     "📁 Step 1 — Prepare Dataset": "第 1 步 准备数据集", "🏷️ Step 2 — Caption / Tag Images": "第 2 步 标注图片",
     "⚙️ Step 3 — Training Configuration": "第 3 步 训练配置", "🚀 Step 4 — Train!": "第 4 步 开始训练", "🧠 Base model (checkpoint)": "基础模型",
-    "📂 Image folder": "图片文件夹", "🔍 Hardware report": "硬件报告", "⚡ Accelerated SDXL text encoding (iGPU)": "核显加速 SDXL 文本编码",
+    "📂 Image folder": "图片文件夹", "🔍 Hardware report": "硬件报告", "🩺 Report a problem": "反馈问题", "⚡ Accelerated SDXL text encoding (iGPU)": "核显加速 SDXL 文本编码",
     "🧪 Advanced — experimental features (not needed on most PCs)": "实验功能", "🔬 Max detail — Real-ESRGAN 2× before the eye pass": "🔬 最大细节 — 修眼睛前先放大 2 倍",
     "✋ Also re-draw hands": "同时重绘手部", "👁 Also re-draw eyes": "同时重绘眼睛", "✏️ Manual mask only (no auto-detect)": "仅手动蒙版",
     "⭐ only": "仅收藏",
@@ -125,7 +125,7 @@ ZH = {
     "📂 Show in folder": "在文件夹中显示", "🔬 Sharpen eyes for every ⭐ favourite": "锐化所有收藏图的眼睛",
     "💾 Save plan": "保存计划", "📋 Check plan": "检查计划", "🧪 Test run (1 of each)": "试运行（每个 1 张）", "▶ Start": "开始",
     "⏹ Stop after this setting": "本设置后停止", "⏯ Resume": "继续上次", "Enlarge the best pictures at the end (how many)": "结束时放大最好的图（几张）", "🔄 Status": "状态", "➕ Add folder": "添加文件夹", "⭐ Star the clicked picture": "收藏所选图片",
-    "🔄 Re-detect Hardware": "重新检测硬件", "⚙ Apply SmartSplit Config": "应用分流配置",
+    "🔄 Re-detect Hardware": "重新检测硬件", "🩺 Make the report": "生成报告", "⚙ Apply SmartSplit Config": "应用分流配置",
     "🌐 Fetch Danbooru General Tags": "获取 Danbooru 通用标签", "🌐 Fetch Danbooru Quality Tags": "获取 Danbooru 质量标签",
     "✨ Add character tags (trigger words + tags in ≥ 50 % of its training images)": "添加角色标签",
     "🧍 Pose / composition control — pick the pose or copy a picture's composition, keep her look": "🧍 姿势 / 构图控制 — 指定姿势或照搬一张图的构图，长相不变",

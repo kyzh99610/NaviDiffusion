@@ -311,7 +311,6 @@ def _from_pretrained(cls, repo_id: str, **kwargs):
 
 def _is_sdxl(model_path_or_id: str) -> bool:
     """Detect SDXL-class model (SDXL/Pony/Illustrious) from sidecar or name."""
-    import re
     # 1) Civitai sidecar — most reliable
     bm = _read_sidecar_base(model_path_or_id)
     if bm:
@@ -335,7 +334,6 @@ def _is_sdxl(model_path_or_id: str) -> bool:
 
 def _model_family(model_path_or_id: str) -> str:
     """Classify model into family: 'pony', 'illustrious', 'sdxl', or 'sd15'."""
-    import re
     # 1) Civitai sidecar
     bm = _read_sidecar_base(model_path_or_id)
     if bm:

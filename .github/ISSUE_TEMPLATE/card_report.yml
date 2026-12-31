@@ -1,0 +1,33 @@
+name: Card report / 显卡测试结果
+description: Tell us how your Radeon does. Reports from cards not marked as tested help most.
+title: "[card] "
+body:
+  - type: input
+    id: card
+    attributes:
+      label: Graphics card / 显卡
+      placeholder: RX 6800 XT 16 GB
+    validations: { required: true }
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result / 结果
+      options:
+        - Pictures come out right / 出图正常
+        - Runs, but the pictures are wrong / 能运行，但图片不对
+        - Runs, but slowly / 能运行，但很慢
+        - Doesn't run / 不能运行
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes:
+      label: Report with the self-test / 报告（含自检）
+      description: Run `ImageGenApp\report.bat` and paste all of `ImageGenApp\logs\report.txt`. Please read it before you post it.
+      render: text
+    validations: { required: true }
+  - type: textarea
+    id: speed
+    attributes:
+      label: Speed (optional) / 速度（可选）
+      description: Seconds per picture, with the model type, size and steps. Take the second picture; the first one compiles kernels.
+      placeholder: SDXL 1024×1024, 20 steps, 12 s

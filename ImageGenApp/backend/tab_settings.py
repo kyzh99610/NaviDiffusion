@@ -11,7 +11,8 @@ from pathlib import Path
 
 import gradio as gr
 
-from backend.i18n import T          # 中文 / English (backend/i18n.py)
+from backend import about as _about
+from backend.i18n import L, T          # 中文 / English (backend/i18n.py)
 
 
 def build_tab(ns):
@@ -90,6 +91,19 @@ def build_tab(ns):
                         interactive=False,
                     )
                     refresh_hw_btn = gr.Button("🔄 Re-detect Hardware")
+
+                with gr.Accordion("🩺 Report a problem", open=False):
+                    gr.HTML(L('Makes a text with your app version, GPU, driver and package versions, to paste into a '
+                              '<a href="https://github.com/kyzh99610/NaviDiffusion/issues/new/choose" target="_blank">bug report ↗</a>. '
+                              'Your user name, folders and keys are left out, and nothing is sent anywhere. '
+                              '<code>ImageGenApp\\report.bat</code> adds the GPU self-test.',
+                              '生成一段文字：程序版本、显卡、驱动和各个包的版本，可以贴到 '
+                              '<a href="https://github.com/kyzh99610/NaviDiffusion/issues/new/choose" target="_blank">问题反馈 ↗</a> 里。'
+                              '用户名、文件夹和密钥都不会写进去，也不会发送到任何地方。'
+                              '运行 <code>ImageGenApp\\report.bat</code> 还会加上显卡自检。'))
+                    report_btn = gr.Button("🩺 Make the report")
+                    report_txt = gr.Textbox(label="Problem report", lines=12, interactive=False, buttons=["copy"])
+                    report_btn.click(_about.report, [], [report_txt])
 
                 gr.Markdown("### 🔗 Links")
                 gr.HTML(

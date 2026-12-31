@@ -1,0 +1,26 @@
+name: Bug report / 问题反馈
+description: Something doesn't work. English or 中文.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / 发生了什么？
+      description: Include the steps that lead to it, if you know them.
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes:
+      label: Report / 报告
+      description: |
+        Run `ImageGenApp\report.bat` and paste all of `ImageGenApp\logs\report.txt`. If the app starts, you can also use Settings → 🩺 Report a problem.
+        It leaves out your user name, folders and keys. Please read it before you post it.
+        运行 `ImageGenApp\report.bat`，把 `ImageGenApp\logs\report.txt` 的全部内容贴到这里。
+      render: text
+    validations: { required: true }
+  - type: textarea
+    id: console
+    attributes:
+      label: Console output / 控制台输出
+      description: The error from the console window, and the first 15 lines launch.bat prints. Remove API keys and your user name from paths.
+      render: text

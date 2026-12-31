@@ -82,7 +82,15 @@ powershell -ExecutionPolicy Bypass -File make_shortcuts.ps1
 This adds a **NaviDiffusion** shortcut to your Desktop and Start menu. It opens the app in its own
 window, shows a loading screen while it starts, and frees the GPU when you close it.
 
-## Updating from a version with Python 3.10
+## Updating
+
+- **From the ZIP:** close the app and run `installer\update.bat`. It downloads the current version, asks, and replaces the program files. Models, settings, pictures and the Python environments stay. So do your own versions of the starter wildcards, presets and poses. The replaced files are saved in `_update_backup\`, which you can delete once the new version works.
+- **From a git clone:** `git pull`
+- **Your copy has no `installer\update.bat` yet:** [download the ZIP](https://github.com/kyzh99610/NaviDiffusion/archive/refs/heads/main.zip) once more, extract it somewhere else, and copy its contents over your folder.
+
+If the Python packages changed, the updater names the installer to run again. The app shows its version next to the name, and [CHANGELOG.md](../CHANGELOG.md) lists what changed.
+
+### From a version with Python 3.10
 
 Versions up to December 2026 used Python 3.10, which gets no more security fixes. After you update the files:
 

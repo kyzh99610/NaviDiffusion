@@ -7,6 +7,8 @@ modules come from the same palette.
 """
 import gradio as gr
 
+from backend.about import version
+
 BG, SURFACE, RAISED, LINE = "#0f0f11", "#18181b", "#26262b", "#3a3a42"
 TEXT, SOFT, MUTED = "#ecebf0", "#c2c0ca", "#a5a3ad"
 EMBER, EMBER_SOFT, GOLD = "#ff7a45", "#ff9a6b", "#ffc07a"
@@ -22,7 +24,7 @@ LOGO = (
 
 
 def header_html(badges: str, right: str) -> str:
-    return (f'<div id="nd-header">{LOGO}<span class="nd-name">Navi<b>Diffusion</b></span>{badges}'
+    return (f'<div id="nd-header">{LOGO}<span class="nd-name">Navi<b>Diffusion</b></span><span class="nd-ver">{version()}</span>{badges}'
             f'<span class="nd-right">{right}</span></div>')
 
 
@@ -72,6 +74,7 @@ main.app, .gradio-container > .main {{ max-width: none !important; padding: 0 !i
 #nd-header {{ display: flex; align-items: center; gap: 12px; padding: 14px 2px 10px; flex-wrap: wrap; }}
 #nd-header .nd-name {{ font-size: 22px; font-weight: 400; letter-spacing: -.01em; color: {TEXT}; margin-right: 6px; }}
 #nd-header .nd-name b {{ font-weight: 700; }}
+#nd-header .nd-ver {{ font-size: 12.5px; color: {MUTED}; margin-right: 4px; }}
 #nd-header .nd-right {{ margin-left: auto; display: flex; gap: 8px; align-items: center; }}
 .nd-pill {{ display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; background: {SURFACE};
             border: 1px solid #2c2c33; color: {SOFT}; font-size: 13px; }}

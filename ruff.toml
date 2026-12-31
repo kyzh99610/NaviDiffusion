@@ -1,0 +1,5 @@
+# Only rules that find real mistakes (undefined names, syntax errors, broken comparisons), not style.
+target-version = "py312"
+extend-exclude = ["python-3.12", "python-rocm", "ZLUDA_v6", "therock_sdk"]
+[lint]
+select = ["E9", "F63", "F7", "F82", "F811", "B006", "PLE"]

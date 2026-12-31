@@ -28,11 +28,13 @@ AMD's native ROCm PyTorch instead (Python 3.12, no ZLUDA; see "Native ROCm PyTor
 │   ├── run_zluda.bat <script.py>  ← run any script under the launch.bat ZLUDA environment
 │   ├── install_rocm.bat           ← optional native ROCm PyTorch (python-rocm\, requirements-rocm.txt)
 │   ├── run_rocm.bat <script.py>   ← run any script on native ROCm
+│   ├── VERSION                    ← the date of the release; shown in the header, compared by the updater. Raise it with CHANGELOG.md
+│   ├── report.bat                 ← backend/about.py: versions + GPU self-test for a bug report, personal details removed
 │   ├── install.bat / requirements.txt
 │   ├── selftest_zluda.py          ← GPU-vs-CPU correctness check (GEMM/conv/attention/GroupNorm)
 │   ├── smoke_gpu.py               ← end-to-end GPU smoke test (run_zluda.bat smoke_gpu.py [--sdxl]; app closed)
 │   ├── wildcards/                 ← starter wildcard files (__outfit__, __pose__…)
-│   ├── run_tests.py               ← 255-test CPU suite (NPU/SmartSplit/accel-TE, UI build, LyCORIS, rocm_env, PNG Info,
+│   ├── run_tests.py               ← 257-test CPU suite (NPU/SmartSplit/accel-TE, UI build, LyCORIS, rocm_env, PNG Info,
 │   │                                 prompt syntax, damaged files, edge cases in user input, launcher flags)
 │   └── backend/
 │       ├── sd_pipeline.py         ← SD 1.x: load, txt2img/img2img, LoRA, GPU VAE decode + VRAM spill check
@@ -64,7 +66,7 @@ AMD's native ROCm PyTorch instead (Python 3.12, no ZLUDA; see "Native ROCm PyTor
 │       ├── ui_zh.py              ← the Chinese names of the controls (labels, tabs, accordions, buttons); labels stay English on the server (the API's names)
 │       ├── ui_messages.py        ← the Chinese of messages and guide texts: whole fragments (EXACT) and templates with values (TEMPLATES → regex in the page)
 │       └── help_content.py        ← bilingual (EN/中文) in-app Help tab — keep in sync with behaviour
-├── installer/                     ← setup.bat/ps1 (fresh-PC bootstrap: Python, packages, ZLUDA, gfx1031 kernels)
+├── installer/                     ← setup.bat/ps1 (fresh-PC bootstrap: Python, packages, ZLUDA, gfx1031 kernels), update.bat/ps1 (ZIP copies: new files over old, with backup and rollback)
 ├── python-3.12/                   ← portable Python (use this, not system python)
 ├── python-rocm/                   ← optional native ROCm PyTorch environment (install_rocm.bat), Python 3.12, no ZLUDA
 ├── ZLUDA_v6/zluda/                ← ZLUDA v6 (downloaded by setup)
@@ -83,7 +85,7 @@ ImageGenApp\launch.bat [--port N] [--share] [--cpu] [--dml] [--zluda] [--gpu N] 
 ImageGenApp\install_rocm.bat                    :: native ROCm PyTorch in python-rocm\ (RX 9070 XT, 780M): launch.bat then uses it, --zluda keeps ZLUDA
 ImageGenApp\run_rocm.bat selftest_zluda.py      :: the same checks on native ROCm (run_rocm.bat smoke_gpu.py --sdxl too)
 ImageGenApp\run_zluda.bat selftest_zluda.py     :: GPU correctness (exit 0 = OK); add --cudnn to test MIOpen
-python-3.12\python.exe ImageGenApp\run_tests.py :: 255 tests, about 4 minutes; run_tests_parallel.py does it in 90 s without opening the GPU; NPU tests skip on machines without a Ryzen AI NPU
+python-3.12\python.exe ImageGenApp\run_tests.py :: 257 tests, about 4 minutes; run_tests_parallel.py does it in 90 s without opening the GPU; NPU tests skip on machines without a Ryzen AI NPU
 ImageGenApp\run_zluda.bat smoke_gpu.py --sdxl   :: GPU smoke test with the app closed (11 checks)
 installer\setup.bat                              :: fresh PC: Python, packages, ZLUDA v6, gfx1031 kernels (SHA-256 pinned)
 ```

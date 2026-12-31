@@ -19,6 +19,7 @@ __pycache__/
 
 # Installer scratch
 /installer/tmp/
+/_update_backup/
 /installer/ZLUDA_backup_v1/
 
 # App data (models, generated images, per-user settings/keys)

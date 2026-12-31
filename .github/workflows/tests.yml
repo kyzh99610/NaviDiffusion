@@ -9,6 +9,14 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    # Undefined names, syntax errors and the like, in seconds (ruff.toml)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run ruff==0.17.8 check .
+
   cpu-tests:
     # No GitHub runner has a Radeon: this runs the CPU suite. The GPU checks (selftest_zluda.py, smoke_gpu.py) stay local.
     runs-on: windows-latest

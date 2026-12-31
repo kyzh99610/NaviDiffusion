@@ -1,0 +1,21 @@
+# Changelog
+
+The version is the date of the release. It is shown next to the name in the app and stored in `ImageGenApp/VERSION`.
+To update, see [docs/INSTALL.md](docs/INSTALL.md#updating). Measurements and the reasons behind each fix are in the [engineering log](docs/ENGINEERING-LOG.md).
+
+## 2026.12.31
+
+The first numbered version, and the first under the name NaviDiffusion (before: ImageGen Studio).
+
+**New**
+- Python 3.12, Gradio 6 and one tested set of packages for ZLUDA and native ROCm
+- A new look
+- Studio Loop picks up an interrupted run (⏯ Resume), restarts the app if it stops, and can enlarge the best pictures
+- `installer\update.bat` updates a copy made from the ZIP and keeps models, settings and pictures
+- `ImageGenApp\report.bat` and Settings → 🩺 Report a problem collect what a bug report needs, without your name, folders or keys
+- A Chinese README
+
+**Fixed**
+- The same seed gives the same picture after a restart
+- Settings and records are written so that a power loss can't leave half a file
+- Resuming Studio Loop no longer fails when a finished picture was still waiting for its score

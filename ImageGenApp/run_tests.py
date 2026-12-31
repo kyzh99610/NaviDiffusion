@@ -4956,7 +4956,7 @@ def _():
 
 @test("GPU jobs: every handler that touches the pipelines is in the queue group, runs under the lock, no cancels=")
 def _():
-    import threading, time as _t
+    import time as _t
     import app as _app
     b = _app.build_app()
     mutators = {"do_remove_lora", "do_remove_loras", "do_apply_lora", "_ensure_model", "_sync_loras", "do_load_model",
@@ -7648,7 +7648,6 @@ def _():
 
 @test("GPU lock: a generator job resumed on another thread releases the lock (RLock raised and stayed held)")
 def _():
-    import threading
     import app as _app
 
     def job():
@@ -9741,6 +9740,91 @@ def _():
         _app.SETTINGS_DIR = keep[0]
         _app._GEN_HELPERS.clear()
         _app._GEN_HELPERS.update(keep[1])
+
+
+@test("Problem report: works from the standard library alone, names the version, GPU lines and packages, and leaves out the user, the PC, folders and keys")
+def _():
+    import subprocess
+    from backend import about as A, theme as TH
+    v = (Path(A.APP_DIR) / "VERSION").read_text(encoding="utf-8").strip()
+    assert re.fullmatch(r"20\d\d\.\d{1,2}\.\d{1,2}", v) and A.version() == v and v in TH.header_html("", "")
+    users, key = "Users", "0123456789" * 2                                          # invented values, put together here so that no scanner takes them for real ones
+    home = "\\".join(("C:", users, "Pat Doe"))
+    with patch.dict(os.environ, {"USERNAME": "Pat Doe", "COMPUTERNAME": "DESKTOP-Q1", "USERPROFILE": home}):
+        raw = " ".join((home + r"\x.py", home.replace("\\", "/").lower() + "/y", "\\".join(("D:", users, "Other", "z.py")), "on DESKTOP-Q1",
+                        "hf_" + key, "token" + "=" + key, "api_key" + ": " + key, str(A.REPO_DIR) + r"\ImageGenApp\app.py"))
+        out = A.scrub(raw)
+        for bad in ("Pat", "pat doe", "Other", "DESKTOP-Q1", key, str(A.REPO_DIR)):
+            assert bad not in out, (bad, out)
+        assert "<app>" in out and "app.py" in out and "z.py" in out                 # what helps to find the bug stays
+        assert A.scrub("Radeon RX 9070 XT, torch 2.14.0+rocm10.1.0, the token counter works") == \
+            "Radeon RX 9070 XT, torch 2.14.0+rocm10.1.0, the token counter works"
+    with tempfile.TemporaryDirectory() as td:
+        for d in ("torch-2.4.1+cu118.dist-info", "onnxruntime_directml-1.2.dist-info", "other-1.dist-info"):
+            (Path(td) / "Lib" / "site-packages" / d).mkdir(parents=True)
+        assert A.packages(Path(td)) == {"torch": "2.4.1+cu118", "onnxruntime-directml": "1.2"}
+        assert A.packages(Path(td) / "none") == {}
+    r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, '.'); from backend import about; t = about.report(); "
+                        "assert not {'torch', 'config', 'gradio'} & set(sys.modules); sys.stdout.reconfigure(encoding='utf-8'); print(t)"],
+                       cwd=A.APP_DIR, capture_output=True, text=True, encoding="utf-8", timeout=120)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.startswith(f"NaviDiffusion {v}\nWindows ") and "GPU: " in r.stdout and "Install path: " in r.stdout, r.stdout
+
+
+@test("Updater: installs a newer ZIP over a copy, saves what it replaces, keeps models, settings and the user's wildcards, puts everything back when a file can't be written, and leaves a git clone alone")
+def _():
+    import subprocess
+    import zipfile
+    from backend import about as A
+    script = A.REPO_DIR / "installer" / "update.ps1"
+    ps = [str(Path(os.environ["SystemRoot"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"), "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
+    env = {k: v for k, v in os.environ.items() if k.lower() != "psmodulepath"}
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        root = td / "my [copy] & more"                                             # brackets are wildcards to PowerShell
+        def put(base, files):
+            for name, text in files.items():
+                p = base / name
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text, encoding="utf-8")
+        old = {"ImageGenApp/VERSION": "2026.1.1", "ImageGenApp/app.py": "old", "ImageGenApp/same.py": "same", "ImageGenApp/wildcards/pose.txt": "mine",
+               "ImageGenApp/settings/_prefs.json": "prefs", "ImageGenApp/models/checkpoints/m.safetensors": "weights", "ImageGenApp/requirements.txt": "a"}
+        put(root, old)
+        (root / "installer").mkdir()
+        shutil.copy(script, root / "installer" / "update.ps1")
+        new = {"ImageGenApp/VERSION": "2026.2.2", "ImageGenApp/app.py": "new", "ImageGenApp/same.py": "same", "ImageGenApp/wildcards/pose.txt": "theirs",
+               "ImageGenApp/wildcards/extra.txt": "extra", "ImageGenApp/backend/added.py": "added", "ImageGenApp/requirements.txt": "b"}
+        z = td / "main.zip"
+        with zipfile.ZipFile(z, "w") as zf:
+            for name, text in new.items():
+                zf.writestr("NaviDiffusion-main/" + name, text)
+        def run(*a):
+            r = subprocess.run(ps + [str(root / "installer" / "update.ps1"), "-Yes", "-Source", str(z), *a], capture_output=True, text=True, env=env, timeout=120)
+            return r.returncode, r.stdout + r.stderr
+        def state():
+            return {n: (root / n).read_text(encoding="utf-8") for n in {**old, **new} if (root / n).is_file()}
+        # a file that can't be replaced (open without sharing): the copy is exactly as it was
+        import ctypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.CreateFileW.restype = ctypes.c_void_p
+        h = k32.CreateFileW(str(root / "ImageGenApp" / "VERSION"), 0x80000000, 1, None, 3, 0, None)     # others may read it, not write
+        try:
+            code, out = run()
+        finally:
+            k32.CloseHandle(ctypes.c_void_p(h))
+        assert code == 1 and "Your copy is as it was before" in out and state() == old, (code, out, state())
+        code, out = run()
+        assert code == 0 and "Updated to 2026.2.2" in out, out
+        want = {**old, **new, "ImageGenApp/wildcards/pose.txt": "mine"}
+        assert state() == want, state()
+        assert "Kept your versions of" in out and "pose.txt" in out and "packages changed" in out, out
+        saved = sorted((root / "_update_backup").iterdir())[-1]
+        assert (saved / "ImageGenApp" / "app.py").read_text() == "old" and not (saved / "ImageGenApp" / "same.py").exists()
+        code, out = run()
+        assert code == 0 and "Already up to date" in out, out
+        (root / ".git").mkdir()
+        code, out = run("-Force")
+        assert code == 0 and "git pull" in out and state() == want, out
 
 
 print("\n" + "=" * 70)
