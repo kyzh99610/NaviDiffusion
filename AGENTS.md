@@ -5,7 +5,7 @@ Single source of truth for AI assistants (Copilot, Gemini, Claude, Codex…) wor
 User-facing docs: `README.md` (landing page), `docs/` (install, how it works, troubleshooting) and `ImageGenApp/README.md` (every tab).
 Measurements and the fix history ("don't reintroduce") are in `docs/ENGINEERING-LOG.md`: search it before changing a recipe, a workaround or a pin.
 
-**Last updated: 2026-12-30**: Python 3.12, Gradio 6, one shared set of pins, parallel tests, this file split from the log
+**Last updated: 2026-12-31**: every function checked for its effect, the training sizes, Help and all messages in both languages (log 71–74)
 
 ---
 
@@ -34,7 +34,7 @@ AMD's native ROCm PyTorch instead (Python 3.12, no ZLUDA; see "Native ROCm PyTor
 │   ├── selftest_zluda.py          ← GPU-vs-CPU correctness check (GEMM/conv/attention/GroupNorm)
 │   ├── smoke_gpu.py               ← end-to-end GPU smoke test (run_zluda.bat smoke_gpu.py [--sdxl]; app closed)
 │   ├── wildcards/                 ← starter wildcard files (__outfit__, __pose__…)
-│   ├── run_tests.py               ← 260-test CPU suite (NPU/SmartSplit/accel-TE, UI build, LyCORIS, rocm_env, PNG Info,
+│   ├── run_tests.py               ← 267-test CPU suite (NPU/SmartSplit/accel-TE, UI build, LyCORIS, rocm_env, PNG Info,
 │   │                                 prompt syntax, damaged files, edge cases in user input, launcher flags)
 │   └── backend/
 │       ├── sd_pipeline.py         ← SD 1.x: load, txt2img/img2img, LoRA, GPU VAE decode + VRAM spill check
@@ -85,7 +85,7 @@ ImageGenApp\launch.bat [--port N] [--share] [--cpu] [--dml] [--zluda] [--gpu N] 
 ImageGenApp\install_rocm.bat                    :: native ROCm PyTorch in python-rocm\ (RX 9070 XT, 780M): launch.bat then uses it, --zluda keeps ZLUDA
 ImageGenApp\run_rocm.bat selftest_zluda.py      :: the same checks on native ROCm (run_rocm.bat smoke_gpu.py --sdxl too)
 ImageGenApp\run_zluda.bat selftest_zluda.py     :: GPU correctness (exit 0 = OK); add --cudnn to test MIOpen
-python-3.12\python.exe ImageGenApp\run_tests.py :: 260 tests, about 4 minutes; run_tests_parallel.py does it in 90 s without opening the GPU; NPU tests skip on machines without a Ryzen AI NPU
+python-3.12\python.exe ImageGenApp\run_tests.py :: 267 tests, about 4 minutes; run_tests_parallel.py does it in 90 s without opening the GPU; NPU tests skip on machines without a Ryzen AI NPU
 ImageGenApp\run_zluda.bat smoke_gpu.py --sdxl   :: GPU smoke test with the app closed (11 checks)
 installer\setup.bat                              :: fresh PC: Python, packages, ZLUDA v6, gfx1031 kernels (SHA-256 pinned)
 ```
@@ -279,6 +279,7 @@ SDXL on DML: UNet on GPU with device-guard hooks, scheduler math on CPU, TEs + V
 
 ## Conventions
 
+- A new message (error, note, progress) needs its Chinese in `backend/ui_messages.py`: EXACT for a fixed text, TEMPLATES for one with values. Tests fail without it. Measurements go to the log, not into the Help tab.
 - Gradio 6: theme, css and js go to `launch()` (`app.page_options`), `Blocks.fns` is a dict, tabs render when opened (a page script can't find
   controls of a tab nobody opened), tab buttons are `[role="tab"]` (`.tab-nav` is gone). Nothing in `gradio/` is patched any more.
 - `config.py` is the single source of truth for paths and device selection; import it before torch pipelines.

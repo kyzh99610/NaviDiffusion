@@ -63,9 +63,8 @@ def build_tab(ns, gen_lora_dds=()):
                 '<b>🛏️ Body pillows & extreme aspect ratios:</b> '
                 'Images are <em>not</em> forced to a square crop! This tool uses '
                 '<b>aspect-ratio bucketing</b> — each image is assigned to a resolution bucket '
-                'that matches its shape (e.g., a 16:5 body pillow → 960×320 bucket for SD 1.5, '
-                '1920×640 for SDXL). Only a tiny center crop happens if the exact ratio doesn\'t '
-                'exist. <b>Your wide/tall images are preserved.</b>'
+                'that matches its shape (e.g., a 16:5 body pillow → 832×256 for SD 1.5, 1856×576 for SDXL). '
+                'What doesn\'t fit exactly is cropped a little at the edges, usually 1–3 %. <b>Your wide/tall images are preserved.</b>'
                 '</div>'
             )
             with gr.Row():
@@ -290,7 +289,7 @@ def build_tab(ns, gen_lora_dds=()):
             with gr.Row():
                 drop_shared_cb = gr.Checkbox(
                     value=False, label="Let the trigger carry the character (leave out the tags shared by most captions)",
-                    info=T("The auto-tagger writes her hair, eye colour and ornament into every caption, so those tags (not the trigger) end up carrying them. On: tags in at least N % of the captions are left out when you press Prepare (the files stay as they are), so the trigger word learns them. Off (default): captions are used as they are.", "自动打标签会把她的发色、瞳色、发饰写进每条标注，结果是这些标签（而不是触发词）记住了她的特征。打开：按“准备”时，出现在至少 N % 标注里的标签会被省略（文件本身不改），让触发词去学它们。关闭（默认）：标注原样使用。"),
+                    info=T("The auto-tagger writes the character's hair, eye colour and ornament into every caption, so those tags (not the trigger) end up carrying them. On: tags in at least N % of the captions are left out when you press Prepare (the files stay as they are), so the trigger word learns them. Off (default): captions are used as they are.", "自动打标签会把角色的发色、瞳色、发饰写进每条标注，结果是这些标签（而不是触发词）记住了角色的特征。打开：按“准备”时，出现在至少 N % 标注里的标签会被省略（文件本身不改），让触发词去学它们。关闭（默认）：标注原样使用。"),
                     scale=3)
                 drop_pct_sl = gr.Slider(
                     50, 100, value=80, step=5, label="N % of the captions",
@@ -302,8 +301,8 @@ def build_tab(ns, gen_lora_dds=()):
                 '<b>⚠ Memory & time estimates (CPU training):</b><br>'
                 '• <b>SD 1.5 LoRA</b> — ~4 GB RAM, ~2–5 sec/step → 30 images × 10 epochs ≈ 15–25 min<br>'
                 '• <b>SDXL LoRA</b> — ~12 GB RAM, ~10–30 sec/step → 30 images × 10 epochs ≈ 50–150 min<br>'
-                'GPU training (ZLUDA) on an RX 6800M: SD 1.5 ~1.4 s per step (≈ 7 GB VRAM); SDXL ~6 s per step with the base model held in fp16 (≈ 10 GB VRAM, Prepare ~7 min); '
-                'the first run on a PC compiles kernels for ~6 minutes. SDXL training needs a GPU with at least 11 GB.'
+                'GPU training on an RX 9070 XT (native ROCm): SD 1.5 ~0.6 s per step, SDXL ~1.1 s (≈ 8 GB VRAM). On an RX 6800M laptop (ZLUDA): 0.7–1.4 s (≈ 7 GB) and 3–6 s (≈ 10 GB, Prepare ~7 min); '
+                'the first run there compiles kernels for ~6 minutes. SDXL training needs a GPU with at least 11 GB.'
                 '</div>'
             )
 

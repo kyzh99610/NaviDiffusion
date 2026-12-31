@@ -1998,6 +1998,30 @@ def _refresh_checkpoints() -> list:
 
 
 # ═════════════════════════════════════════════════════════════════════════════
+# Choice lists
+# ═════════════════════════════════════════════════════════════════════════════
+_LIVE_LISTS: list = []        # (dropdown, its choices for the model selected on Generate): filled by the tabs, see _wire_live_lists
+
+
+def _wire_live_lists(app, main_tabs, model_dd) -> None:
+    """Fresh choice lists whenever the page loads or a tab is opened. Gradio keeps the lists a page was BUILT with, so a LoRA trained today, a
+    downloaded model, a new card or saved setting was missing after a page reload (and on other tabs) until 🔄 Refresh or a restart."""
+    lists = list(_LIVE_LISTS)
+
+    def fresh(model):
+        out = []
+        for _, choices in lists:
+            try:
+                out.append(gr.update(choices=choices(model)))
+            except Exception as e:                                  # one unreadable folder must not stop the others
+                print(f"[Lists] {e}")
+                out.append(gr.update())
+        return out
+    for event in (app.load, main_tabs.select):
+        event(fresh, [model_dd], [dd for dd, _ in lists], api_name=False, show_progress="hidden", queue=False)
+
+
+# ═════════════════════════════════════════════════════════════════════════════
 # Build & launch
 # ═════════════════════════════════════════════════════════════════════════════
 # Ctrl+Enter (Cmd+Enter on Mac) presses Generate while the Generate tab is visible
@@ -2044,6 +2068,7 @@ def build_app() -> gr.Blocks:
     ns = sys.modules[__name__]
     from backend import theme as _theme
     css = _i18n.CSS + _theme.CSS
+    _LIVE_LISTS.clear()
 
     with gr.Blocks(
         title="NaviDiffusion",
@@ -2072,6 +2097,7 @@ def build_app() -> gr.Blocks:
             _ui_loop.build_tab(ns)
             tab_settings.build_tab(ns)
             build_help_tab()
+        _wire_live_lists(app, main_tabs, _gen_model_dd)
 
         # "Send to …" buttons take you to where the image went
         _TO_TOP_JS = "() => window.scrollTo({top: 0, behavior: 'smooth'})"
@@ -2188,6 +2214,8 @@ def main():
         run_history=False,          # Gradio 6 would keep every run (prompts, pictures) in the browser
         ssr_mode=False,
         quiet=True,
+        # pictures kept in a folder outside the app (IMAGEGEN_OUTPUTS_DIR): without this Gradio refuses to show them in History and Studio Loop
+        allowed_paths=[] if Path(OUTPUTS_DIR).resolve().is_relative_to(Path.cwd()) else [str(Path(OUTPUTS_DIR).resolve())],
         **app.page_options,
     )
 

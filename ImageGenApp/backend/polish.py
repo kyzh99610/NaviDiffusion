@@ -140,13 +140,13 @@ def summary(name: str) -> str:
     if r.get("hires_on"):
         parts.append(f"hires {r.get('hires_scale', 1.5):g}× ({r.get('hires_upscaler', 'Lanczos')}, denoise {r.get('hires_denoise', 0.45):g})")
     if r.get("fd_on"):
-        parts.append(f"face {r.get('fd_denoise', 0.35):g}")
+        parts.append(f"face redrawn at {r.get('fd_denoise', 0.35):g}")
     if r.get("hd_on"):
-        parts.append(f"hands {r.get('hd_denoise', 0.35):g}")
+        parts.append(f"hands redrawn at {r.get('hd_denoise', 0.35):g}")
     if r.get("md_on"):
         parts.append("Real-ESRGAN 2× (the picture comes out twice as big)")
     if r.get("ed_on"):
-        parts.append(f"eyes {r.get('ed_denoise', 0.4):g}")
+        parts.append(f"eyes redrawn at {r.get('ed_denoise', 0.4):g}")
     return " + ".join(parts)
 
 

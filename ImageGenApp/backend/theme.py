@@ -100,7 +100,13 @@ textarea:focus, input:focus {{ box-shadow: 0 0 0 3px #ff7a4530 !important; }}
 input[type=range] {{ --neutral-200: {LINE}; min-width: 0 !important; }}   /* the empty part of a slider; it may shrink with its box */
 .block:has(input[type=range]) {{ overflow: hidden !important; }}
 .block:has(input[type=range]) .head {{ flex-wrap: wrap; gap: 4px; }}
-button.label-wrap {{ gap: 8px; font-weight: 550; }}
+button.label-wrap {{ gap: 8px; font-weight: 550; padding: 9px 0 !important; margin-top: -9px !important; }}   /* the clickable strip was 20 px high */
+button.label-wrap:not(.open) {{ margin-bottom: -9px !important; }}
+button.label-wrap.open {{ margin-bottom: 0 !important; }}
+/* a long file name in a dropdown ran under the arrow */
+.secondary-wrap > input[role=combobox] {{ padding-right: 24px !important; text-overflow: ellipsis; }}
+.empty.wrap > div {{ color: {MUTED} !important; }}
+.gradio-container code {{ overflow-wrap: anywhere; }}
 button.label-wrap > span:first-child {{ text-align: left; }}
 /* a wrapped title: the arrow stretched to its height and, rotated, stuck out (a stray scrollbar) */
 button.label-wrap > .icon {{ align-self: center; flex: none; color: {MUTED}; }}
@@ -110,7 +116,7 @@ a {{ color: {EMBER_SOFT}; text-decoration: underline; }}
 .gradio-container hr {{ border-color: #2c2c33 !important; margin: 4px 0 !important; }}
 
 /* Generate stays in reach while the long column of controls scrolls */
-#gen-bar {{ position: sticky; top: 8px; bottom: 8px; z-index: 20; padding: 8px; margin: 0 -8px; border-radius: 16px;
+#gen-bar {{ position: sticky; top: 8px; bottom: 8px; z-index: 50; padding: 8px; margin: 0 -8px; border-radius: 16px;
             background: #0f0f11e6; backdrop-filter: blur(8px); }}
 #gen-btn, #simple-go {{ font-size: 17px !important; font-weight: 700 !important; border: 0 !important; box-shadow: 0 6px 26px #ff7a4538; }}
 #gen-btn:hover, #simple-go:hover {{ box-shadow: 0 8px 34px #ff7a4560; }}
@@ -132,7 +138,7 @@ a {{ color: {EMBER_SOFT}; text-decoration: underline; }}
 .nd-canvas .empty {{ flex-direction: column; gap: 14px; color: {MUTED};
             background: radial-gradient(circle at 50% 46%, #ff7a451f, transparent 46%); }}
 .nd-canvas .empty::after {{ content: "Your picture appears here"; font-size: 15px; }}
-html[data-ig-lang="zh"] .nd-canvas .empty::after {{ content: "图片会出现在这里"; }}
+html[data-ig-lang="zh"] .nd-canvas .empty::after {{ content: "图片会出现在这里" !important; }}   /* Gradio adds a stronger scoped copy of every rule: the English one won */
 .nd-canvas .empty svg {{ width: 34px; height: 34px; color: {EMBER_SOFT}; }}
 
 #simple-canvas {{ --nd-below: 260px; }}

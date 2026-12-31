@@ -26,7 +26,7 @@ PowerShell users can also launch with `launch.ps1`:
 
 ---
 
-## Native ROCm (RX 9070 XT, 780M): twice as fast, no ZLUDA
+## Native ROCm (RX 9070 XT, 780M): 2–3× as fast, no ZLUDA
 
 ```bat
 install_rocm.bat        :: Python 3.12 + PyTorch for the GPUs in this PC, into ..\python-rocm (several GB)
@@ -81,7 +81,7 @@ messages and the Help tab come in both languages (`backend/i18n.py`, `backend/ui
 Generate images from text prompts using Stable Diffusion checkpoints. The output gallery sits right next to the prompt, so you never scroll to see results.
 
 **Just pick and press Generate** (or **Ctrl+Enter**):
-- The selected **checkpoint and VAE load automatically** — "Load Model" only preloads.
+- The selected **checkpoint and VAE load automatically** — "⏏ Preload model" only loads it earlier.
 - **A1111 weighting works**: `(tag:1.2)`, `((tag))` and `[tag]` are translated for the Compel encoder (which otherwise read them as plain words); Compel's own `(tag)1.2` / `tag++` work too. `BREAK` acts as a separator, and where Compel can't run (DirectML text encoder) the weights are dropped instead of being read as words.
 - **Working in another tab?** When a generation, Bridge run, upscale or download finishes while the app is in the background, the tab title changes to “✅ Done” until you come back.
 - **Pasting a Civitai / A1111 prompt?** Its `<lora:name:0.8>` tags are moved into free LoRA slots (with their weights) and removed from the prompt.
@@ -90,15 +90,15 @@ Generate images from text prompts using Stable Diffusion checkpoints. The output
 
 **Seeds you can reuse:** every PNG stores the seed that was actually used, including random ones. In a batch, images get seed, seed+1, … so each is reproducible on its own. **♻️ Last seed** puts it back; **🎲** returns to random.
 
-**Every image can be made again:** each PNG records the checkpoint, VAE, LoRAs with their weights, prompts, sampler, steps, CFG, size and seed (A1111-compatible text that Civitai/Forge read, plus an exact record for this app, including the A1111 model hash). **Drop it into Image-to-Image** and all of that comes back (models are found by file name, or by hash if you renamed them). Untick "Use img2img mode" and Generate to recreate it, or keep it ticked to make variations. The GPU isn't bit-exact, so a recreated image differs by under ~2/255 per pixel.
+**Every image can be made again:** each PNG records the checkpoint, VAE, LoRAs with their weights, prompts, sampler, steps, CFG, size and seed (A1111-compatible text that Civitai/Forge read, plus an exact record for this app, including the A1111 model hash). **Drop it into Image-to-Image** and all of that comes back (models are found by file name, or by hash if you renamed them). Untick "Use img2img mode" and Generate to recreate it, or keep it ticked to make variations. On native ROCm the same settings give the same image, pixel for pixel; under ZLUDA it differs by under ~2/255 per pixel, and another graphics card draws it slightly differently.
 
-**Hires fix:** generate at the model's native size (good composition), then upscale ×1.5–2 and let the model re-draw details at the big size. SD 1.5 512×768 → 768×1152 takes about 30 s; SDXL 832×1216 → 1248×1824 about 2 min, and fits in 12 GB. Choose Lanczos, or Real-ESRGAN for sharper line art.
+**Hires fix:** generate at the model's native size (good composition), then upscale ×1.5–2 and let the model re-draw details at the big size. It takes about 3× the time of the plain picture, and SDXL 832×1216 → 1248×1824 fits in 12 GB. Choose Lanczos, or Real-ESRGAN for sharper line art.
 
-**✨ Face detail (ADetailer-style):** finds faces (a YOLO anime-face detector; photo mode uses OpenCV's face cascades) and redraws each one at the model's full resolution with low denoise. Small faces in full-body or group shots get proper eyes and mouths, at about 5–15 s per face on SD 1.5 and ~30 s on SDXL. You can add an extra face-only prompt. **✋ Also re-draw hands** does the same for hands (anime hand detector, gloves too) before the faces — it cleans up smudged fingers but can't reliably fix a finger count.
+**✨ Face detail (ADetailer-style):** finds faces (a YOLO anime-face detector; photo mode uses OpenCV's face cascades) and redraws each one at the model's full resolution with low denoise. Small faces in full-body or group shots get proper eyes and mouths, in a few seconds per face on an RX 9070 XT and up to 30 s on an RX 6800M laptop. You can add an extra face-only prompt. **✋ Also re-draw hands** does the same for hands (anime hand detector, gloves too) before the faces — it cleans up smudged fingers but can't reliably fix a finger count.
 
 **🧹 Negative hygiene (Settings, on by default):** before each picture the negative is cleaned against the prompt (after wildcards are resolved): a negative tag whose words are all in one prompt tag and that names its head word is left out — "long hair" when the prompt says "very long hair", "hair ornament" against "star hair ornament"; "exposed …" stays when the prompt says "covered …"; "black hair" stays against "black hair streak" — and so are a few aliases ("blurry" against "depth of field" / "bokeh", "see-through" against "sheer"; add your own in `settings/neg_conflicts.json` as `{"negative tag": ["prompt tag", …]}`). A tag written twice is kept once at its strongest weight, inside weighted groups too. Prompt tags that negate ("no gloves") and long prose phrases never drop anything. The result line lists what was dropped and the picture's record holds the negative that ran. On 60 long community-style prompts (8–9k-character negatives) it removed 6 % of the negative's tokens, mostly a "blurry" that fought the prompt's own depth of field. Merging repeats alone already changes a picture's details, so a picture made with hygiene off (or before it existed) whose negative had repeats or a conflicting tag regenerates differently with it on: turn it off to repeat such a picture exactly.
 
-**⚖️ Prompt weights:** `(tag:1.3)` is applied the way A1111 does it (multiply, then keep the overall strength), so Civitai prompts look as intended. The app used to apply weights 2–5× harder, which made weighted background / lighting / colour tags bleed onto the character; Settings → Prompt weights can switch back. Each image records which mode made it. If a scene colour still bleeds, lower that tag's weight. A VAE of the other family (an SD 1.5 VAE with an SDXL model or the other way round) is ignored with a warning instead of decoding garbage.
+**⚖️ Prompt weights:** `(tag:1.3)` lifts that tag and keeps the rest of the prompt at its strength (**Norm-keep**, the default). Settings → Prompt weights can switch to A1111's own maths, to repeat pictures made there, or to Compel, which is 2–5× stronger and lets weighted background / lighting / colour tags bleed onto the character. Each image records which mode made it. If a scene colour still bleeds, lower that tag's weight. A VAE of the other family (an SD 1.5 VAE with an SDXL model or the other way round) is ignored with a warning instead of decoding garbage.
 
 **🎴 Generate every outfit:** in the character-card panel, renders each outfit of the card × N seeds with the current settings (the same seeds for every outfit) and finishes with a labelled contact sheet. Pairs already made with the same settings are skipped, so a stopped run picks up where it left off.
 
@@ -109,13 +109,13 @@ Generate images from text prompts using Stable Diffusion checkpoints. The output
 **🖌 Inpaint:** paint over any part of an image and describe what should be there. Only the painted area changes, and it's redrawn at native resolution, so hands and faces get full detail. It uses your current model, LoRAs, sampler and seed.
 
 **🎚 Samplers & quality boosters:**
-- **DPM++ 2M AYS** (NVIDIA's *Align Your Steps* schedule) gets about the quality of 25 regular steps in 10–12. On SDXL that's ~17 s instead of ~35 s.
+- **DPM++ 2M AYS** (NVIDIA's *Align Your Steps* schedule) gets about the quality of 25 regular steps in 10–12, so in about half the time.
 - The *Karras* samplers now really use Karras sigmas, as in A1111 and Forge.
-- **PAG** (perturbed-attention guidance, 2–3) gives cleaner structure, line art and backgrounds, at ~1.5–2× the time.
+- **PAG** (perturbed-attention guidance, 2–3) gives cleaner structure, line art and backgrounds, at ~1.3–2× the time.
 - **FreeU** adds detail and contrast for free. Its settings are tuned for anime models: the paper's values over-saturated them.
-- **CFG rescale** tames burned colours at high CFG.
+- **CFG rescale** tames burned colours at high CFG: 0.2–0.4 is enough, 0.7 turns ordinary models grey.
 - **V-prediction** checkpoints (e.g. NoobAI-XL v-pred) are detected and set up automatically, with CFG rescale 0.7.
-- The X/Y grid has *PAG scale* and *CFG rescale* axes for comparisons.
+- The X/Y grid has axes for *PAG scale*, *CFG rescale* and *Colour strength*.
 - **🎨 Colour strength** (off by default) tones the colours of the finished picture down: 0.8 = 20 % less colour. It scales the LAB chroma and keeps the lightness, so line art, shading and skin tones stay as drawn; it is recorded with the picture and restored by Send to Generate. A character card (or one of its per-checkpoint profiles) can store a colour strength: 🎴 Load sets it, 📌 saves it.
 
 **🔤 Danbooru tags:** anime checkpoints learned exact Danbooru tags.
@@ -129,9 +129,9 @@ Generate images from text prompts using Stable Diffusion checkpoints. The output
 
 **🏷 Interrogate (WD14):** the WD14 anime tagger (wd-vit-tagger-v3, ~380 MB, downloaded on first use) reads an image and writes its Danbooru tags into the prompt. It's in the img2img section and in PNG Info, and runs on the CPU in about a second. In **Train LoRA**, *Auto-Tag All* captions a whole dataset with it (trigger word first). For anime training sets this works better than BLIP's sentences.
 
-**Variations & CLIP skip:** keep a seed you like and add a *variation seed* at 0.05–0.2 strength for the same picture with small changes. **🔀 More like this** under the gallery sets that up for the image you picked. **CLIP skip 2** is what most SD 1.5 anime checkpoints expect.
+**Variations & CLIP skip:** keep a seed you like and add a *variation seed* at 0.05–0.1 strength for a close relative of the picture (from 0.25 it is mostly a new one). **🔀 More like this** under the gallery sets that up for the image you picked. **CLIP skip 2** is what most SD 1.5 anime checkpoints expect.
 
-**📊 X/Y grid:** compare two settings side by side with one seed. Axes: CFG, steps, sampler, seed, LoRA 1 weight, CLIP skip, hires denoise, checkpoint, or *Prompt S/R* (e.g. `red hair, blue hair, green hair`). You get one labelled grid, and every cell is also saved as a normal image.
+**📊 X/Y grid:** compare two settings side by side with one seed. Axes: CFG, steps, sampler, seed, LoRA 1 weight, CLIP skip, hires / face / hand / eye denoise, PAG scale, CFG rescale, colour strength, pose, pose strength, checkpoint, or *Prompt S/R* / *Negative S/R* word swaps (e.g. `red hair, blue hair, green hair`). You get one labelled grid, and every cell is also saved as a normal image.
 
 **LoRA keywords you can click:** pick a LoRA and its keywords appear as chips under the slots. They include Civitai trigger words (🔑) and the creator's full prompts, e.g. one per outfit (📋). There are also the tags from its training captions with how many training images had them (%); the higher the share, the more strongly the LoRA ties that tag to its character. Likely triggers are marked 🗝: name-like tags in almost every training image, even when Civitai lists another spelling. **✨ Add character tags** adds the triggers plus every tag in at least half of the training images, right after your quality tags.
 
@@ -179,7 +179,7 @@ Remove watermarks, logos, and overlaid text from images:
 - **OCR-off mode** — Toggle OCR detection off to use draw-only selection, keeping desired text intact (useful for emoji, manga, etc.).
 - **Auto-downscale** — Large images (>2048px) are automatically downscaled for the editor canvas. Full resolution preserved in output.
 - **Removal methods:**
-  - *LaMa ONNX* (default) — the cleanest result for almost every watermark (~7 s). Auto-downloads ~100 MB model on first use. CPU only (DML crashes on this model's MatMul ops).
+  - *LaMa ONNX* (default) — the cleanest result for almost every watermark (~7 s). Auto-downloads ~90 MB model on first use. CPU only (DML crashes on this model's MatMul ops).
   - *OpenCV TELEA/NS* — instant, but only good for thin text; large areas get smeared
   - *SD Inpainting* — fills the mask with LaMa, then repaints a crop around it at strength 0.6 with the model loaded in Generate (SD 1.5 or SDXL, ~10 s) and blends it back. It no longer invents objects there, but LaMa stays cleaner on a long mark
 - **Poisson seamless blending** — Inpainted regions use `cv2.seamlessClone` for gradient-matched compositing; falls back to feathered Gaussian blend at image edges.

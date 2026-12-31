@@ -809,6 +809,17 @@ _SWAP_OLD = re.compile(r"ornament|clip|hairpin|hair ?stick|barrette|hair ?band|h
 
 # Round 8 (an Illustrious checkpoint + a character LoRA, three cowboy pictures): earrings and a choker work with this hair-tag prompt as it is. A hat needs the whole hat PAINTED: a mask that only covered the hair gave a hat in 1 of 3; with a
 # realistic mask (the crown reaching ~100 px above the head) the hair tags are what keeps the model from drawing a second head — without them ("1girl, solo, beret") it drew a tiny girl wearing the beret into the mask.
+# "red ribbon" or "flower" alone was drawn in 3 of 6 tries, with "hair ornament" behind it in 11 of 12 (2026-12-31, one SDXL picture); an item that says where it goes stays as typed
+_SWAP_BARE = re.compile(r"(ribbon|bow|flower|rose|star|butterfly|feather|bell|leaf|snowflake|heart|moon|crescent|pearl)s?$", re.I)
+_SWAP_PLACE = re.compile(r"\b(hair|ear|earrings?|neck|necklace|choker|collar|chest|waist|hat|cap|beret|wrist|bowtie|brooch|headband|crown|tiara)\b", re.I)
+
+
+def swap_item_tag(item: str) -> str:
+    """The item as the model needs it: a bare "red ribbon" becomes "red ribbon hair ornament"."""
+    item = (item or "").strip()
+    return f"{item} hair ornament" if _SWAP_BARE.search(item) and not _SWAP_PLACE.search(item) else item
+
+
 def swap_prompt_from(prompt: str, item: str) -> str:
     """The prompt of a swap pass: the quality and subject tags of `prompt` and its hair tags (minus the ones that name an accessory), then
     `item` at weight 1.2 — the scene, outfit and the old accessory stay out, the crop is only hair."""
@@ -820,7 +831,7 @@ def swap_prompt_from(prompt: str, item: str) -> str:
             continue
         if _is_quality(tag) or re.fullmatch(r"\d?(girl|girls|boy|boys)|solo", core.split(":")[0].strip()) or _SWAP_KEEP.search(core):
             keep.append(tag)
-    return join_tags(keep + [f"({item.strip()}:1.2)"])
+    return join_tags(keep + [f"({swap_item_tag(item)}:1.2)"])
 
 
 def swap_item(sdp, image: Image.Image, mask: Image.Image, item: str, prompt: str, negative: str = "", *,

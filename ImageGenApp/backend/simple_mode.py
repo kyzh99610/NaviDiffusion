@@ -46,7 +46,10 @@ LOOK_RECIPE = {"soft": dict(scheduler="DPM++ 2M Karras", steps=28, cfg=5.0, pag=
 LOOK_FAMILIES = ("illustrious",)
 LOOK_ZH = {"follow": "按设置", "soft": "线条柔和", "painterly": "手绘感"}
 
-FRAMING_TAG = {"portrait": "upper body", "cowboy": "cowboy shot", "full": "full body", "wide": "wide shot"}
+FRAMING_TAG = {"portrait": "upper body", "cowboy": "cowboy shot", "full": "full body",
+               # "wide shot" alone cut the figure off in 11 of 16 pictures (face 11-34 % of the width); these three always gave the whole figure with
+               # room around it (6-14 %; 2026-12-31, an SDXL Illustrious checkpoint with a character LoRA, 2 scenes, tall and wide)
+               "wide": "very wide shot, full body, scenery"}
 FRAMING_ZH = {"auto": "自动", "portrait": "头像", "cowboy": "半身（到大腿）", "full": "全身", "wide": "远景"}
 STANDARD = {"portrait": "Portrait", "cowboy": "Cowboy shot — hires", "full": "Full body", "wide": "Wide shot"}
 # Fast: the plain picture + the eye pass (0.4, the measured default); no hires, no face / hand pass

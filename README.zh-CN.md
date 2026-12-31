@@ -80,7 +80,7 @@ RX 9070 XT，2026 年 12 月 30 日在程序里测得，内核已编译好：
 
 ## 文档
 
-详细文档目前是英文的：[安装和启动选项](docs/INSTALL.md) · [硬件和性能](docs/HARDWARE.md) · [每个标签页的说明](ImageGenApp/README.md) · [故障排除](docs/TROUBLESHOOTING.md) · [工作原理](docs/HOW-IT-WORKS.md)。程序里的 Help 标签页有完整的中文说明。
+详细文档目前是英文的：[安装和启动选项](docs/INSTALL.md) · [硬件和性能](docs/HARDWARE.md) · [每个标签页的说明](ImageGenApp/README.md) · [故障排除](docs/TROUBLESHOOTING.md) · [工作原理](docs/HOW-IT-WORKS.md)。程序里的 帮助标签页有完整的中文说明。
 
 ## 反馈
 

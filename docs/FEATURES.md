@@ -12,15 +12,19 @@
   back to its exact settings. **✨ SD detail pass** in the Upscale tab: tiled low-denoise redraw with your model,
   beyond what hires fix can reach.
 - **🖐 Re-draw a hand:** several tries at a broken hand, pick the best (Inpaint accordion).
-- **🦋 Swap a hair accessory:** paint over the old one, name the new one (Inpaint accordion).
-- **✨ Polish:** one click sets hires fix / face / eye detail for the framing (portrait, cowboy shot, full body, wide shot).
+- **🦋 Swap an accessory** (hair ornament, earrings, choker, hat): paint over the old one, name the new one (Inpaint accordion).
+- **🧍 Pose and composition control** (SDXL family): take the pose or the framing from a picture, or pick one of 16 built-in poses.
+- **🎨 Colour strength:** a paler picture with the same drawing.
+- **✨ Polish:** one dropdown sets hires fix and the face / hand / eye passes for the framing (portrait, cowboy shot, full body, wide shot); Auto
+  chooses for every picture. **🔬 Max detail** enlarges the picture 2× before the eyes are drawn.
 - **🌡 Pause while hot:** waits before each picture / pass until the laptop has cooled (Settings, off by default).
+- **🩺 Problem report:** one button (Settings) or `report.bat` tests the graphics card and collects the versions, without your name or folders.
 - **🌡 Cool mode:** for laptops that switch off under long GPU runs — a short pause after every sampling step, same pictures.
 - **Eye detail:** a third detail pass (after face and hand) finds the eyes with an anime eye detector and
   re-draws both at high resolution; a colour guard keeps the iris colour off bangs and skin.
-- **Prompt weights like A1111:** `(tag:1.3)` is applied the A1111 way, so Civitai prompts don't flood background
-  colours onto the character (the old, 2–5× stronger behaviour is a setting); a VAE of the wrong family is ignored
-  with a warning.
+- **Prompt weights that stay in their place:** `(tag:1.3)` lifts that tag and leaves the others at their strength, so weighted
+  background colours don't flood the character. A1111's own maths and Compel's stronger one are settings. A VAE of the
+  wrong family is ignored with a warning.
 - **Safe to click around:** one GPU job at a time (Generate, X/Y grid, Auto-Loop, Bridge, LoRA buttons can't collide);
   Stop or an out-of-memory error during hires / face / hand detail keeps the finished images.
 - **Faster, cleaner sampling:** DPM++ 2M **AYS** (Align Your Steps: ~25-step quality in 10–12 steps, about 2×

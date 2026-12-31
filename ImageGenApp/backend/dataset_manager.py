@@ -69,8 +69,8 @@ def generate_buckets(
 ) -> list[tuple[int, int]]:
     """Generate aspect ratio buckets around base_res² total pixels.
 
-    Body pillow (16:5 = 3.2 ratio) gets a bucket like 960×320 (SD 1.5)
-    or 1920×640 (SDXL). No content-destroying crop needed.
+    Every width gets the height just below and just above the ideal one, and every bucket exists in both orientations.
+    One rounded height per width left out SDXL's own 832×1216 (1216×832 was there) and cut 14 % off a 2:3 picture on SD 1.5.
 
     Args:
         base_res: 512 for SD 1.5, 1024 for SDXL.
@@ -81,13 +81,14 @@ def generate_buckets(
     if max_dim <= 0:
         max_dim = base_res * 3
     target_area = base_res * base_res
-    max_area = int(target_area * 1.5)
+    max_area = int(target_area * 1.2)          # a bigger bucket needs more VRAM than the training size promises
 
     buckets: set[tuple[int, int]] = set()
     for w in range(min_dim, max_dim + 1, step):
-        h = round(target_area / w / step) * step
-        if min_dim <= h <= max_dim and w * h <= max_area:
-            buckets.add((w, h))
+        below = int(target_area / w // step) * step
+        for h in (below, below + step):
+            if min_dim <= h <= max_dim and w * h <= max_area:
+                buckets.update({(w, h), (h, w)})
 
     return sorted(buckets, key=lambda b: b[0] / b[1])
 

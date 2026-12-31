@@ -19,3 +19,9 @@ The first numbered version, and the first under the name NaviDiffusion (before: 
 - The same seed gives the same picture after a restart
 - Settings and records are written so that a power loss can't leave half a file
 - Resuming Studio Loop no longer fails when a finished picture was still waiting for its score
+- CFG rescale works on ordinary models: it calmed the noise prediction instead of the picture and turned it grey. **Old pictures made with CFG rescale on such a model come out differently now**
+- LoRA training crops less: a picture loses 1–3 % at the edges instead of 3–7 %, and SDXL's own 832×1216 is one of the training sizes
+- New saved settings, cards, LoRAs and wildcards show up in every tab without a page reload
+- Quick picture's *Wide shot* really draws a wide shot
+- Swap uses the plain name of the new accessory; pictures in an outputs folder outside the app open in History
+- 中文: every error, note and progress line has its Chinese, and the Help tab was rewritten shorter in both languages

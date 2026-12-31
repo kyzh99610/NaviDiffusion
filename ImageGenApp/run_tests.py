@@ -3611,6 +3611,28 @@ def _():
     assert sm.boosters(h)["cfg_rescale"] == 0.7                   # auto for v-prediction
     h.prediction = {}
     assert sm.boosters(h)["cfg_rescale"] == 0.0
+    # CFG rescale on an eps model works on v: the guided picture's spread comes down to the prompt's own, and the pipeline gets its functions back
+    g = torch.Generator().manual_seed(0); a = 0.3; ca, cs = a ** 0.5, (1 - a) ** 0.5
+    x0, noise = torch.randn(1, 4, 32, 32, generator=g), torch.randn(1, 4, 32, 32, generator=g)
+    xt = ca * x0 + cs * noise
+    eps = lambda x0_hat: (xt - ca * x0_hat) / cs
+    text, guided = eps(x0), eps(3.0 * x0)                         # too much guidance: the predicted picture three times too strong
+    spread = lambda e: float(((xt - cs * e) / ca).std())
+    out = {r: spread(sm.rescale_in_v(guided, text, xt, a, r)) for r in (0.0, 0.5, 1.0)}
+    assert abs(out[0.0] - 3.0 * spread(text)) < 0.05 and out[0.0] > out[0.5] > out[1.0] and out[1.0] < 1.6 * spread(text), out
+    from diffusers import EulerDiscreteScheduler
+    import diffusers.pipelines.stable_diffusion_xl.pipeline_stable_diffusion_xl as xlmod
+    tgt = xlmod.StableDiffusionXLPipeline.__new__(xlmod.StableDiffusionXLPipeline)
+    sch = EulerDiscreteScheduler(); sch.set_timesteps(4); before = xlmod.rescale_noise_cfg
+    object.__setattr__(tgt, "scheduler", sch)
+    try:
+        with sm._EpsRescale(tgt):
+            inp = sch.scale_model_input(torch.cat([xt * 9] * 2), sch.timesteps[1])
+            assert xlmod.rescale_noise_cfg(guided, text, guidance_rescale=0.7).shape == guided.shape and inp.shape[0] == 2
+            raise RuntimeError("stopped")
+    except RuntimeError:
+        pass
+    assert xlmod.rescale_noise_cfg is before and "scale_model_input" not in sch.__dict__
     # PAG: the PAG pipeline swaps processors and dies mid-run → the originals come back
     class PagPipe:
         def __init__(self, unet): self.unet = unet; self.scheduler = None
@@ -4150,7 +4172,7 @@ def _():
             r, b0 = P.recipe(name), P.recipe(base)
             assert r["hd_on"] and r["hd_denoise"] == 0.7 and not b0["hd_on"], (name, r)
             assert all(r[k] == v for k, v in b0.items() if k not in ("hd_on",)), (name, r, b0)
-            assert P.time_factor(name) > P.time_factor(base) and "hands 0.7" in P.summary(name)
+            assert P.time_factor(name) > P.time_factor(base) and "hands redrawn at 0.7" in P.summary(name)
         assert name in P.SHOTS
         # Auto: a gesture pose on a cowboy / full-body framing takes the '— hands' variant; portrait / wide and other poses don't
         for prompt, want in (("1girl, v, peace sign, cowboy shot", "Cowboy shot — hands"), ("1girl, (reaching towards viewer:1.1), full body", "Full body — hands"),
@@ -4476,6 +4498,46 @@ def _():
 
 
 
+@test("Another program on the graphics card is seen through Windows' own counters (PyTorch reports the card as free), its adapters added up, this process left out")
+def _():
+    from backend import thermal as T
+    gb = 2 ** 30
+    rows = [("pid_11_luid_0x0_0x1_phys_0", 9 * gb), ("pid_22_luid_0x0_0x1_phys_0", 4 * gb), ("pid_22_luid_0x0_0x2_phys_0", gb), ("odd", 99 * gb)]
+    assert T.other_gpu_memory(11, lambda path: rows) == 5.0 and T.other_gpu_memory(99, lambda path: rows) == 9.0
+    assert T.other_gpu_memory(1, lambda path: None) == 0.0
+    assert T.other_gpu_memory() >= 0.0                                                     # the real counter: a number, never an exception
+
+
+@test("Choice lists are fresh at every page load and tab change (a LoRA trained today, a new card or setting is there without 🔄), one unreadable folder does not stop the others; "
+      "Quick picture's Wide shot asks for the whole figure; Composition control knows when the prompt says which way she faces")
+def _():
+    import app as _app
+    import gradio as gr
+    from backend import polish as PO, simple_mode as SM, tab_generate as TG
+    demo = _app.build_app()
+    fns = [f for f in demo.fns.values() if getattr(f.fn, "__name__", "") == "fresh"]
+    assert len(fns) == 2 and {t[1] for f in fns for t in f.targets} == {"load", "select"}, [f.targets for f in fns]
+    labels = [getattr(c, "label", "") for c in fns[0].outputs]
+    for need in ("Checkpoint", "LoRA Slot 1 (Primary — Character)", "VAE (optional)", "Saved Settings", "Character", "Plan", "SD 1.5 Model"):
+        assert any(str(x).startswith(need[:12]) for x in labels), (need, labels)
+    assert all(f.api_name is False or f.api_visibility != "public" for f in fns)
+    saved, orig = list(_app._LIVE_LISTS), _app._list_saved_settings
+    try:
+        _app._list_saved_settings = lambda: ["made after the page was built"]
+        out = fns[0].fn(None)
+        assert len(out) == len(saved) and out[labels.index("Saved Settings")]["choices"] == ["made after the page was built"]
+        assert all("value" not in o for o in out)                                          # what is picked on the page stays picked
+        def broken(): raise OSError("folder is gone")
+        _app._list_saved_settings = broken
+        out = fns[0].fn(None)
+        assert "choices" not in out[labels.index("Saved Settings")] and "choices" in out[0]
+    finally:
+        _app._list_saved_settings = orig
+    assert "full body" in SM.FRAMING_TAG["wide"] and PO.shot_type("1girl, " + SM.FRAMING_TAG["wide"]) == "Wide shot"
+    for p, yes in (("1girl, looking at viewer", 1), ("1girl, from behind", 1), ("1girl, facing viewer", 1), ("1girl, sitting, library", 0), ("looking glass", 0)):
+        assert bool(TG._FACING.search(p)) == bool(yes), p
+
+
 @test("🦋 Swap a hair accessory: hair-only prompt + the item, one inpaint at denoise 1.0 (≥ 64 px context); the box, the button and the GPU job exist")
 def _():
     import re as _re
@@ -4486,13 +4548,13 @@ def _():
              "hair ornament, hair between eyes, hair ribbon, mature female, cowboy shot, white dress, simple background")
     p = dt.swap_prompt_from(canon, " red ribbon ")
     tags = [t.strip() for t in p.split(",")]
-    assert tags[-1] == "(red ribbon:1.2)" and tags[:2] == ["masterpiece", "best quality"], p
+    assert tags[-1] == "(red ribbon hair ornament:1.2)" and tags[:2] == ["masterpiece", "best quality"], p
     for keep in ("1girl", "solo", "blonde hair", "long hair", "hair between eyes"):
         assert keep in tags, (keep, p)
     for gone in ("butterfly", "lace", "mesh", "ornament", "ribbon", "white dress", "cowboy shot", "simple background", "green eyes", "heroine"):
-        assert gone not in p.replace("(red ribbon:1.2)", ""), (gone, p)
-    assert dt.swap_prompt_from("", "bow") == "(bow:1.2)"                                   # nothing to keep: just the item
-    for item in ("gold hoop earrings", "black choker", "black beret"):                    # round 8: every kind of item keeps the hair tags (without them a hat mask drew a second girl)
+        assert gone not in p.replace("(red ribbon hair ornament:1.2)", ""), (gone, p)
+    assert dt.swap_prompt_from("", "bow") == "(bow hair ornament:1.2)"                                   # nothing to keep: just the item
+    for item in ("gold hoop earrings", "black choker", "black beret", "red hair ribbon", "blue bow on hat"):                    # round 8: every kind of item keeps the hair tags (without them a hat mask drew a second girl)
         pi = [t.strip() for t in dt.swap_prompt_from(canon, item).split(",")]
         assert "blonde hair" in pi and "long hair" in pi and pi[-1] == f"({item}:1.2)" and "white dress" not in pi, (item, pi)
     seen = {}
@@ -4503,7 +4565,7 @@ def _():
         out, used = dt.swap_item(object(), im, m, "red ribbon", canon, "bad hands", steps=12, cfg=6.0, seed=5, padding=16)
         assert used == 7 and out is im
         assert seen["denoise"] == 1.0 and seen["padding"] == 64 and seen["steps"] == 12 and seen["neg"] == "bad hands" and seen["seed"] == 5, seen
-        assert seen["prompt"].endswith("(red ribbon:1.2)") and "ornament" not in seen["prompt"], seen["prompt"]
+        assert seen["prompt"].endswith("(red ribbon hair ornament:1.2)") and seen["prompt"].count("ornament") == 1, seen["prompt"]
         dt.swap_item(object(), im, m, "red ribbon", canon, "", padding=200)
         assert seen["padding"] == 200                                                      # a wider context the user chose is kept
     finally:
@@ -4529,7 +4591,7 @@ def _():
         res = run(*args, editor, 48, "red ribbon", progress=quiet)
         assert len(res[0]) == 1 and "Swapped for" in res[1] and "swapped.png" in res[1], res
         c, m = saved["call"], saved["meta"]
-        assert c["denoise"] == 1.0 and c["padding"] == 64 and c["steps"] == 12 and c["prompt"].endswith("(red ribbon:1.2)") and c["neg"] == "bad hands", c
+        assert c["denoise"] == 1.0 and c["padding"] == 64 and c["steps"] == 12 and c["prompt"].endswith("(red ribbon hair ornament:1.2)") and c["neg"] == "bad hands", c
         assert m["mode"] == "inpaint" and m["strength"] == 1.0 and m["inpaint_swap"] == "red ribbon" and m["inpaint_padding"] == 64 and m["seeds"] == [11], m
         saved.clear()
         res = run(*args, editor, 48, "  ", progress=quiet)                              # no item: refused, nothing drawn
@@ -9451,6 +9513,15 @@ def _():
     radios = [ch[0] if isinstance(ch, (list, tuple)) else str(ch) for c in comps if c["type"] == "radio" for ch in c["props"].get("choices") or []]
     left = [t for t in I.english_left(radios, prose=False) if not technical(t)]
     assert not left, left
+    import markdown_it as _mdit                                                 # every HTML / Markdown block on the page, text piece by text piece
+    page = []
+    for c in comps:
+        v = c["props"].get("value")
+        if c["type"] in ("html", "markdown") and isinstance(v, str):
+            page += I.text_nodes(v if c["type"] == "html" else _mdit.MarkdownIt().render(v))
+    left = sorted({t for t in I.english_left(page) if not technical(t)})
+    assert len(page) > 500 and not left, left
+    assert not [z for z in tab.values() if _re.search(r"[。）]\s*…?[).]+$", z)], "an English ending was added to a Chinese hint"
     for t in ("Drop or upload an image to inspect its metadata.", "How auto-captioning works:", "✨ Quality", "Est. VRAM", "Render your", "Evening:"):
         assert not I.english_left([t]), t                                        # guide blocks on the tabs
     assert I.text_nodes('<p>a b<code>x y</code><span class="ig-en">c d</span><li>e f</p>') == ["a b", "e f"]
@@ -9459,6 +9530,131 @@ def _():
     tr = token_report_html("1girl, golden hour, night city", "")
     assert "个词元" in tr and "tokens" not in tr.split('class="ig-zh"')[1].split("</span>")[0] and "光线标签互相矛盾" in tr and "lighting tags disagree" in tr
     assert "class=\"ig-en\"" in token_report_html("", "") and "正向：空" in token_report_html("", "")
+
+
+@test("Training buckets: both orientations of every size, SDXL's own 832×1216 included, no bucket over 1.2× the training size, and common picture shapes lose little to the crop")
+def _():
+    from backend import dataset_manager as D
+    shapes = [(3000, 3000), (3000, 4000), (2000, 3000), (832, 1216), (1080, 1920), (1500, 4800), (1000, 3000)]
+    for base, most in ((512, 5), (1024, 3)):
+        b = D.generate_buckets(base)
+        assert all((h, w) in b for w, h in b) and max(w * h for w, h in b) <= 1.2 * base * base, base
+        assert all(w % 64 == 0 and h % 64 == 0 for w, h in b)
+        for w, h in shapes + [(h, w) for w, h in shapes]:
+            got = D.assign_bucket(w, h, b)
+            assert D.compute_crop_pct(w, h, *got) <= most, (base, w, h, got)
+    assert D.assign_bucket(832, 1216, D.generate_buckets(1024)) == (832, 1216)
+    assert D.assign_bucket(1024, 1024, D.generate_buckets(1024)) == (1024, 1024)
+
+
+@test("中文: every progress line has its Chinese, also with the percentage Gradio puts behind it (steps, LoRAs, detail passes, training, downloads)")
+def _():
+    import ast as _ast, re as _re
+    from pathlib import Path as _P
+    from backend import ui_messages as M
+    import app as _app
+    here, missing, seen = _P(_app.__file__).parent, [], 0
+    # a file name with a counter, an outfit's name, the training's own counters: nothing to translate
+    skip = _re.compile(r"^\[?7/7\]?:? 7$|^7 · seed 7( \(7/7\))?$|^7$")
+    for p in [here / "app.py", *sorted((here / "backend").glob("*.py"))]:
+        for n in _ast.walk(_ast.parse(p.read_text(encoding="utf-8"))):
+            if not isinstance(n, _ast.Call):
+                continue
+            f = _ast.unparse(n.func).split(".")[-1]
+            texts = [k.value for k in n.keywords if k.arg == "desc"]
+            if f in ("callback", "progress_callback", "_say", "progress_cb") and n.args:
+                texts.append(n.args[-1])
+            for t in texts:
+                if isinstance(t, _ast.Constant) and isinstance(t.value, str):
+                    s = t.value
+                elif isinstance(t, _ast.JoinedStr):
+                    s = "".join(v.value if isinstance(v, _ast.Constant) else "7" for v in t.values)
+                else:
+                    continue
+                s = s.strip()
+                if "7 detail 7/7" in s:                                        # {label} detail …: finding {what}s…
+                    s = s.replace("7 detail", "Face detail").replace("7s…", "faces…")
+                if skip.search(s):
+                    continue
+                seen += 1
+                if not (M.translate(s) and M.translate(s + " - 41.7%")):
+                    missing.append(f"{p.name}:{n.lineno} {s}")
+    assert seen > 40 and not missing, (seen, missing)
+    assert M.translate("Step 3/12 - 25.0%") == "第 3/12 步 - 25.0%"
+
+
+@test("中文: every message in the source has its Chinese — errors, notes and results that only appear while the app works, not just what is on the page at start; a value that is a message itself is translated too")
+def _():
+    import ast as _ast, html as _html, re as _re
+    from pathlib import Path as _P
+    from backend import i18n as I, ui_messages as M
+    import app as _app
+    _app.build_app()                                                           # registers the hints written with T(en, zh)
+    tab = I.table()
+    # not messages: data tables, texts in both languages (L / T / both / _p / _note), console lines, and the NPU worker's own source
+    skip = {"help_content.py", "ui_messages.py", "ui_zh.py", "zh_tags.py", "danbooru_tags.py", "theme.py", "i18n.py", "lora_keywords.py",
+            "report.py", "about.py", "npu_bridge.py", "simple_mode.py", "ui_simple.py", "rocm_env.py"}
+    both = {"print", "T", "_T", "L", "_L", "_p", "both", "re.compile", "re.sub", "re.search", "re.match", "os.environ.get", "logger.info"}
+    ok_en = _re.compile(r"Character (Portrait|Full Body)|^🟦|^models/|^wildcards/|^report|score_\d|masterpiece|\bhair\b.*,|\beyes\b.*,|full body, |sitting on a bench"
+                        r"|cinematic lighting|DPM\+\+|^my_character|xyz_style|Sci-Fi|Render your|^/`|compel unavailable|\[ERROR\]|Ctrl\+Enter|^• ")
+    # pieces of a message that is translated as a whole (checked below)
+    parts = _re.compile(r"batch size was set to 1|from its run's manifest|a hat / hairstyle in this outfit|hand\(s\) still look off|dropped X1 tag|avg crop"
+                        r"|re-draw\(s\) of the handX1|(each cell is saved too)|Sent to GenerateX1|Top training concepts X1|stops X1\.|in X1mX1 — best loss"
+                        r"|Text\(X1\)|accelerated text encoding stays off")
+
+    def text(n):
+        if isinstance(n, _ast.Constant):
+            return n.value if isinstance(n.value, str) else None
+        if isinstance(n, _ast.JoinedStr):
+            return "".join(v.value if isinstance(v, _ast.Constant) else "X1" for v in n.values)
+        if isinstance(n, _ast.BinOp) and isinstance(n.op, _ast.Add):
+            a, b = text(n.left), text(n.right)
+            return (a or "X1") + (b or "X1") if (a or b) else None
+        return None
+    missing = []
+    plain_en = _re.compile(r"subprocess bridge|^X1 pictures in|This version of NaviDiffusion needs|^Off on this backend|The text encoders run on the GPU as usual")   # console / report / shown in both languages elsewhere
+
+    def walk(n, where, raised):
+        if isinstance(n, _ast.Expr) and isinstance(n.value, _ast.Constant):
+            return
+        if isinstance(n, _ast.Call):
+            f = _ast.unparse(n.func)
+            if f in both or f.endswith((".both", ".L", ".T")):
+                return
+        raised = raised or isinstance(n, _ast.Raise)
+        s = text(n) if isinstance(n, (_ast.Constant, _ast.JoinedStr, _ast.BinOp)) else None
+        if s is None:
+            for c in _ast.iter_child_nodes(n):
+                walk(c, where, raised)
+        elif "<" in s or raised or _re.match(r"\s*[^\x00-\x7f]", s):
+            for f in _re.split(r"<[^>]*>", s):
+                f = _re.sub(r"\s+", " ", _html.unescape(f)).strip()
+                if len(_re.findall(r"[A-Za-z]{2,}", f.replace("X1", ""))) < 2 or _re.search(r"[{};]\s*$|^[.#@]|: *#|px", f):
+                    continue
+                if not (I.has_zh(f) or f in tab or M.translate(f) or ok_en.search(f) or parts.search(f)):
+                    missing.append(f"{where}:{n.lineno} {f[:120]}")
+        elif _re.match(r"[A-Z][^|]*[.…]$", s.strip()) and len(_re.findall(r"[A-Za-z]{2,}", s)) >= 3:
+            # a plain sentence that a helper wraps later (`_warn("Upload a picture first.")`)
+            if not (I.has_zh(s) or s.strip() in tab or M.translate(s) or plain_en.search(s)):
+                missing.append(f"{where}:{n.lineno} {s.strip()[:120]}")
+    here = _P(_app.__file__).parent
+    for p in [here / "app.py", *sorted((here / "backend").glob("*.py"))]:
+        if p.name not in skip:
+            walk(_ast.parse(p.read_text(encoding="utf-8")), p.name, False)
+    assert not missing, missing[:15]                                           # a new message needs an entry in backend/ui_messages
+    # the messages put together from pieces, and values that are messages
+    for en, zh in (
+        ("🖐 3 re-draw(s) of the hand (the biggest of 2 detected hand(s)) in 4.1s (seeds 5–7) · ⏹ stopped after 3 of 4 tries — the first picture is the original; keep the try you like (all saved: a.png)", "画了 3 / 4 次后停止"),
+        ("📊 Grid of 4 images in 9s — saved as g.png (each cell is saved too) — ⏹ stopped early.", "提前停止"),
+        ("❌ Inpaint failed: No model loaded. Load a checkpoint in the Generate tab first.", "局部重绘失败：还没加载模型。先在生成页加载一个。"),
+        ("Adjusted: steps 1 → 3 (img2img runs steps × strength of them); something of the user's", "something of the user's"),
+        ("❌ Pose strength must be between 0.4 and 1.", "❌ 姿势强度要在 0.4 到 1 之间。"),
+        ("▶ Started “night”: 3 saved setting(s), 2 per round, stops at 07:00. It renders through this app, one picture job at a time (a Generate of yours waits its turn).", "07:00 停止"),
+        ("✅ Training complete — 300 steps in 6.1m (🌡 1.0m of it paused to keep the laptop cool) — best loss 0.0812 — saved → her.safetensors", "等降温"),
+        ("its hires fix ran 20 steps (as many as the base); this app's measured hires recipe uses 12 at about the same denoise — lower Hires steps to 12 for speed (12 against 20 was not compared here)", "20 步"),
+    ):
+        assert zh in (M.translate(en) or ""), (en, M.translate(en))
+    assert M.translate("❌ smile") is None                                       # a tag stays what it is
 
 
 @test("🪄 Quick picture plan: a saved setting runs as saved (adult ones too), a chosen framing replaces the prompt's framing tags and runs that recipe, Fast / Standard / Best map onto the measured Polish recipes (Auto — best per picture), a card picks its profile and a random outfit per picture, a plain prompt gets its family's measured recipe, Chinese words become tags")

@@ -18,6 +18,9 @@ import gradio as gr
 from backend import gen_cards, gen_settings, gen_text
 from backend.i18n import T          # 中文 / English (backend/i18n.py)
 
+# the prompt says which way she faces (Composition control: the depth map does not)
+_FACING = re.compile(r"\b(looking (at|back|away|to the side|afar|down|up)|facing|from (behind|the side|side|front)|profile|back view)\b", re.I)
+
 
 def build_tab(ns):
     _ls = ns._read_last_session()   # restore where the user left off
@@ -296,7 +299,7 @@ def build_tab(ns):
                                           open=bool(_ls.get("hires_on"))):
                             hires_cb = gr.Checkbox(
                                 label="Enable hires fix", value=bool(_ls.get("hires_on", False)),
-                                info=T("Draws at the model's own size, enlarges, then redraws the details at the big size. No doubled bodies. About 2–3× the time. New pictures only (not img2img).", "先按模型原生尺寸画，放大，再在大图上重画细节。不会画出重复的身体。时间约 2–3 倍。只用于新出图（不用于图生图）。"))
+                                info=T("Draws at the model's own size, enlarges, then redraws the details at the big size. No doubled bodies. About 3× the time. New pictures only (not img2img).", "先按模型原生尺寸画，放大，再在大图上重画细节。不会画出重复的身体。时间约 3 倍。只用于新出图（不用于图生图）。"))
                             _hires_ups = ["Lanczos"] + [m for m in ns.upscaler.available_methods() if m != "Lanczos"]
                             with gr.Row():
                                 hires_scale_sl = gr.Slider(1.1, 2.5, value=_ls.get("hires_scale", 1.5), step=0.05,
@@ -354,7 +357,7 @@ def build_tab(ns):
                                                    info=T("Cleaner shapes, anatomy and backgrounds. 0 = off, 2–3 recommended. About 1.5× the time.", "形状、人体、背景更干净。0 = 关闭，推荐 2–3。时间约 1.5 倍。"))
                                 cfg_rescale_sl = gr.Slider(0, 1, value=_ls.get("cfg_rescale", 0), step=0.05,
                                                            label="CFG rescale",
-                                                           info=T("Calms burned colours at high CFG. 0 = auto: 0.7 for v-prediction models, otherwise off.", "CFG 高时压一压过曝的颜色。0 = 自动：v-prediction 模型用 0.7，其它关闭。"))
+                                                           info=T("Calms burned colours and hard contrast at high CFG (8 and up). 0.2–0.4 is enough for most models; 0.7 turns them flat and grey. 0 = auto: 0.7 for v-prediction models, otherwise off.", "CFG 偏高（8 以上）时，压一压过曝的颜色和过硬的对比。大多数模型 0.2–0.4 就够，0.7 会发灰发平。0 = 自动：v-prediction 模型用 0.7，其它关闭。"))
                             freeu_cb = gr.Checkbox(label="FreeU", value=bool(_ls.get("freeu", False)),
                                                    info=T("More detail and contrast for free; can make some anime models too colourful.", "免费多一点细节和对比度；有些动漫模型会因此颜色过艳。"))
                         with gr.Accordion("🎨 Colour strength — paler pictures, same drawing",
@@ -365,9 +368,9 @@ def build_tab(ns):
                         pc_cb, pc_pose_dd, pc_str_sl, pc_model_dd, pc_legs_cb, pc_type_rd = _build_pose_section(ns, _ls).extras
                         with gr.Accordion("🔀 Variations — small changes to an image you like", open=False):
                             with gr.Row():
-                                var_seed_num = gr.Number(value=-1, precision=0, label="Variation seed (-1 = random)")
+                                var_seed_num = gr.Number(value=-1, precision=0, label="Variation seed (-1 = random)", scale=1, min_width=150)
                                 var_strength_sl = gr.Slider(
-                                    0, 1, value=0, step=0.01, label="Variation strength",
+                                    0, 1, scale=2, min_width=260, value=0, step=0.01, label="Variation strength",
                                     info=T("0 = off. 0.05–0.1 = a close relative (pose and details shift, the character stays). 0.25+ = mostly a new picture. Keep the main seed fixed.", "0 = 关闭。0.05–0.1 = 很像的一张（姿势和细节有变化，角色不变）。0.25 以上 = 基本是新图。主种子要保持不变。"))
                         last_seed_state = gr.State([])      # seed of each image in the gallery
                         selected_idx_state = gr.State(0)    # gallery image the user clicked
@@ -410,7 +413,7 @@ def build_tab(ns):
                                 eraser=gr.Eraser(default_size=40))
                             with gr.Row():
                                 inp_denoise_sl = gr.Slider(0.1, 1.0, value=0.75, step=0.05, label="Inpaint denoise",
-                                                           info=T("0.5 = adjust (an expression), 0.8 = redraw, 1.0 = ignore what's there. To change an accessory use 🦋 Swap below.", "0.5 = 微调（比如表情），0.8 = 重画，1.0 = 完全不管原来的样子。换配饰请用下面的 🦋 更换。"))
+                                                           info=T("0.5 = adjust (an expression), 0.8 = redraw what is there, 1.0 = add something new (a bow on a plain sweater). To change an accessory use 🦋 Swap below.", "0.5 = 微调（比如表情），0.8 = 重画原有的东西，1.0 = 画上原来没有的东西（比如给素色毛衣加蝴蝶结）。换配饰请用下面的 🦋 更换。"))
                                 inp_pad_sl = gr.Slider(0, 256, value=48, step=8, label="Context padding (px)",
                                                        info=T("How much of the surroundings the model sees around the painted area.", "模型能看到涂抹区域周围多大的范围。"))
                             gr.HTML('<p style="color:#a5a3ad;font-size:13px;margin:2px 0;">Uses the prompt, '
@@ -976,6 +979,10 @@ def build_tab(ns):
             fixes_note += (f'<br><span style="color:#fab387;">ℹ {scheduler} leaves a little more grain in skies and '
                            f'backgrounds than DPM++ 2M AYS / Karras on SDXL models.</span>')
 
+        if ex["pc_on"] and ex["pc_type"] == ns._pose.TYPE_COMP and not use_i2i and not _FACING.search(prompt):
+            fixes_note += ('<br><span style="color:#fab387;">ℹ A depth map cannot tell front from back: add “looking at viewer” to the prompt, '
+                           'or the figure may be drawn from behind.</span>')
+
         # ── Optionally add the quality tags each model family was trained with ─
         added_tags = added_neg = ""
         if auto_quality:
@@ -1196,6 +1203,11 @@ def build_tab(ns):
                         f'VRAM: {alloc_gb:.1f} GB held by the model · peak {peak_gb:.1f} of '
                         f'{total_gb:.1f} GB during this run</p>'
                     )
+                    from backend.thermal import other_gpu_memory
+                    other_gb = other_gpu_memory()
+                    if other_gb >= 3:                                  # a browser or the desktop holds a few hundred MB; this is a game or another AI program
+                        info_html += (f'<p style="color:#fab387;font-size:13px;margin:2px 0;">ℹ Another program holds {other_gb:.1f} GB of graphics memory: '
+                                      f'pictures can take many times longer until it is closed.</p>')
             except Exception as e:
                 print(f"[VRAM] could not read memory stats: {e}")
             try:
@@ -1407,8 +1419,8 @@ def build_tab(ns):
     # All SDXL-family types are cross-compatible for LoRAs
     _SDXL_FAMILY = {"sdxl", "pony", "illustrious"}
     _COMPAT_NOTE = {
-        ("sd15", "sdxl"): "❌ SD 1.5 model + SDXL LoRA — will likely crash or produce garbage.",
-        ("sdxl", "sd15"): "❌ SDXL model + SD 1.5 LoRA — will likely crash or produce garbage.",
+        ("sd15", "sdxl"): "❌ SD 1.5 model + SDXL LoRA — not compatible.",
+        ("sdxl", "sd15"): "❌ SDXL model + SD 1.5 LoRA — not compatible.",
         ("sd15", "sd2"):  "❌ SD 1.5 model + SD 2.x LoRA — incompatible architectures.",
         ("sd2",  "sd15"): "❌ SD 2.x model + SD 1.5 LoRA — incompatible architectures.",
         ("sd15", "flux"): "❌ SD 1.5 model + FLUX LoRA — not compatible.",
@@ -2085,6 +2097,9 @@ def build_tab(ns):
         "gal_send_up_btn": gal_send_up_btn,
         "gal_status": gal_status,
     }
+    ns._LIVE_LISTS += [(model_dd, lambda m: ns._refresh_checkpoints())] + [(dd, ns._lora_choices) for dd in (lora_dd, lora_dd2, lora_dd3)] + [
+        (vae_dd, lambda m: ["none"] + ns.list_vaes()), (settings_dd, lambda m: ns._list_saved_settings()),
+        (user_preset_dd, lambda m: ns._list_user_presets()), (card_dd, lambda m: ["(none)"] + _list_cards())]
     # 🪄 一键出图 (backend/ui_simple.py) runs the same Generate (the raw function: its own event holds the GPU lock) and fills these controls on "Open in Generate"
     ns._GEN_HELPERS.update(ensure_model=_ensure_model, sync_loras=_sync_loras, generate_ui=do_generate_ui, stop=do_stop, gen_inputs=list(_gen_inputs),
                            gen_outputs=[output_gallery, gen_info, last_generated_images, model_status, last_seed_state, active_loras_html])

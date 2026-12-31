@@ -266,7 +266,7 @@ def build_tab(ns):
                 why = accel_te_problem(ns._sdxl.device) if enabled else None
                 if why:
                     set_sdxl_npu_te(False)
-                    return gr.update(value=False, info=ns._i18n.both("⚠ " + why, "⚠ 这个环境用不了，保持关闭（原因见英文）"))
+                    return gr.update(value=False, info=ns._i18n.both("⚠ " + why, "⚠ 在这个后端上保持关闭：文本编码已经在你的显卡上跑了（新提示词约 0.5 秒，重复的有缓存）。用核显每条最多省 0.3 秒，却要占约 6 GB 内存。这个选项是给 DirectML 后端的，那里文本编码在 CPU 上跑。"))
                 try:
                     if enabled:
                         _dml_igpu_id()

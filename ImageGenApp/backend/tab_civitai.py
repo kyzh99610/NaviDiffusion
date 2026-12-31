@@ -27,6 +27,8 @@ def build_tab(ns, model_dd, lora_dd, vae_dd, more_lora_dds=()):
             search_box  = gr.Textbox(label="Name search", placeholder=T("Words from the model's name or description", "模型名称或描述里的词"), scale=3)
             tag_box     = gr.Textbox(label="Tag", placeholder=T("soft lighting, smile, cherry blossoms", "soft lighting, smile, cherry blossoms（标签要用英文）"), scale=2,
                                      info=T("Searches Civitai's tags, which is how most models are filed.", "按 Civitai 的标签搜索，大多数模型是按标签归类的。"))
+            search_btn  = gr.Button("🔍 Search", variant="primary", scale=1)
+        with gr.Row():
             type_dd     = gr.Dropdown(
                 ["Checkpoint", "LoRA", "LoCon / LyCORIS", "DoRA", "TextualInversion", "VAE", "Upscaler", "All"],
                 value="LoRA", label="Type", scale=1,
@@ -47,7 +49,6 @@ def build_tab(ns, model_dd, lora_dd, vae_dd, more_lora_dds=()):
                 value="SFW only", label="Content", scale=1,
                 info=T("Adult (R18 / explicit) results need a Civitai API key, set below.", "要看成人（R18 / 露骨）结果，需要在下面填 Civitai API 密钥。"),
             )
-            search_btn  = gr.Button("🔍 Search", variant="primary", scale=1)
 
         with gr.Row():
             api_key_box = gr.Textbox(

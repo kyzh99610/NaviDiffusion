@@ -13,9 +13,11 @@ Sampling upgrades shared by the SD 1.5 and SDXL pipelines:
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import struct
+import sys
 import threading
 from pathlib import Path
 
@@ -496,6 +498,52 @@ def grad_off(device):
     return torch.no_grad() if "privateuseone" in str(device) else torch.inference_mode()
 
 
+def rescale_in_v(cfg, text, sample, a: float, amount: float):
+    """CFG rescale for an eps-prediction model, done on the v-prediction the two eps values stand for.
+    The paper's formula limits the spread of v (or x0). On raw eps, which is what diffusers feeds it, a smaller spread does not make the
+    picture calmer: at CFG 11 the contrast stayed the same or rose (2026-12-31, 3 seeds, with and without PAG).
+    `sample` is the UNet's input (variance preserving), `a` the alphas_cumprod of the step."""
+    ca, cs = a ** 0.5, (1.0 - a) ** 0.5
+    x, c, t = sample.float(), cfg.float(), text.float()
+    v_cfg = (c - cs * x) / ca               # v = ca*eps - cs*x0 with x0 = (x - cs*eps)/ca
+    v_text = (t - cs * x) / ca
+    dims = list(range(1, v_cfg.ndim))
+    v = v_cfg * (v_text.std(dim=dims, keepdim=True) / v_cfg.std(dim=dims, keepdim=True).clamp_min(1e-8))
+    v = amount * v + (1.0 - amount) * v_cfg
+    return (ca * v + cs * x).to(cfg.dtype)
+
+
+class _EpsRescale:
+    """For one pipeline call: the pipeline's rescale_noise_cfg becomes rescale_in_v (its own version doesn't know the noisy sample,
+    so the scheduler's scale_model_input is listened to). Both are put back at the end."""
+
+    def __init__(self, target):
+        self.sched, self.mod, self.seen = target.scheduler, sys.modules[type(target).__module__], None
+
+    def __enter__(self):
+        import numpy as np
+        ac = self.sched.alphas_cumprod.float().cpu().numpy()
+        scale = self.sched.scale_model_input
+        self.orig = self.mod.rescale_noise_cfg
+
+        def scale_model_input(sample, timestep=None, *a, **k):
+            out = scale(sample, timestep, *a, **k)
+            self.seen = (out, float(np.interp(float(timestep), np.arange(len(ac)), ac)))
+            return out
+
+        def rescale_noise_cfg(noise_cfg, noise_pred_text, guidance_rescale=0.0):
+            sample, a = self.seen
+            return rescale_in_v(noise_cfg, noise_pred_text, sample[:noise_cfg.shape[0], :noise_cfg.shape[1]], a, guidance_rescale)
+
+        self.sched.scale_model_input = scale_model_input
+        self.mod.rescale_noise_cfg = rescale_noise_cfg
+
+    def __exit__(self, *exc):
+        self.mod.rescale_noise_cfg = self.orig
+        self.sched.__dict__.pop("scale_model_input", None)
+        self.seen = None
+
+
 def run_pipe(sdp, pipe, kind: str, **call):
     """Call a diffusers pipeline with PAG / FreeU / CFG rescale applied as set on `sdp`.
     kind: txt2img / img2img / inpaint (PAG isn't used for inpaint)."""
@@ -551,7 +599,9 @@ def run_pipe(sdp, pipe, kind: str, **call):
         call["callback_on_step_end"] = _cool_callback(call.get("callback_on_step_end"))
     ran_ok = False
     try:
-        with torch.no_grad():
+        eps_rescale = (call.get("guidance_rescale") and getattr(getattr(target.scheduler, "config", None), "prediction_type", None) == "epsilon"
+                       and hasattr(sys.modules[type(target).__module__], "rescale_noise_cfg"))
+        with torch.no_grad(), (_EpsRescale(target) if eps_rescale else contextlib.nullcontext()):
             res = target(**call)
         ran_ok = True
         return res

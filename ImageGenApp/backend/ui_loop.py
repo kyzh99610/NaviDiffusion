@@ -498,6 +498,8 @@ def build_tab(ns) -> None:
         best.select(on_loop_select, [verdict_rd], [picked], api_name=False)
         star_btn.click(on_loop_star, [picked], [msg], api_name=False)
         test_btn.click(on_loop_test, [plan_dd], [msg], api_name=False).then(on_loop_status, None, [stat_html, best], api_name=False)
+        ns._LIVE_LISTS += [(plan_dd, lambda m: list_plans(ns)), (set_ms, lambda m: ns._list_saved_settings()), (card_dd, lambda m: [""] + CC.list_cards()),
+                           (grp_dd, lambda m: groups(ns))]
         refresh_btn.click(on_loop_refresh, None, [plan_dd, set_ms, card_dd])
         refresh_btn.click(lambda: gr.update(choices=groups(ns)), None, [grp_dd], api_name=False)
         start_btn.click(on_loop_start, [plan_dd], [msg]).then(on_loop_status, None, [stat_html, best], api_name=False)

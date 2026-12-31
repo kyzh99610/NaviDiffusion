@@ -10,7 +10,7 @@ Detection methods:
 
 Inpainting methods:
   - OpenCV TELEA / NS — fast, always available, good for thin text
-  - LaMa ONNX         — high quality for large areas (auto-downloads ~100 MB)
+  - LaMa ONNX         — high quality for large areas (auto-downloads ~90 MB)
   - SD Inpainting     — best quality, uses the loaded diffusers pipeline
 """
 
@@ -539,7 +539,7 @@ def inpaint_lama(
 
     if not _LAMA_PATH.exists():
         if progress_callback:
-            progress_callback(0.0, "Downloading LaMa ONNX model (~88 MB)…")
+            progress_callback(0.0, "Downloading LaMa ONNX model (~90 MB)…")
         _download_lama()
 
     if progress_callback:

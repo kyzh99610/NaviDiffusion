@@ -404,6 +404,9 @@ def build_tab(ns):
             [br_stage1_out, br_stage2_out, br_gallery, br_status],
         )
 
+        ns._LIVE_LISTS += [(br_sd15_model, lambda m: [c for c in ns._refresh_checkpoints() if not _br_is_xl(c[1])]),
+                           (br_sdxl_model, lambda m: [c for c in ns._refresh_checkpoints() if _br_is_xl(c[1])])]
+
         def _br_stop():
             ns._generation_abort.set()
             return '<p style="color:#fab387;">⏹ Stopping…</p>'

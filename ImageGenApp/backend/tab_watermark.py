@@ -28,7 +28,7 @@ def build_tab(ns):
           "⚠ 没有安装 EasyOCR。安装命令：<code>pip install easyocr</code>　角落水印的检测仍然可用。")
     )
     _lama_note = (
-        L("✅ LaMa ONNX available (auto-downloads ~100 MB on first use).", "✅ LaMa ONNX 可用（第一次用时自动下载约 100 MB）。")
+        L("✅ LaMa ONNX available (auto-downloads ~90 MB on first use).", "✅ LaMa ONNX 可用（第一次用时自动下载约 90 MB）。")
         if is_lama_available() else
         L("⚠ onnxruntime not found — LaMa unavailable.", "⚠ 找不到 onnxruntime——LaMa 用不了。")
     )

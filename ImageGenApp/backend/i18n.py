@@ -47,7 +47,7 @@ def has_zh(s) -> bool:
 
 # a leading / trailing emoji or symbol of the English (🎨, ✨, ▶ …) is kept on the Chinese when the Chinese has none of its own
 _LEAD = re.compile(r"^([^\w\s]+\s*)")
-_TRAIL = re.compile(r"(\s*[^\w\s]+)$")
+_TRAIL = re.compile("(\\s*[\u2190-\U0001faff\ufe0f]+)$")      # arrows and emoji, not the sentence's own "…)."
 
 
 def _keep_symbols(en: str, zh: str) -> str:
@@ -175,6 +175,22 @@ _JS = r"""
   };
   const igSkip = 'textarea, input, select, code, pre, script, style, .ig-en, .ig-zh, .ig-notr, ul.options, [data-testid="textbox"]';
   const igOrig = new WeakMap(), igShown = new WeakMap();
+  const igMsg = (t) => {                                          // a message: its whole text, else a template whose values may be messages too
+    const n = t.replace(/\s+/g, ' ').trim();
+    if (IG_ZH[n]) return IG_ZH[n];
+    const pc = /^(.*\S)( - [\d.]+%)$/.exec(n);                     // Gradio puts the percentage behind a progress line
+    if (pc) { const z = igMsg(pc[1]); return z ? z + pc[2] : null; }
+    for (const [r, s] of IG_PAT) {
+      const m = r.exec(n);
+      if (m) return s.replace(/\$(\$|\d+)/g, (_, k) => {
+        if (k === '$') return '$';
+        return m[+k].split(/(; | · | \+ )/).map((v) => (v.trim().includes(' ') && v.trim() !== n ? (igMsg(v) || v) : v)).join('');
+      });
+    }
+    const b = /^([❌⚠ℹ✅·—⬇⏹|\ufe0f ]+)(\S.*)$/.exec(n);          // a mark + a sentence that is in the table without it
+    const rest = b && igMsg(b[2]);
+    return rest ? b[1] + rest : null;
+  };
   const igText = (node) => {
     const p = node.parentElement;
     if (!p || p.closest(igSkip)) return;
@@ -183,10 +199,8 @@ _JS = r"""
       if (igShown.get(node) === cur) return;
       const t = cur.trim();
       let z = t && IG_ZH[t];
-      if (!z && t && /[A-Za-z]{2}/.test(t) && p.closest('.prose')) {
-        const n = t.replace(/\s+/g, ' ');
-        z = IG_ZH[n];
-        if (!z) for (const [r, s] of IG_PAT) { if (r.test(n)) { z = n.replace(r, s); break; } }
+      if (!z && t && /[A-Za-z]{2}/.test(t) && p.closest('.prose, .toast-body, [class*="progress-"]')) {
+        z = igMsg(t);
       }
       if (!z) return;
       const s = cur.replace(t, () => z);                 // a function: a '$' in the Chinese stays literal

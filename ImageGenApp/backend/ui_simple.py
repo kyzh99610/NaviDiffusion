@@ -218,7 +218,7 @@ def build_tab(ns) -> dict:
     get = lambda k, ok, d: last.get(k) if last.get(k) in ok else d
     src0 = get("source", SM._values(SM.SOURCES), "setting" if settings else ("card" if cards else "prompt"))
     card0 = get("card", cards, cards[0] if cards else "")
-    with gr.Tab("🪄 Quick picture", id="simple"):
+    with gr.Tab("🪄 Quick picture", id="simple") as tab:
         gr.HTML(_p("Pick where the picture starts, say what to draw, press the button. The app uses its measured settings for the rest; "
                    "🎨 Generate (the next tab) has every control if you want to change one.",
                    "选好从哪开始、想画什么，按一下按钮就行。其余参数用 app 实测过的设置；想自己调某个参数，下一个标签页「🎨 生成」里全都有。"))
@@ -298,7 +298,7 @@ def build_tab(ns) -> dict:
                 follow = gr.HTML("")
         state = gr.State({})
         picked = gr.State(0)
-    return dict(source=source, setting=setting, card_row=card_row, card=card, outfit=outfit, model=model, what=what, variety=variety,
+    return dict(tab=tab, source=source, setting=setting, card_row=card_row, card=card, outfit=outfit, model=model, what=what, variety=variety,
                 framing=framing, detail=detail, shape=shape, colour=colour, look=look, count=count, seed=seed, check=check, lang=lang, go=go,
                 stop=stop, refresh=refresh, plan_box=plan_box, gallery=gallery, result=result, more=more, finer=finer, new=new, fav=fav,
                 to_adv=to_adv, follow=follow, state=state, picked=picked)
@@ -535,8 +535,9 @@ def wire(ns, ui: dict, main_tabs) -> None:
         evt(on_preview, inputs, ui["plan_box"], api_name=False, show_progress="hidden")
     ui["source"].change(on_source, ui["source"], [ui["setting"], ui["card_row"]], api_name=False)
     ui["card"].change(on_card, ui["card"], ui["outfit"], api_name=False)
-    ui["refresh"].click(on_refresh, [ui["setting"], ui["card"], ui["model"], ui["variety"]],
-                        [ui["setting"], ui["card"], ui["model"], ui["variety"]], api_name=False)
+    lists = [ui["setting"], ui["card"], ui["model"], ui["variety"]]
+    ui["refresh"].click(on_refresh, lists, lists, api_name=False)
+    ui["tab"].select(on_refresh, lists, lists, api_name=False, show_progress="hidden")           # a card or setting saved on another tab is here at once
     run_inputs = inputs + [ui["check"], ui["lang"]]
     # Gradio hands the js the inputs followed by more values: keep the inputs, set the last one (the language)
     n_in = len(run_inputs)

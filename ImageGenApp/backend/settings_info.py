@@ -197,7 +197,7 @@ def summary(d: dict, local_checkpoints=(), local_loras=()) -> dict:
     ck = _stem(d.get("model") or "")
     ck_ok = (not ck) or any(_stem(n).lower() == ck.lower() for n in local_checkpoints)
     loras, missing = [], []
-    for item in d.get("lora_slots") or [[n, 0.8] for n in d.get("loras") or []]:
+    for item in d.get("lora_slots") or [[n, 0.8] for n in d.get("loras") or [] if isinstance(n, str)]:
         if not isinstance(item, (list, tuple)) or not item or not item[0] or item[0] == "none":
             continue
         n, w = _stem(item[0]), (_f(item[1], 0.8) if len(item) > 1 else 0.8)

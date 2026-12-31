@@ -69,7 +69,7 @@ EXACT: dict[str, str] = {
     "→ Muddy, conflicting styles. Lower slots 2-3 first": "→ 画面浑浊、风格打架。先降低第 2–3 槽", "(Pony/IL only)": "（只用于 Pony / IL）",
     "AYS 10–12 · Karras 20–30": "AYS 10–12 · Karras 20–30", "0.2–0.4 fixes details · 0.5–0.7 restyles · 0.8+ mostly regenerates": "0.2–0.4 修细节 · 0.5–0.7 换风格 · 0.8 以上基本重画",
     "img2img denoise": "图生图重绘幅度", "Euler a = more variety · DDIM = consistent img2img · UniPC = fewer steps": "Euler a = 变化更多 · DDIM = 图生图更稳定 · UniPC = 步数更少",
-    "📐 SD 1.5 — use": "📐 SD 1.5 — 用", ". 512px will produce low-quality output.": "。512 像素出图质量会差。",
+    "— use": "— 请用", "📐 SD 1.5 — use": "📐 SD 1.5 — 用", ". 512px will produce low-quality output.": "。512 像素出图质量会差。",
     "Illustrious model detected": "检测到 Illustrious 模型", "Pony model detected": "检测到 Pony 模型", "SDXL model detected": "检测到 SDXL 模型", ". Quality tags:": "。质量标签：",
     # Generate: results, stops, errors
     "⏳ Loading the selected model…": "⏳ 正在加载所选模型…",
@@ -104,9 +104,9 @@ EXACT: dict[str, str] = {
     "❌ Pick a character card first.": "❌ 请先选一张角色卡。", "❌ Pick a checkpoint first.": "❌ 请先选一个模型。",
     "❌ FLUX model + SD 1.5 LoRA — not compatible.": "❌ FLUX 模型 + SD 1.5 LoRA — 不兼容。", "❌ FLUX model + SDXL LoRA — not compatible.": "❌ FLUX 模型 + SDXL LoRA — 不兼容。",
     "❌ SD 1.5 model + FLUX LoRA — not compatible.": "❌ SD 1.5 模型 + FLUX LoRA — 不兼容。", "❌ SD 1.5 model + SD 2.x LoRA — incompatible architectures.": "❌ SD 1.5 模型 + SD 2.x LoRA — 结构不兼容。",
-    "❌ SD 1.5 model + SDXL LoRA — will likely crash or produce garbage.": "❌ SD 1.5 模型 + SDXL LoRA — 很可能崩溃或出乱码图。",
+    "❌ SD 1.5 model + SDXL LoRA — not compatible.": "❌ SD 1.5 模型 + SDXL LoRA — 不兼容。",
     "❌ SD 2.x model + SD 1.5 LoRA — incompatible architectures.": "❌ SD 2.x 模型 + SD 1.5 LoRA — 结构不兼容。", "❌ SDXL model + FLUX LoRA — not compatible.": "❌ SDXL 模型 + FLUX LoRA — 不兼容。",
-    "❌ SDXL model + SD 1.5 LoRA — will likely crash or produce garbage.": "❌ SDXL 模型 + SD 1.5 LoRA — 很可能崩溃或出乱码图。",
+    "❌ SDXL model + SD 1.5 LoRA — not compatible.": "❌ SDXL 模型 + SD 1.5 LoRA — 不兼容。",
     "Select a LoRA first.": "请先选一个 LoRA。", "not found locally": "本地没有找到", "Could not open folder:": "打不开文件夹：", "SmartSplit does not apply:": "多设备分流不适用于：",
     "Auto-added quality tags:": "自动加的质量标签：", "🔁 Re-applied LoRAs:": "🔁 重新加上的 LoRA：", "🧬 Moved from the prompt into the LoRA slots:": "🧬 从提示词移到 LoRA 槽里的：",
     "🌡 the rating paused": "🌡 打分时暂停了", "📝 a hand may be broken in": "📝 可能有手画坏了：", "📝 colour specks in": "📝 有彩色斑点：",
@@ -135,6 +135,8 @@ TEMPLATES: list[tuple[str, str]] = [
     ("Could not open folder: {}", "打不开文件夹：{}"),
     ("SmartSplit does not apply: {} — switch SmartSplit off in Settings to use them.", "多设备分流不适用于：{} — 要用它们，请在设置里关掉多设备分流。"),
     ("SmartSplit | Seed:{} | Steps:{} | {}×{}", "多设备分流 | 种子：{} | 步数：{} | {}×{}"),
+    ("ℹ Another program holds {} GB of graphics memory: pictures can take many times longer until it is closed.",
+     "ℹ 有另一个程序占着 {} GB 显存：在它关掉之前，出图可能慢很多倍。"),
     ("VRAM: {} GB held by the model · peak {} of {} GB during this run", "显存：模型占用 {} GB · 这次最高用到 {} / {} GB"),
     ("{} {} detail failed on {} image(s): {}", "{} {} 细化在 {} 张图上失败：{}"),
     ("{} {} detail: no {}s found", "{} {} 细化：没找到 {}"),
@@ -144,6 +146,8 @@ TEMPLATES: list[tuple[str, str]] = [
     ("— Batch {}{} | Total images: {} | Running {} | Seed: {}", "— 第 {}{} 批 | 共 {} 张 | 已运行 {} | 种子：{}"),
     ("— {} ({} images saved in {})", "— {}（{} 张图，保存在 {}）"),
     ("— {} batch(es), {} images in {} (saved to outputs/)", "— {} 批，{} 张图，用时 {}（保存在 outputs/）"),
+    ("ℹ A depth map cannot tell front from back: add “looking at viewer” to the prompt, or the figure may be drawn from behind.",
+     "ℹ 深度图分不出正面和背面：在提示词里加上 “looking at viewer”，不然人物可能画成背影。"),
     ("ℹ {} leaves a little more grain in skies and backgrounds than DPM++ 2M AYS / Karras on SDXL models.", "ℹ 在 SDXL 模型上，{} 画的天空和背景比 DPM++ 2M AYS / Karras 颗粒感多一点。"),
     ("⏹ Stopped during {}", "⏹ 停在了：{}"),
     ("♻️ Seed {} (image {} of {}) — the first image of your next run will match it.", "♻️ 种子 {}（第 {} / {} 张）— 下次生成的第一张会和它一样。"),
@@ -282,7 +286,7 @@ EXACT.update({
     "⚠ onnxruntime not found — LaMa unavailable.": "⚠ 找不到 onnxruntime — LaMa 用不了。",
     "✅ API key saved (persists across restarts) — NSFW/explicit results unlocked.": "✅ API 密钥已保存（重启后仍有效）— 可以看 NSFW / 露骨结果了。", "✅ Bridge complete!": "✅ 桥接完成！", "✅ Bridge complete! Stage 1:": "✅ 桥接完成！第 1 阶段：",
     "✅ Deleted preset '": "✅ 已删除预设 '", "✅ EasyOCR installed — text detection enabled.": "✅ EasyOCR 已安装 — 可以检测文字了。", "✅ HF token saved (persists across restarts).": "✅ HF 令牌已保存（重启后仍有效）。",
-    "✅ LaMa ONNX available (auto-downloads ~100 MB on first use).": "✅ LaMa ONNX 可用（第一次使用会自动下载约 100 MB）。", "✅ Now using": "✅ 现在使用", "✅ Saved preset '": "✅ 已保存预设 '",
+    "✅ LaMa ONNX available (auto-downloads ~90 MB on first use).": "✅ LaMa ONNX 可用（第一次使用会自动下载约 90 MB）。", "✅ Now using": "✅ 现在使用", "✅ Saved preset '": "✅ 已保存预设 '",
     "✅ Sent image to Upscale tab!": "✅ 图片已发送到放大页。", "✅ Sent image to img2img and enabled img2img mode!": "✅ 图片已发送到图生图，并打开了图生图模式。", "✅ Sent to Generate": "✅ 已发送到生成页",
     "✅ Watermark removed using": "✅ 去水印完成，用的是", "✏️ Manual mask only — draw red over the areas you want removed, then click Remove. Auto-detect is disabled.": "✏️ 只用手动蒙版 — 用红色涂上要去掉的地方，再点“去除”。自动检测已关闭。",
     "✨ SD detail pass (": "✨ SD 细节重画（", "✨ SD detail pass failed:": "✨ SD 细节重画失败：", "✨ SD detail pass skipped: load a model on the Generate tab first.": "✨ 跳过 SD 细节重画：请先在生成页加载模型。",
@@ -309,8 +313,8 @@ EXACT.update({
     "❌ Folder not found.": "❌ 找不到文件夹。", "❌ Image not found.": "❌ 找不到图片。", "❌ No image selected.": "❌ 没有选中图片。", "❌ No images found.": "❌ 没有找到图片。", "❌ No images.": "❌ 没有图片。",
     "❌ Scan the folder first.": "❌ 请先扫描文件夹。", "❌ Select a base model.": "❌ 请选一个底模。", "❌ Set dataset folder.": "❌ 请设置数据集文件夹。", "❌ Set folder first.": "❌ 请先设置文件夹。",
     "❌ Training failed:": "❌ 训练失败：", "🎨 Colour strength:": "🎨 色彩强度：", "👁 Eye detail:": "👁 修眼睛：", "🔬 Max detail:": "🔬 最大细节：", "🖼 img2img strength:": "🖼 图生图幅度：",
-    "GPU training (ZLUDA) on an RX 6800M: SD 1.5 ~1.4 s per step (≈ 7 GB VRAM); SDXL ~6 s per step with the base model held in fp16 (≈ 10 GB VRAM, Prepare ~7 min); the first run on a PC compiles kernels for ~6 minutes. SDXL training needs a GPU with at least 11 GB.":
-        "在 RX 6800M 上用显卡训练（ZLUDA）：SD 1.5 每步约 1.4 秒（约 7 GB 显存）；SDXL 每步约 6 秒，底模用 fp16（约 10 GB 显存，准备约 7 分钟）；一台电脑第一次运行要编译约 6 分钟内核。训练 SDXL 需要至少 11 GB 显存的显卡。",
+    "GPU training on an RX 9070 XT (native ROCm): SD 1.5 ~0.6 s per step, SDXL ~1.1 s (≈ 8 GB VRAM). On an RX 6800M laptop (ZLUDA): 0.7–1.4 s (≈ 7 GB) and 3–6 s (≈ 10 GB, Prepare ~7 min); the first run there compiles kernels for ~6 minutes. SDXL training needs a GPU with at least 11 GB.":
+        "用显卡训练，RX 9070 XT（原生 ROCm）：SD 1.5 每步约 0.6 秒，SDXL 约 1.1 秒（约 8 GB 显存）。RX 6800M 笔记本（ZLUDA）：0.7–1.4 秒（约 7 GB）和 3–6 秒（约 10 GB，准备约 7 分钟）；在那里第一次运行要编译约 6 分钟内核。训练 SDXL 需要至少 11 GB 显存的显卡。",
     "If you have 30 images and set 10 epochs, the trainer runs 30 × 10 = 300 steps. Character LoRAs usually need several hundred to ~1000 steps. Each step processes one image. More images with fewer epochs often generalises better than few images with many epochs (which risks":
         "如果有 30 张图、设 10 轮，训练器就跑 30 × 10 = 300 步。角色 LoRA 一般要几百到约 1000 步。每一步处理一张图。图多轮少，通常比图少轮多学得更好（后者容易",
     "at 512×512 (or 512×768) using your SD 1.5 model + LoRA. The character/style from your LoRA is baked into this base.": "用 512×512（或 512×768）和你的 SD 1.5 模型 + LoRA。LoRA 里的角色 / 画风就画进了这张底图。",
@@ -335,20 +339,20 @@ EXACT.update({
 EXACT.update({
     # Generate: the tag panels, the pose box, the settings guide, the editor
     "✨ Quality": "✨ 质量", "👁 Fix Details": "👁 修细节", "💡 Lighting": "💡 光线", "🎨 Style Boost": "🎨 风格增强", "📐 Composition": "📐 构图",
-    "🧹 Clean Up": "🧹 清理", "🔞 Enhance (R18)": "🔞 增强（R18）", "🎨 Style": "🎨 画风", "👤 Subject": "👤 主体", "🔞 NSFW Basics": "🔞 成人：基础",
-    "💦 NSFW Acts": "💦 成人：动作", "🧬 Body": "🧬 身体", "🎭 Expression / Pose": "🎭 表情 / 姿势", "🎀 Outfit / Fetish": "🎀 服装 / 癖好",
+    "🧹 Clean Up": "🧹 清理", "🎨 Style": "🎨 画风", "👤 Subject": "👤 主体", 
+    "🧬 Body": "🧬 身体", "🎭 Expression / Pose": "🎭 表情 / 姿势", 
     "🚫 Negative tags": "🚫 反向标签", "➕ Positive": "➕ 正向", "➖ Negative": "➖ 反向",
     "auto": "自动", "anime": "动漫", "photo": "照片", "Pose (skeleton)": "姿势（骨架）", "Composition (depth)": "构图（深度）",
     "Est. VRAM": "预估显存", "Setting": "设置项", "Recommended": "推荐值", "Notes": "说明", "Sampler": "采样器",
     # Bridge, Watermark, PNG Info, Civitai
-    "Denoise 0.30–0.40": "重绘幅度 0.30–0.40", "Stage 2 — SDXL Refinement": "第 2 步 — SDXL 细化", "🗑️ Removal Settings": "🗑️ 去除设置",
+    "Denoise 0.30–0.40": "重绘幅度 0.30–0.40", "Stage 2 — SDXL Refinement": "第 2 阶段 — SDXL 精修", "🗑️ Removal Settings": "🗑️ 去除设置",
     "Generate": "生成", "img2img": "图生图", ", or": "，或", "Upscale": "放大",
     "Drop or upload an image to inspect its metadata.": "拖入或上传一张图片，查看它带的生成参数。", "Click": "点击",
     # Train
     "🛏️ Body pillows & extreme aspect ratios:": "🛏️ 抱枕图和极端长宽比：", "Images are": "图片", "not": "不会",
     "forced to a square crop! This tool uses": "被强制裁成正方形！这个工具用", "aspect-ratio bucketing": "长宽比分桶",
-    "— each image is assigned to a resolution bucket that matches its shape (e.g., a 16:5 body pillow → 960×320 bucket for SD 1.5, 1920×640 for SDXL). Only a tiny center crop happens if the exact ratio doesn't exist.":
-        "——每张图会分到和它形状相符的分辨率桶里（例如 16:5 的抱枕图 → SD 1.5 用 960×320，SDXL 用 1920×640）。只有找不到完全相同的比例时，才会在中间裁掉一点点。",
+    "— each image is assigned to a resolution bucket that matches its shape (e.g., a 16:5 body pillow → 832×256 for SD 1.5, 1856×576 for SDXL). What doesn't fit exactly is cropped a little at the edges, usually 1–3 %.":
+        "——每张图会分到和它形状相符的分辨率桶里（例如 16:5 的抱枕图 → SD 1.5 用 832×256，SDXL 用 1856×576）。比例不完全相同时，只从边上裁掉一点，通常 1–3 %。",
     "Your wide/tall images are preserved.": "宽图和长图都会保留原样。", ") or": "），或",
     "How auto-captioning works:": "自动标注是怎么做的：",
     "BLIP (a vision-language model, ~1 GB) generates a natural-language description for each image. The trigger word is auto-prepended. You can then edit individual captions below. After captioning, click":
@@ -366,17 +370,19 @@ EXACT.update({
     "Evening:": "晚上：", "pick a plan (or pick saved settings / ➕ a whole folder and 💾 save it) →": "选一个计划（或者选几个已保存的设置 / ➕ 整个文件夹，再 💾 保存）→",
     "(what is missing, time per round, how many rounds fit) →": "（缺什么、每轮多久、能跑几轮）→", "Morning:": "早上：",
     "🔄 Status → browse best / ok / review / reject → ⭐ the pictures you like →": "🔄 状态 → 浏览 best / ok / review / reject → 给喜欢的图加 ⭐ →",
+    "in the run folder lists what each setting got wrong. If the PC restarted overnight:": "（在这次运行的文件夹里）列出每个设置哪里出了问题。电脑夜里重启过：按",
+    ". An empty value": "。空值", "🌄 Scene": "🌄 场景", "👗 Outfit": "👗 服装",
     "in the run folder lists what each setting got wrong.": "（在这次运行的文件夹里）列出每个设置哪里出了问题。",
     "saved setting": "已保存的设置", "per round": "每轮", "per picture": "每张", "checkpoint": "模型", "(off)": "（关闭）",
     "best": "best 最好", "ok": "ok 还行", "review": "review 待看", "reject": "reject 淘汰",
     # Settings
-    "⚖️ Prompt weights": "⚖️ 提示词权重", "A1111 (default)": "A1111（默认）", "Compel (stronger)": "Compel（更强）",
+    "⚖️ Prompt weights": "⚖️ 提示词权重", "Compel (stronger)": "Compel（更强）",
     "Norm-keep (default)": "Norm-keep（默认）", "A1111 (old)": "A1111（旧算法）", "👁 Eye style": "👁 眼睛样式",
     "Round pupils (default)": "圆瞳孔（默认）", "🧹 Negative hygiene": "🧹 反向提示词清理", "🌡 Power profile": "🌡 功耗档位",
     "Full power (Turbo, unlimited CPU): cool 1.5 + pause above 88 °C": "满功率（Turbo，CPU 不限功率）：降温 1.5 + 超过 88 °C 暂停",
     "Power-limited (USB-C charger, or Manual with a CPU limit): cool 0 + pause above 88 °C": "限功率（USB-C 充电器，或手动模式限制了 CPU 功率）：降温 0 + 超过 88 °C 暂停",
     "Custom (the two sliders below)": "自定义（下面两个滑块）", "🌡 Cool mode": "🌡 降温模式", "🖥 GPU": "🖥 显卡",
-    "RDNA 4 — runs best on native ROCm (install_rocm.bat): about twice ZLUDA's speed on the RX 9070 XT.": "RDNA 4——用原生 ROCm 最好（install_rocm.bat）：在 RX 9070 XT 上大约是 ZLUDA 的两倍速度。",
+    "RDNA 4 — runs best on native ROCm (install_rocm.bat): 2–3× ZLUDA's speed on the RX 9070 XT.": "RDNA 4——用原生 ROCm 最好（install_rocm.bat）：在 RX 9070 XT 上速度是 ZLUDA 的 2–3 倍。",
     "Vega iGPU — limited compute; CPU fallback may be faster for large models.": "Vega 核显——算力有限；大模型用 CPU 可能更快。",
     "📂 Output folder": "📂 输出文件夹", "🔑 Hugging Face token (optional)": "🔑 Hugging Face 令牌（可选）", "📁 Installed models": "📁 已安装的模型",
     "🔗 Links": "🔗 链接", "🔀 SmartSplit — Multi-Unit Pipeline": "🔀 多设备分流（SmartSplit）", "SmartSplit capable:": "可以用多设备分流：",
@@ -410,8 +416,8 @@ EXACT.update({
     "Forgot trigger word, weight too low, or base model mismatch.": "忘了写触发词、权重太低，或者基础模型不匹配。",
     "Overfitting — too many epochs or LR too high.": "过拟合——轮数太多或学习率太高。", "LR too high or bad training data.": "学习率太高，或训练数据不好。",
     "Alpha too low relative to rank.": "Alpha 相对 rank 太低。", "Weight space drift between model versions.": "不同版本的模型之间权重空间有偏移。",
-    "Aspect-ratio bucketing assigns each image to a resolution \"bucket\" that matches its shape. Only a tiny center crop (if any) is applied — your wide or tall images are preserved.":
-        "长宽比分桶会把每张图分到和它形状相符的分辨率“桶”里。最多只在中间裁掉一点点——宽图和长图都会保留。",
+    "Aspect-ratio bucketing assigns each image to a resolution \"bucket\" that matches its shape. At most a thin strip at the edges is cropped — your wide or tall images are preserved.":
+        "长宽比分桶会把每张图分到和它形状相符的分辨率“桶”里。最多从边上裁掉窄窄一条——宽图和长图都会保留。",
     # Help: quality / negative / style / camera tag notes (the tag itself stays: it is what you type)
     "Top-tier overall quality signal.": "最高档的整体质量信号。", "Paired with masterpiece for strongest effect.": "和 masterpiece 一起用效果最强。",
     "Forces high detail rendering.": "强制画出高细节。", "Upscale-quality signal, more detail.": "高清质量信号，细节更多。",
@@ -433,8 +439,7 @@ EXACT.update({
     "Professional design/fantasy art feel.": "专业设定稿 / 奇幻美术的感觉。", "Retro pixelated style.": "复古像素风。", "Tight crop on face/detail.": "紧贴脸部 / 细节的特写。",
     "Head and shoulders framing.": "头和肩膀的取景。", "Full body shot.": "全身照。", "Chest and above.": "胸部以上。", "Bird's-eye / top-down angle.": "鸟瞰 / 从上往下的角度。",
     "Upward angle, exaggerates legs/height.": "仰视角度，显得腿长、个子高。", "View from behind the character.": "从角色背后看。", "Tilted/dramatic camera angle.": "倾斜 / 有戏剧感的镜头角度。",
-    "Environmental/landscape framing.": "带环境 / 风景的取景。", "Point-of-view shot.": "第一人称视角。", "Character makes eye contact with camera.": "角色看着镜头。",
-    "Flushed cheeks.": "脸颊泛红。", "Hearts in eyes, love/ecstasy expression.": "眼里有爱心，表示喜爱 / 陶醉的表情。", "More specific heart pupil tag.": "更具体的爱心瞳孔标签。",
+    "Environmental/landscape framing.": "带环境 / 风景的取景。", "Point-of-view shot.": "第一人称视角。", "Character makes eye contact with camera.": "角色看着镜头。",
     # Help: hardware
     "Go to": "进入", "tab → check": "标签页 → 勾选", "CLIP-L and OpenCLIP-G are exported to ONNX once per model (cached in": "CLIP-L 和 OpenCLIP-G 每个模型导出一次 ONNX（缓存在",
     "Subsequent runs use the integrated GPU via DirectML (the app finds it by name — DML device order differs per PC). On a 780M: ~115ms total vs ~6.4s CPU =":
@@ -468,7 +473,7 @@ EXACT.update({
     "How strictly the model follows your prompt vs its own creativity.": "模型在多大程度上照你的提示词画，而不是自由发挥。",
     "Algorithm controlling how denoising steps proceed.": "决定去噪步骤怎么进行的算法。", "Number that initializes noise. Same seed + same settings = same image.": "用来生成初始噪声的数字。相同种子 + 相同设置 = 相同的图。",
     "Another type of fine-tuning stored as small vector files.": "另一种微调方式，保存成很小的向量文件。", "Safer model file format (.safetensors) replacing .ckpt/.pt.": "更安全的模型文件格式（.safetensors），取代 .ckpt / .pt。",
-    "Stable Diffusion XL — higher resolution, two-stage model.": "Stable Diffusion XL——分辨率更高的两段式模型。",
+    "Stable Diffusion XL — a larger model for pictures around 1024×1024.": "Stable Diffusion XL——更大的模型，适合 1024×1024 左右的图。",
     "Generate a new image using an existing image as starting point.": "以一张现有的图为起点生成新图。", "Generate an image from text prompts alone.": "只用文字提示词生成图片。",
     "Inpainting": "局部重绘", "Fill/edit masked regions of an existing image.": "填充 / 修改现有图片里被蒙版盖住的区域。",
     "Adds structural control (pose, depth, edges) to generation.": "给出图加上结构控制（姿势、深度、边缘）。", "Trigger word": "触发词",
@@ -477,10 +482,9 @@ EXACT.update({
     "Microsoft's vendor-neutral GPU API for any DX12 capable GPU.": "微软的通用显卡接口，支持所有能跑 DX12 的显卡。",
     "Portable model format used for NPU/iGPU inference in SmartSplit.": "可移植的模型格式，多设备分流用它在 NPU / 核显上推理。",
     "Core denoising network. The largest, most compute-intensive component.": "核心的去噪网络，最大、最耗算力的部分。",
-    "Text encoder that converts your prompt into vectors the model understands.": "文本编码器，把提示词变成模型能理解的向量。",
-    "SD1.5, 512×512, no LoRA": "SD1.5，512×512，不带 LoRA", "SD1.5, 768×768, + LoRA": "SD1.5，768×768，+ LoRA",
-    "SDXL, 1024×1024, no LoRA": "SDXL，1024×1024，不带 LoRA", "SDXL, 1024×1024, + LoRA": "SDXL，1024×1024，+ LoRA",
-    "SDXL, 1024×1024, 3× LoRA": "SDXL，1024×1024，3 个 LoRA", "✨ Polish": "✨ 精修", "Cowboy shot — hires": "Cowboy shot — hires（半身 + 高清修复）",
+    "Text encoder that converts your prompt into vectors the model understands.": "文本编码器，把提示词变成模型能理解的向量。",
+    "✨ Polish": "✨ 精修", "Cowboy shot — hires": "Cowboy shot — hires（半身 + 高清修复）",
+    "Portrait — hires": "Portrait — hires（头像 + 高清修复）", "Cowboy shot — hands": "Cowboy shot — hands（半身 + 修手）", "Full body — hands": "Full body — hands（全身 + 修手）", "Full body — max detail": "Full body — max detail（全身 + 最大细节）", "Wide shot — max detail": "Wide shot — max detail（远景 + 最大细节）",
 })
 
 TEMPLATES += [
@@ -532,7 +536,707 @@ TEMPLATES += [
     ('❌ {}: the first value is the words to find (then the replacements; "a, b" in quotes keeps a comma, "" removes the words).',
      '❌ {}：第一个值是要找的词（后面是替换成的词；带逗号的值用引号括起来，"" 表示删掉这些词）。'),
 ]
+# messages that appear while the app works (2026-12-31: Inpaint, Studio Loop, training and most errors were still English in 中文 mode;
+# the suite now reads every message in the source, not only what is on the page at start)
+EXACT.update({
+    '❌ Upload an image in the Inpaint box first.':
+        '❌ 先在局部重绘框里上传一张图。',
+    '❌ Paint over the part you want redrawn.':
+        '❌ 先涂上要重画的部分。',
+    '⏹ Inpaint stopped.':
+        '⏹ 局部重绘已停止。',
+    '❌ Paint over the accessory you want to replace.':
+        '❌ 先涂上要换掉的配饰。',
+    '❌ Type what should be there instead (e.g. gold star hair ornament).':
+        '❌ 写上要换成什么（例如 gold star hair ornament）。',
+    '⏹ Swap stopped.':
+        '⏹ 更换已停止。',
+    '❌ No hand found — paint over the hand you want re-drawn.':
+        '❌ 没找到手 — 请涂上要重画的那只手。',
+    '⏹ Hand re-draw stopped.':
+        '⏹ 重画手已停止。',
+    '⏯ The run':
+        '⏯ 运行',
+    'No interrupted run: the newest one ended normally.':
+        '没有中断的运行：最近一次是正常结束的。',
+    ': saved setting not found — the loop will refuse to start':
+        '：找不到这个已保存的设置 — 循环不会启动',
+    'not found':
+        '找不到',
+    '⚠ card':
+        '⚠ 角色卡',
+    'not found: the face check runs without her identity':
+        '找不到：脸部检查不会比对她的长相',
+    '— its saved setting gets one more picture next round.':
+        '— 下一轮它的设置会多画一张。',
+    'Click a picture first.':
+        '先点一张图。',
+    'Nothing is running.':
+        '现在没有在运行。',
+    'Give the plan a name.':
+        '给计划起个名字。',
+    'the plan names no saved settings under "presets"':
+        '这个计划里没有选任何已保存的设置',
+    'At most 48 poses.':
+        '最多 48 个姿势。',
+    'No preview':
+        '没有预览图',
+    'To recreate it exactly:':
+        '要一模一样地重画：',
+    'batch size was set to 1 so the seed matches.':
+        '批量数已设为 1，这样种子才对得上。',
+    'untick “Use img2img mode” and press Generate. Keep it ticked to make variations of it (strength 0.3–0.5 keeps the composition); batch size was set to 1 so the seed matches.':
+        '取消勾选“使用图生图模式”再按生成。保持勾选则是做它的变体（幅度 0.3–0.5 会保留构图）；批量数已设为 1，这样种子才对得上。',
+    'It is an inpaint result: recreating it needs its source image and the painted mask; batch size was set to 1 so the seed matches.':
+        '它是局部重绘的结果：重画需要原图和当时涂的蒙版；批量数已设为 1，这样种子才对得上。',
+    "📋 Restored from its run's manifest (":
+        '📋 已从它那次运行的清单恢复（',
+    '🧭 img2img is on at 0.4 (close to it: 0.2–0.3 closer, 0.5+ looser; Batch Size N = N variations). 🔁 Recreate runs its txt2img settings with its seed (another GPU and runtime: close, not identical). 💾 Save Settings under the name below keeps it as a base for txt2img and the Studio Loop.':
+        '🧭 已打开图生图，幅度 0.4（接近原图：0.2–0.3 更像，0.5 以上更自由；批量数 N = N 张变体）。🔁 重画 用它的种子跑它的文生图参数（换了显卡或运行环境会接近，但不完全一样）。💾 用下面的名字保存参数，以后可以当文生图和工作室循环的底子。',
+    'previous prompt':
+        '上一个提示词',
+    '⏹ Prepare stopped':
+        '⏹ 准备已停止',
+    '❌ Call prepare() first.':
+        '❌ 先按“准备”。',
+    '➖ Negative Prompt:':
+        '➖ 反向提示词：',
+    'A person was found but too little of the body is visible to make a skeleton.':
+        '找到了人，但露出的身体太少，做不出骨架。',
+    '⚠ checkpoint':
+        '⚠ 模型',
+    'is not installed':
+        '没有安装',
+    '— add a .txt file to ImageGenApp/wildcards/ or models/wildcards/':
+        '— 在 ImageGenApp/wildcards/ 或 models/wildcards/ 里加一个 .txt 文件',
+    '⚠️ SmartSplit disabled (SDXL not supported, using standard path)':
+        '⚠️ 多设备分流已停用（不支持 SDXL，改用普通方式）',
+    'not found locally (tag removed):':
+        '本机没有（标签已去掉）：',
+    '📇 No parameters in the file — this is its run’s manifest record (':
+        '📇 文件里没有参数 — 这是它那次运行的清单记录（',
+    '✅ Sent to Generate: prompt only (no settings in this image)':
+        '✅ 已发送到生成页：只有提示词（这张图里没有参数）',
+    'Could not reach Danbooru API.':
+        '连不上 Danbooru。',
+    '🔑 Checkpoint trigger words':
+        '🔑 模型的触发词',
+    'Trigger words:':
+        '触发词：',
+    'Top training concepts (from safetensors metadata):':
+        '训练图里最多的标签（来自 safetensors 文件信息）：',
+    'Top training concepts :':
+        '训练图里最多的标签：',
+    'ℹ️ No trigger word data found for this LoRA (no .civitai.json sidecar and no ss_tag_frequency in header).':
+        'ℹ️ 这个 LoRA 没有触发词信息（没有 .civitai.json 附带文件，文件头里也没有 ss_tag_frequency）。',
+    '⚠️ not on Civitai':
+        '⚠️ Civitai 上没有',
+    '🔒 auth required — add API key':
+        '🔒 需要登录 — 请填 API 密钥',
+    'Bucket Assignments':
+        '分辨率分组',
+    'Bucket':
+        '分组',
+    'Ratio':
+        '宽高比',
+    'Images':
+        '图片数',
+    '— ⚠ GPU failed, ran on CPU':
+        '— ⚠ 显卡出错，改在 CPU 上跑了',
+    '⚠ May exceed VRAM — try smaller resolution or batch size':
+        '⚠ 可能超出显存 — 换小一点的尺寸或批量数',
+    'no picture':
+        '没有图片',
+    'Drop a picture into the Input Image box first.':
+        '先把图片拖进“输入图片”框。',
+    'over 64 MP':
+        '超过 6400 万像素',
+    'face detector failed':
+        '脸部检测出错',
+    'no face':
+        '没有脸',
+    'no face found in this picture — nothing to sharpen (the eye pass needs a face).':
+        '这张图里没找到脸 — 没有可锐化的（眼睛细化需要先找到脸）。',
+    'already max detail':
+        '已经是最大细节',
+    'this picture already is max detail (Real-ESRGAN 2× + eyes) — sharpening it again would only add noise.':
+        '这张图已经是最大细节（Real-ESRGAN 2× + 眼睛）— 再锐化只会增加噪点。',
+    'checkpoint load failed':
+        '模型加载失败',
+    'LoRA problem':
+        'LoRA 有问题',
+    'no model':
+        '没有模型',
+    "no model is loaded and this picture's own checkpoint isn't installed — load a checkpoint on the Generate tab first.":
+        '还没加载模型，这张图用的模型也没有安装 — 先在生成页加载一个模型。',
+    'Pony-family model':
+        'Pony 系模型',
+    'the eye pass is skipped on Pony-family checkpoints (it blurs them) — nothing to do with this model.':
+        'Pony 系模型会跳过眼睛细化（会变糊）— 这个模型没有可做的。',
+    'eye detector missing':
+        '缺少眼睛检测模型',
+    "the eye detector couldn't be loaded (it is retried in 5 minutes).":
+        '眼睛检测模型加载不了（5 分钟后会再试）。',
+    'out of GPU memory':
+        '显存不够',
+    'out of GPU memory — try a smaller picture.':
+        '显存不够 — 换小一点的图试试。',
+    'no eyes found':
+        '没找到眼睛',
+    'the eye detector found no eyes on the 2× picture — nothing was saved.':
+        '在放大 2 倍的图上没找到眼睛 — 没有保存。',
+    'The downloaded CCIP model does not match the expected SHA-256 — it was deleted.':
+        '下载的 CCIP 模型校验（SHA-256）不对 — 已删除。',
+    'A character card needs a name.':
+        '角色卡需要一个名字。',
+    'got a web page (login/age gate) instead of the file':
+        '拿到的是网页（要登录或确认年龄），不是文件',
+    'The depth estimator returned an unusable map.':
+        '深度估计的结果用不了。',
+    'No model loaded.':
+        '还没加载模型。',
+    'No model loaded. Load a checkpoint in the Generate tab first.':
+        '还没加载模型。先在生成页加载一个。',
+    'the sampler produced NaN latents, so nothing was changed':
+        '采样结果出错（NaN），所以什么都没改',
+    'A name starting with ★ is reserved for the built-in poses — pick another name.':
+        '以 ★ 开头的名字留给自带的姿势 — 换个名字。',
+    'Give the pose a name.':
+        '给姿势起个名字。',
+    'An image pose needs its picture.':
+        '图片姿势需要它的图片。',
+    'not a safetensors header':
+        '不是 safetensors 文件头',
+    'No image.':
+        '没有图片。',
+})
+TEMPLATES += [
+    ('❌ Inpaint failed: {}',
+     '❌ 局部重绘失败：{}'),
+    ('🖌 Inpainted (denoise {}, seed {}) in {}s · Saved: {}',
+     '🖌 重绘完成（幅度 {}，种子 {}），用时 {} 秒 · 已保存：{}'),
+    ('❌ Swap failed: {}',
+     '❌ 更换失败：{}'),
+    ('🦋 Swapped for “{}” (seed {}) in {}s · Saved: {}',
+     '🦋 已换成“{}”（种子 {}），用时 {} 秒 · 已保存：{}'),
+    ('❌ Hand re-draw failed: {}',
+     '❌ 重画手失败：{}'),
+    ('🖐 {} re-draw(s) of the hand (the detected hand) in {}s (seeds {}–{}){} — the first picture is the original; keep the try you like (all saved: {})',
+     '🖐 检测到的手重画了 {} 次，用时 {} 秒（种子 {}–{}）{} — 第一张是原图；挑你喜欢的那张（全部已保存：{}）'),
+    ('🖐 {} re-draw(s) of the hand (the biggest of {} detected hand(s)) in {}s (seeds {}–{}){} — the first picture is the original; keep the try you like (all saved: {})',
+     '🖐 重画了 {} 次（检测到 {} 只手，取最大的那只），用时 {} 秒（种子 {}–{}）{} — 第一张是原图；挑你喜欢的那张（全部已保存：{}）'),
+    ('🖐 {} re-draw(s) of the hand in {}s (seeds {}–{}){} — the first picture is the original; keep the try you like (all saved: {})',
+     '🖐 涂抹的手重画了 {} 次，用时 {} 秒（种子 {}–{}）{} — 第一张是原图；挑你喜欢的那张（全部已保存：{}）'),
+    ('⏹ stopped after {} of {} tries', '⏹ 画了 {} / {} 次后停止'), ('⚠ stopped at try {} of {}: {}', '⚠ 停在第 {} / {} 次：{}'),
+    ('· ⏹ stopped after {} of {} tries',
+     ' · ⏹ 画了 {} / {} 次后停止'),
+    ('· ⚠ stopped at try {} of {}: {}',
+     ' · ⚠ 停在第 {} / {} 次：{}'),
+    ('was cut short in round {} after {} pictures. Press ⏯ Resume to go on where it stopped.',
+     '在第 {} 轮、画了 {} 张后中断。按 ⏯ 继续 从断开的地方接着跑。'),
+    ('⏯ Going on with {}.',
+     '⏯ 接着跑 {}。'),
+    (': checkpoint {} is not installed (the loaded model would be used)',
+     '：模型 {} 没有安装（会改用当前加载的模型）'),
+    (': LoRA not installed: {}',
+     '：没有安装 LoRA：{}'),
+    (': wildcard file missing: {}',
+     '：缺少通配符文件：{}'),
+    ('⭐ Starred {} — its saved setting gets one more picture next round.',
+     '⭐ 已收藏 {} — 下一轮它的设置会多画一张。'),
+    ('☆ Unstarred {}.',
+     '☆ 已取消收藏 {}。'),
+    ('🧪 Test run of “{}”: one picture of each of its {} saved setting(s), one round. 🔄 Status shows how it went; then ▶ Start the real plan.',
+     '🧪 试运行“{}”：它的 {} 个设置各画一张，只跑一轮。按 🔄 状态 看结果，没问题再按 ▶ 开始 跑正式计划。'),
+    ('▶ Started “{}”: {} saved setting(s), {} per round, stops at {}. It renders through this app, one picture job at a time (a Generate of yours waits its turn).',
+     '▶ 已开始“{}”：{} 个设置，每轮每个 {} 张，{} 停止。它通过本 app 出图，一次一个任务（你自己按的生成会排队）。'),
+    ('▶ Started “{}”: {} saved setting(s), {} per round, stops after {} h. It renders through this app, one picture job at a time (a Generate of yours waits its turn).',
+     '▶ 已开始“{}”：{} 个设置，每轮每个 {} 张，{} 小时后停止。它通过本 app 出图，一次一个任务（你自己按的生成会排队）。'),
+    ('🟢 Running “{}” for {} min.',
+     '🟢 “{}”已运行 {} 分钟。'),
+    ('⚪ The last loop (“{}”) has ended.',
+     '⚪ 上一次循环（“{}”）已结束。'),
+    ('stop_at must look like 07:00 (got {})',
+     '停止时间要写成 07:00 这样（收到的是 {}）'),
+    ('“{}” matches more than one pose — type more of the name. Poses: {}, none',
+     '“{}”对应不止一个姿势 — 名字再写全一点。可选姿势：{}, none'),
+    ('Unknown pose “{}” — choose from: {}, none',
+     '没有“{}”这个姿势 — 可选：{}, none'),
+    ('“{}”: the step after “:” must be above 0 ({}).',
+     '“{}”：“:”后面的步长要大于 0（{}）。'),
+    ("“{}” isn't a number ({}).",
+     '“{}”不是数字（{}）。'),
+    ('❌ None of the {} favourite(s) is in outputs/ any more.',
+     '❌ 收藏的 {} 张图都已经不在 outputs/ 里了。'),
+    ('⚠ {} used the loaded model (no record or checkpoint not installed): {}',
+     '⚠ {} 张用了当前加载的模型（没有记录，或模型没有安装）：{}'),
+    ('🔀 SmartSplit active: Text+VAE→CPU | UNet→{}',
+     '🔀 多设备分流已启用：文本+VAE→CPU | UNet→{}'),
+    ('🔀 SmartSplit active: Text→{} UNet→dGPU VAE→{}',
+     '🔀 多设备分流已启用：文本→{} UNet→独显 VAE→{}'),
+    ('not found locally: {}',
+     '本机没有：{}'),
+    ('⬇ {} / {} MB — {} — {} elapsed — ETA {}',
+     '⬇ {} / {} MB — {} — 已用 {} — 还要 {}'),
+    ('✅ {} MB in {} ({} avg)',
+     '✅ {} MB，用时 {}（平均 {}）'),
+    ('⬇ Downloading companion embedding: {}',
+     '⬇ 正在下载配套的 embedding：{}'),
+    ('✅ Prepared {} images → {}',
+     '✅ 已准备 {} 张图 → {}'),
+    ('👁 eye style {}',
+     '👁 眼睛样式 {}'),
+    ('⚠ possibly off-model or damaged: {}',
+     '⚠ 可能不像她，或画坏了：{}'),
+    ('⚠ LoRA not found: {}',
+     '⚠ 找不到 LoRA：{}'),
+    ('It was itself an img2img result, so to recreate it exactly you need its source image (and strength {}); batch size was set to 1 so the seed matches.',
+     '它本身就是图生图的结果，要一模一样地重画需要它的原图（幅度 {}）；批量数已设为 1，这样种子才对得上。'),
+    ('📋 Restored exactly (NaviDiffusion record): {}',
+     '📋 已完整恢复（NaviDiffusion 记录）：{}'),
+    ('📋 Restored from its A1111-style parameters: {}',
+     '📋 已从 A1111 格式的参数恢复：{}'),
+    ('⚠ An SDXL LoRA needs about 10 GB of VRAM even with the fp16 base model, and this GPU has {} GB: it would spill into shared memory (measured with an fp32 base on a 12 GB card: about 5 minutes per step). Train an SD 1.5 LoRA instead.',
+     '⚠ 训练 SDXL LoRA 即使底模用 fp16 也要约 10 GB 显存，而这块显卡有 {} GB：会溢出到共享内存（实测 12 GB 显卡配 fp32 底模：每步约 5 分钟）。请改训 SD 1.5 LoRA。'),
+    ('✅ Ready — {} images, {}M UNet + {}M TE trainable params',
+     '✅ 准备好了 — {} 张图，可训练参数：UNet {}M + 文本编码器 {}M'),
+    ('❌ Prepare failed: {}',
+     '❌ 准备失败：{}'),
+    ("💾 Saved checkpoint {} — the Generate tab's 🔄 Refresh lists it now",
+     '💾 已保存中间版本 {} — 打开生成页就能在列表里看到它'),
+    ('⏹ Aborted at step {}/{} ({}m)',
+     '⏹ 在第 {}/{} 步停止（{} 分钟）'),
+    ('✅ Training complete — {} steps in {}m — best loss {} — saved → {}',
+     '✅ 训练完成 — {} 步，用时 {} 分钟 — 最低 loss {} — 已保存 → {}'),
+    ('— {} people in the picture, the biggest was used',
+     '— 图里有 {} 个人，用了最大的那个'),
+    ('Skeleton found ({} of 18 body points) — {} people in the picture, the biggest was used.',
+     '已读出骨架（18 个身体点里有 {} 个）— 图里有 {} 个人，用了最大的那个。'),
+    ('Skeleton found ({} of 18 body points).',
+     '已读出骨架（18 个身体点里有 {} 个）。'),
+    ('💡 This laptop looks power-limited (a sampling step took {} s per megapixel; ~2 s at full power). Settings → Power profile → "Power-limited" measured safe and about 1.9× faster on a USB-C charger and 1.4× on a CPU-limited Manual mode; on Turbo with an unlimited CPU (before the service) it was not safe. Nothing was changed.',
+     '💡 这台笔记本好像供电受限（每步每百万像素用了 {} 秒；满功率约 2 秒）。设置 → 功率方案 →“供电受限”：实测用 USB-C 充电器时安全，快约 1.9 倍；限制了 CPU 功耗的手动模式快 1.4 倍；在 CPU 不限功耗的增强模式下（清灰之前）不安全。这里什么都没改。'),
+    ('✅ Loaded: {} (SD, {}){}',
+     '✅ 已加载：{}（SD，{}）{}'),
+    ('⚠ DirectML on an integrated GPU ({}): pictures can come out black (NaN) now and then. A 780M runs clean on native ROCm (launch.bat without --dml); on a laptop, pick the dedicated GPU.',
+     '⚠ 在核显（{}）上用 DirectML：偶尔会出黑图（NaN）。780M 用原生 ROCm 没有这个问题（launch.bat 不加 --dml）；笔记本请选独立显卡。'),
+    ('⚠ LoRA not installed: {}',
+     '⚠ 没有安装 LoRA：{}'),
+    ('⚠ wildcard file missing: {} (it stays as text in the prompt)',
+     '⚠ 缺少通配符文件：{}（提示词里会原样留着）'),
+    ('🧬 LoRA tags from the prompt: {}',
+     '🧬 提示词里的 LoRA 标签：{}'),
+    ('ℹ Stage 2 used the SDXL LoRAs still applied from the Generate tab: {} — clear them there for a plain SDXL refine.',
+     'ℹ 第 2 阶段用了生成页还挂着的 SDXL LoRA：{} — 不想要就去生成页清空。'),
+    ('🧬 Moved from the prompt into the LoRA slots: {}',
+     '🧬 已从提示词移到 LoRA 槽：{}'),
+    ('is a {} LoRA, but the loaded model',
+     '是 {} 的 LoRA，而加载的模型'),
+    ('is {}. Pick a matching LoRA or checkpoint.',
+     '是 {}。请换成匹配的 LoRA 或模型。'),
+    ('📊 Grid of {} images in {} — saved as {} (each cell is saved too) — ⏹ stopped early.',
+     '📊 {} 张图的对比网格，用时 {} — 已保存为 {}（每一格也单独保存了）— ⏹ 提前停止。'),
+    ('📊 Grid of {} images in {} — saved as {} (each cell is saved too).',
+     '📊 {} 张图的对比网格，用时 {} — 已保存为 {}（每一格也单独保存了）。'),
+    (', {}, matched by its pixels). ➡ Send to Generate uses it.',
+     '，{}，按像素匹配）。➡ 发送到生成 会用它。'),
+    (', {}). ➡ Send to Generate uses it.',
+     '，{}）。➡ 发送到生成 会用它。'),
+    ('✅ Sent to Generate (from its run’s manifest, {}): {}',
+     '✅ 已发送到生成页（来自它那次运行的清单，{}）：{}'),
+    ('✅ Sent to Generate: {}',
+     '✅ 已发送到生成页：{}'),
+    ('Top {} Danbooru general tags (click to copy):',
+     'Danbooru 最常用的 {} 个标签（点一下复制）：'),
+    ('🌡 Cooling down: {} °C — waiting for {} °C before the next step',
+     '🌡 正在降温：{} °C — 等降到 {} °C 再继续'),
+    ('✅ {} images scanned · {} have captions · avg crop {}% · max crop {}%',
+     '✅ 扫描了 {} 张图 · {} 张有标注 · 平均裁掉 {}% · 最多裁掉 {}%'),
+    ('Some images lose >{}% to cropping. Consider cropping them manually to a cleaner aspect ratio.',
+     '有些图会被裁掉超过 {}%。建议先自己裁成更合适的比例。'),
+    ('Let the trigger carry the character: left out of every caption (tag, captions): {}',
+     '让触发词记住角色：从每条标注里去掉了（标签，出现次数）：{}'),
+    ('{} GB estimated (total VRAM unknown)',
+     '预计 {} GB（不知道显存总量）'),
+    ('2× of {}×{} would be over 64 MP',
+     '{}×{} 放大 2 倍会超过 6400 万像素'),
+    ('{}×{} at 2× would be {}×{} ({} MP) — over the 64 MP limit; use a smaller picture.',
+     '{}×{} 放大 2 倍是 {}×{}（{} 百万像素）— 超过 6400 万像素上限；请用小一点的图。'),
+    ('the face detector failed: {}',
+     '脸部检测出错：{}'),
+    ("could not load the picture's checkpoint: {}",
+     '加载不了这张图用的模型：{}'),
+    ('LoRA problem: {}',
+     'LoRA 有问题：{}'),
+    ('sharpening failed: {}',
+     '锐化失败：{}'),
+    ('{} does not match its expected SHA-256 — delete it and use the download button.',
+     '{} 校验（SHA-256）不对 — 删掉它，再按下载按钮。'),
+    ('The depth estimator file is missing: {}',
+     '缺少深度估计模型文件：{}'),
+    ('No images found in {}',
+     '{} 里没有图片'),
+    ('unsupported LyCORIS layer (keys: {})',
+     '不支持的 LyCORIS 层（键：{}）'),
+    ("{} uses DoRA, which isn't supported",
+     '{} 用了 DoRA，暂不支持'),
+    ("{} doesn't fit this model ({}: {} vs {}) — it was made for a different base model.",
+     '{} 不适合这个模型（{}：{} 对 {}）— 它是给别的底模做的。'),
+    ('{}: none of its layers match this model (different base model or naming).',
+     '{}：没有一层对得上这个模型（底模不同，或命名不同）。'),
+    ('{}: the downloaded file does not match its expected SHA-256 — it was deleted.',
+     '{}：下载的文件校验（SHA-256）不对 — 已删除。'),
+    ("Unknown ControlNet model '{}'.",
+     '不认识的 ControlNet 模型“{}”。'),
+    ('The DWPose files are missing: {}',
+     '缺少 DWPose 文件：{}'),
+    ("LoRA '{}' format is incompatible with this model (layer names don't match). It may have been trained on a different architecture or tool. Try a different LoRA version.",
+     'LoRA“{}”的格式和这个模型不兼容（层名对不上）。可能是用别的架构或工具训练的。换一个版本试试。'),
+    ("LoRA '{}' is incompatible with this SDXL model (layer names don't match). It may be an SD 1.5 LoRA.",
+     'LoRA“{}”和这个 SDXL 模型不兼容（层名对不上）。它可能是 SD 1.5 的 LoRA。'),
+    ("Failed to download LaMa model '{}': {} Manually place the .onnx file in: {}",
+     'LaMa 模型“{}”下载失败：{} 请手动把 .onnx 文件放到：{}'),
+    ('Adjusted: {}',
+     '已调整：{}'),
+]
+# sentences other messages carry as a value, progress lines and pop-ups
+EXACT.update({
+    'Enter pose names separated by commas (or none).':
+        '填姿势名字，用逗号分开（或填 none）。',
+    'Colour strength must be between 0.5 and 1 (1 = as drawn).':
+        '色彩强度要在 0.5 到 1 之间（1 = 原样）。',
+    'Pose strength must be between 0.4 and 1.':
+        '姿势强度要在 0.4 到 1 之间。',
+    "the picture's checkpoint isn't installed":
+        '这张图用的模型没有安装',
+    'the picture has no generation record':
+        '这张图没有生成记录',
+    'No XDNA NPU detected on this system.':
+        '这台电脑没有检测到 XDNA NPU。',
+    'No files found for this version.':
+        '这个版本没有文件。',
+    "Civitai didn't give a download link for this file.":
+        'Civitai 没给出这个文件的下载链接。',
+    'File not found (404) — this model was likely removed from Civitai or the download link expired. Try refreshing the model page.':
+        '找不到文件（404）— 模型可能已从 Civitai 删除，或下载链接过期了。刷新模型页再试。',
+    'Civitai sent a web page instead of the file — usually a login/age gate. Set your Civitai API key above and try again.':
+        'Civitai 返回的是网页，不是文件 — 一般是要登录或确认年龄。在上面填好 Civitai API 密钥再试。',
+    'Download came out larger than expected — discarded. Try again.':
+        '下载的文件比应有的大 — 已丢弃。请再试一次。',
+    'File not found (404) — model may have been removed from Civitai.':
+        '找不到文件（404）— 模型可能已从 Civitai 删除。',
+    'no iGPU among the DirectML adapters':
+        'DirectML 设备里没有核显',
+    'saved the images from before it':
+        '之前画好的图已保存',
+    'Hashing files and querying Civitai…':
+        '正在计算文件校验值并查询 Civitai…',
+    'Use for text encoder / VAE decode acceleration':
+        '可用来加速文本编码 / VAE 解码',
+    'Ryzen AI SDK detected':
+        '检测到 Ryzen AI SDK',
+    'AMD XDNA NPU (driver/SDK not detected)':
+        'AMD XDNA NPU（没检测到驱动 / SDK）',
+    'Caching latents (VAE encode) …':
+        '正在缓存图片编码（VAE）…',
+    'ComfyUI workflow (node graph) — not A1111 parameters':
+        'ComfyUI 工作流（节点图）— 不是 A1111 参数',
+    "No person found in the picture — use one that shows the whole figure clearly (or tick 'already a pose image').":
+        '图里没找到人 — 换一张全身清楚的（或勾选“图片已经是姿势图”）。',
+    'Pose control is on but no pose is chosen — pick a saved pose or upload a picture in the 🧍 Pose control box.':
+        '打开了姿势控制，但没选姿势 — 在 🧍 姿势控制框里选一个保存的姿势，或上传一张图。',
+    'Composition control is on but no picture is loaded — upload a picture in the 🧍 box (its depth map is made on the CPU).':
+        '打开了构图控制，但没有图片 — 在 🧍 框里上传一张图（用 CPU 算深度图）。',
+    'composition control: the depth map is not stored in the picture — upload the source picture again in the 🧍 box (the strength and model are restored)':
+        '构图控制：图片里不存深度图 — 请在 🧍 框里重新上传原图（强度和模型已恢复）',
+    'it was made before the depth map was flattened (round 38): it regenerates with flattened depth, so the clothes and small details differ':
+        '这张图是旧版本画的，那时深度图还没压平：重画会用压平后的深度图，衣服和小细节会不一样',
+    'its prompt repeats a tag, and 🧹 Negative hygiene now runs each tag once — turn it off in Settings to reproduce it exactly':
+        '它的提示词里有重复标签，而 🧹 反向提示词清理现在让每个标签只用一次 — 要一模一样地重画，请在设置里关掉它',
+    'off — the passes run as saved':
+        '关 — 按保存的步骤跑',
+    'No dGPU detected — SmartSplit requires a dedicated GPU.':
+        '没检测到独显 — 多设备分流需要独立显卡。',
+    'No dGPU detected via CUDA/ZLUDA — SmartSplit requires a primary dGPU.':
+        'CUDA/ZLUDA 没检测到独显 — 多设备分流需要独立显卡做主力。',
+    'No secondary compute unit detected (iGPU DirectML or XDNA NPU). Install onnxruntime-directml for iGPU VAE offload, or onnxruntime-vitisai for NPU text encoder offload.':
+        '没检测到第二个计算设备（核显 DirectML 或 XDNA NPU）。想让核显做 VAE 请装 onnxruntime-directml；想让 NPU 做文本编码请装 onnxruntime-vitisai。',
+    'SmartSplit disabled — all stages run on primary GPU.':
+        '多设备分流已关闭 — 所有步骤都在主显卡上跑。',
+    'SDXL freed (free commit is short)':
+        '已卸下 SDXL（可用内存不够）',
+    'Re-applying SD 1.5 LoRAs…':
+        '正在重新加上 SD 1.5 LoRA…',
+    'Stage 1: Generating SD 1.5 base…':
+        '第 1 阶段：用 SD 1.5 画底图…',
+    'Freeing SD 1.5 VRAM for the SDXL stage…':
+        '正在腾出 SD 1.5 的显存给 SDXL…',
+    'SD 1.5 kept (large card)':
+        'SD 1.5 留在显存里（显存够大）',
+    'Stage 2: Loading SDXL model…':
+        '第 2 阶段：正在加载 SDXL 模型…',
+    'Stage 2: Refining with SDXL…':
+        '第 2 阶段：用 SDXL 精修…',
+    'img2img is on but no image is loaded — made a new image from the prompt instead':
+        '打开了图生图，但没有图片 — 改为按提示词画新图',
+    'LoRA 1 weight: pick a LoRA in slot 1 first.':
+        'LoRA 1 权重：先在槽 1 选一个 LoRA。',
+    'Pose strength: upload a picture in the 🧍 box first (Composition control uses its depth map).':
+        '姿势强度：先在 🧍 框里上传一张图（构图控制用它的深度图）。',
+    'Pose strength: choose a pose in the 🧍 Pose control box first.':
+        '姿势强度：先在 🧍 姿势控制框里选一个姿势。',
+    'The Pose axis compares skeleton poses — switch the 🧍 control type to Pose (skeleton) or use the strength axis.':
+        '姿势轴比较的是骨架姿势 — 把 🧍 控制类型换成姿势（骨架），或改用强度轴。',
+    'Auto picks again for every picture when it is made.':
+        '“自动”会在画每张图时重新选。',
+    'No parameters chunk found.':
+        '没找到参数信息。',
+    'CPU (no GPU detected)':
+        'CPU（没检测到显卡）',
+    'iGPUs are much slower than the dGPU for image generation.':
+        '核显出图比独显慢得多。',
+    'Try a smaller scale or Lanczos.':
+        '换小一点的倍数，或用 Lanczos。',
+    'Upload an image and click Auto-Detect.':
+        '上传一张图，再按“自动检测”。',
+    'Manual mask mode — no auto-detection.':
+        '手动涂抹模式 — 不做自动检测。',
+    'Draw red over the areas you want removed.':
+        '把要去掉的地方涂红。',
+    'Run Auto-Detect first or draw regions manually.':
+        '先按“自动检测”，或手动涂出区域。',
+    'No watermarks / text regions detected.':
+        '没检测到水印 / 文字。',
+    'No loop has run yet.':
+        '还没跑过循环。',
+    'The depth estimator file is missing — pick “Depth estimator” in the Download box below and press ⬇ Download (or tick “already a depth map”).':
+        '缺少深度估计模型文件 — 在下面的下载框选“Depth estimator”，按 ⬇ 下载（或勾选“图片已经是深度图”）。',
+    "Depth map ready — Generate with the box ticked copies this picture's figure and framing (the picture itself is not stored in the record).":
+        '深度图好了 — 勾选上面的框再生成，就会照搬这张图的人物和构图（图片本身不会存进记录）。',
+    'The picture is used as the pose image as it is.':
+        '这张图直接当姿势图用。',
+    'The DWPose files are missing — pick “DWPose skeleton files” in the Download box below and press ⬇ Download (or tick “already a pose image”).':
+        '缺少 DWPose 文件 — 在下面的下载框选“DWPose skeleton files”，按 ⬇ 下载（或勾选“图片已经是姿势图”）。',
+    'Type a name for the pose first.':
+        '先给姿势起个名字。',
+    'Choose a pose (or read one from a picture) first.':
+        '先选一个姿势（或从图片里读一个）。',
+    'The ★ starter poses stay — save a copy under your own name to change it.':
+        '★ 自带的姿势不能动 — 想改就用自己的名字另存一份。',
+    'Nothing to delete — choose a saved pose.':
+        '没有可删的 — 先选一个保存过的姿势。',
+    'Downloading Real-ESRGAN ONNX model (~67 MB)…':
+        '正在下载 Real-ESRGAN 模型（约 67 MB）…',
+    'Running Real-ESRGAN inference…':
+        'Real-ESRGAN 正在放大…',
+    'GPU returned a blank image — retrying on CPU…':
+        '显卡返回了空白图 — 改用 CPU 再试…',
+    'Preparing a faster fp16 copy of the upscaler (one time)…':
+        '正在准备更快的放大模型副本（只需一次）…',
+    'Downloading LaMa ONNX model (~90 MB)…':
+        '正在下载 LaMa 模型（约 90 MB）…',
+    'Loading LaMa ONNX session…':
+        '正在加载 LaMa…',
+    'Loading the WD14 tagger (~380 MB download the first time)…':
+        '正在加载 WD14 打标签模型（第一次要下载约 380 MB）…',
+    'a hand may be broken — look at it':
+        '手可能画坏了 — 看一下',
+    'colour specks — lace, fur or noise? look':
+        '有彩色小点 — 是蕾丝、毛还是噪点？看一下',
+})
+TEMPLATES += [
+    ('steps {} → {} (img2img runs steps × strength of them)',
+     '步数 {} → {}（图生图实际只跑 步数 × 幅度）'),
+    ('{}: the first value is the words to find (then the replacements; "a, b" in quotes keeps a comma, "" removes the words).',
+     '{}：第一个值是要找的词（后面是替换成的词；带逗号的值用引号括起来，"" 表示删掉这些词）。'),
+    ('Enter values for {}, separated by commas.',
+     '给 {} 填几个值，用逗号分开。'),
+    ('Unknown sampler “{}” — choose from: {}',
+     '没有“{}”这个采样器 — 可选：{}'),
+    ('Max detail {}/{}: Real-ESRGAN {}×{} → {}×{}…',
+     '最大细节 {}/{}：Real-ESRGAN {}×{} → {}×{}…'),
+    ('Eye pass on the 2× picture: step {}/{}',
+     '放大 2 倍后细化眼睛：第 {}/{} 步'),
+    ("this picture's eye pass used the {} eye style (Settings → Eye style is {})",
+     '这张图的眼睛细化用的是 {} 眼睛样式（现在设置里的眼睛样式是 {}）'),
+    ('{} needs an SDXL / Illustrious / Pony checkpoint (the loaded one is {}).',
+     '{} 需要 SDXL / Illustrious / Pony 模型（现在加载的是 {}）。'),
+    ('{} needs the GPU runtime (CUDA / ZLUDA); it was measured nowhere else.',
+     '{} 需要显卡运行环境（CUDA / ZLUDA）；别的环境没有测过。'),
+    ('{} needs a ~{} GB download, but only {} GB is free on {}. Free up space or pick a local checkpoint.',
+     '{0} 需要下载约 {1} GB，但 {3} 盘只剩 {2} GB。请腾出空间，或选本地模型。'),
+    ('Civitai refused the download (HTTP {}). This file needs an API key — paste yours in the API key box above (free at civitai.com → Account settings → API Keys).',
+     'Civitai 拒绝下载（HTTP {}）。这个文件需要 API 密钥 — 贴到上面的 API 密钥框里（在 civitai.com → 账号设置 → API Keys 免费申请）。'),
+    ("Not enough disk space on {}: this file needs {} GB more but only {} GB is free. Free up some space (or delete models you don't use) and try again.",
+     '{} 盘空间不够：这个文件还需要 {} GB，只剩 {} GB。腾出空间（或删掉不用的模型）再试。'),
+    ('Download incomplete ({} of {} MB) — connection dropped. Press Download again to resume where it stopped.',
+     '下载没完成（{} / {} MB）— 连接断了。再按一次下载，会从断开的地方继续。'),
+    ('Download interrupted ({}) after {} MB — press Download again to resume where it stopped.',
+     '下载中断（{}），已下载 {} MB — 再按一次下载，会从断开的地方继续。'),
+    ("the iGPU ({}) is a Vega-class GPU: an SD 1.5 VAE decode took it 8 s against the dGPU's 0.5 s and then hung it (a driver reset of the GPU that drives the screen)",
+     '核显（{}）是 Vega 级的：解码一张 SD 1.5 图要 8 秒（独显 0.5 秒），之后还卡死过（带屏幕的显卡驱动重置）'),
+    ("checkpoint {} isn't installed (kept the current one)",
+     '模型 {} 没有安装（保留了当前的）'),
+    ('Add at least {} pictures of her.',
+     '至少加 {} 张她的图。'),
+    ('Downloading CCIP ({} MB, once)…',
+     '正在下载 CCIP（{} MB，只需一次）…'),
+    ('Could not download CCIP: {}',
+     'CCIP 下载失败：{}'),
+    ("Ryzen AI SDK {} installed. NPU ready — inference runs via the SDK's Ryzen AI environment ({}).",
+     '已安装 Ryzen AI SDK {}。NPU 可用 — 通过 SDK 的 Ryzen AI 环境运行（{}）。'),
+    ('NPU hardware found but Ryzen AI SDK not installed. Install AMD Ryzen AI Software: {}',
+     '有 NPU 硬件，但没装 Ryzen AI SDK。请安装 AMD Ryzen AI 软件：{}'),
+    ('NPU hardware found but driver/SDK not fully installed. Install AMD Ryzen AI Software: {}',
+     '有 NPU 硬件，但驱动 / SDK 没装完整。请安装 AMD Ryzen AI 软件：{}'),
+    ('Your CPU ({}) has an XDNA NPU but the Ryzen AI driver was not found. Install AMD Ryzen AI Software to enable NPU inference: {}',
+     '你的 CPU（{}）带 XDNA NPU，但没找到 Ryzen AI 驱动。想用 NPU 请安装 AMD Ryzen AI 软件：{}'),
+    ('Epoch {}/{} | Step {}/{} | Loss {} (avg {}) | ETA {}',
+     '第 {}/{} 轮 | 第 {}/{} 步 | Loss {}（平均 {}）| 还要 {}'),
+    ("{} isn't a valid .safetensors file (damaged header)",
+     '{} 不是有效的 .safetensors 文件（文件头损坏）'),
+    ("{} isn't a valid .safetensors file (unreadable header)",
+     '{} 不是有效的 .safetensors 文件（读不出文件头）'),
+    ('{} is incomplete — {} of {} GB (the download or copy was cut short). Download it again.',
+     '{} 不完整 — 只有 {} / {} GB（下载或复制中断了）。请重新下载。'),
+    ('Not enough free memory to load {}: while a {} GB checkpoint loads, Windows needs about {} GB of free commit (RAM + page file) and only {} GB are free. Loading anyway would crash the app. Close other programs (browsers use a lot), restart NaviDiffusion (earlier pictures leave ~5 GB in use until then) or enlarge the page file (System → Advanced → Performance → Virtual memory), then load it again.',
+     '内存不够，加载不了 {}：加载 {} GB 的模型时，Windows 需要约 {} GB 可用内存（内存 + 页面文件），现在只剩 {} GB。硬加载会让 app 崩溃。请关掉别的程序（浏览器很占内存）、重启 NaviDiffusion（之前出图会一直占着约 5 GB），或加大页面文件（系统 → 高级 → 性能 → 虚拟内存），然后再加载。'),
+    ("Pose control: the pose '{}' was not found (settings/poses).",
+     '姿势控制：找不到姿势“{}”（settings/poses）。'),
+    ("Pose control: '{}' is a depth model — pick an OpenPose model, or switch the control type to Composition (depth).",
+     '姿势控制：“{}”是深度模型 — 请选 OpenPose 模型，或把控制类型换成构图（深度）。'),
+    ("Pose control: the ControlNet model '{}' is not in models/controlnet/. {}",
+     '姿势控制：models/controlnet/ 里没有 ControlNet 模型“{}”。{}'),
+    ('only 3 LoRA slots — skipped {}',
+     '只有 3 个 LoRA 槽 — 跳过了 {}'),
+    ('made with {} prompt weighting — switch Settings → Prompt weights to reproduce it exactly',
+     '画它时的提示词权重方式是 {} — 要一模一样地重画，请在设置里切换“提示词权重”'),
+    ('it used {} LoRAs; the 3 strongest are in the slots, left out: {} (a 12 GB card runs SDXL + 3 fused LoRAs fine; more slots would not fit the UI)',
+     '它用了 {} 个 LoRA；最强的 3 个已放进槽里，没放进去的：{}'),
+    ('checkpoint {} is not installed',
+     '模型 {} 没有安装'),
+    ('LoRA not installed: {} (download it, or leave the slot empty)',
+     '没有安装 LoRA：{}（去下载，或让槽空着）'),
+    ('LoRA not installed: {}',
+     '没有安装 LoRA：{}'),
+    ('about {} min per picture here at full speed (its steps, size, prompt length and passes)',
+     '在这台电脑上全速每张约 {} 分钟（按它的步数、尺寸、提示词长度和细化步骤算）'),
+    ('wildcard file missing: {} (it stays as text in the prompt)',
+     '缺少通配符文件：{}（提示词里会原样留着）'),
+    ("Auto — each picture's framing tag picks the recipe{}.",
+     '自动 — 按每张图的取景标签选配方{}。'),
+    ('{} — fills the passes once when loaded',
+     '{} — 加载时填一次细化步骤'),
+    ('{} per picture (measured by the Studio Loop, the pause while hot included)',
+     '每张 {}（工作室循环实测，含过热暂停）'),
+    ('about {} per picture at full speed (a rough estimate; the pause while hot comes on top)',
+     '全速每张约 {}（粗略估计；过热暂停另算）'),
+    ('dGPU detected ({}) but CUDA/ZLUDA is not available. SmartSplit requires CUDA or ZLUDA for UNet inference on the dGPU. Your system uses DirectML which runs the full pipeline on one device. This does not affect normal image generation.',
+     '检测到独显（{}），但没有 CUDA/ZLUDA。多设备分流要用它们在独显上跑 UNet。你现在用的是 DirectML，整个流程都在一个设备上跑。不影响正常出图。'),
+    ('Nothing to offload to: {}.',
+     '没有可以分担的设备：{}。'),
+    ('SmartSplit enabled (DirectML split): Text Encoder → {} (frees ~1 GB dGPU VRAM) UNet → dGPU DirectML (device {}) VAE Decode → {} (frees ~2 GB dGPU VRAM)',
+     '多设备分流已启用（DirectML 分工）：文本编码 → {}（省约 1 GB 独显显存） UNet → 独显 DirectML（设备 {}） VAE 解码 → {}（省约 2 GB 独显显存）'),
+    ('SmartSplit enabled: Text Encoder → {} UNet → {} ({}) VAE Decode → {}',
+     '多设备分流已启用：文本编码 → {} UNet → {}（{}） VAE 解码 → {}'),
+    ('{} is an SDXL LoRA — skipped for SD 1.5',
+     '{} 是 SDXL 的 LoRA — SD 1.5 阶段跳过了'),
+    ('no free LoRA slot for {}',
+     '没有空的 LoRA 槽给 {}'),
+    ('Hires fix {}/{}: upscaling to {}×{}…',
+     '高清修复 {}/{}：放大到 {}×{}…'),
+    ('Batch {} produced no images.',
+     '第 {} 批没有出图。'),
+    ('no free slot for: {}',
+     '没有空槽给：{}'),
+    ('Downloading {} from Hugging Face (~{} GB, one time only) — progress shows in the launcher console window…',
+     '正在从 Hugging Face 下载 {}（约 {} GB，只需一次）— 进度在启动窗口里看…'),
+    ('Loading {}… First run on this PC: the GPU is compiling its kernels once — the first image can take 10–15 minutes. Later ones take seconds.',
+     '正在加载 {}… 这台电脑第一次运行：显卡要编译一次内核 — 第一张图可能要 10–15 分钟，之后只要几秒。'),
+    ('Loading {}… (first load of a model takes 20–40 s)',
+     '正在加载 {}…（模型第一次加载要 20–40 秒）'),
+    ('{} × {} = {} images — keep it at 48 or fewer.',
+     '{} × {} = {} 张图 — 请控制在 48 张以内。'),
+    ("Prompt S/R: “{}” isn't in the prompt.",
+     'Prompt S/R：提示词里没有“{}”。'),
+    ("Negative S/R: “{}” isn't in the negative prompt.",
+     'Negative S/R：反向提示词里没有“{}”。'),
+    ('one round (~{}) is longer than the time left ({}): only part of it will run',
+     '一轮（约 {}）比剩下的时间（{}）长：只能跑完一部分'),
+    ('Depth estimator (Depth-Anything-V2-Small, {} MB, {})',
+     '深度估计模型（Depth-Anything-V2-Small，{} MB，{}）'),
+    ('Could not make a depth map: {}',
+     '算不出深度图：{}'),
+    ('Could not read a skeleton: {}',
+     '读不出骨架：{}'),
+    ('trigger word(s) {} are past the first 75 tokens — move them to the front (or click the chip) for a stronger effect',
+     '触发词 {} 排在前 75 个词元之后 — 移到最前面（或点一下标签）效果更强'),
+    ('in both prompts (they cancel out): {}',
+     '正反提示词里都有（会互相抵消）：{}'),
+    ('repeated: {} — each runs once, at its strongest weight (🧹 Negative hygiene); a repeat is not emphasis: write one weight such as (tag:1.2)',
+     '重复了：{} — 每个只用一次，取最强的权重（🧹 反向提示词清理）；重复不等于加强：请写一个权重，例如 (tag:1.2)'),
+    ('repeated: {} — with 🧹 Negative hygiene off each copy runs; for emphasis write one weight such as (tag:1.2)',
+     '重复了：{} — 关掉 🧹 反向提示词清理时每份都会用上；想加强请写一个权重，例如 (tag:1.2)'),
+    ('lighting tags disagree: {} (daylight) and {} (night) — the picture follows one of them, usually not the one you meant (a golden-hour tag turned a night-city prompt into a sunset); keep one',
+     '光线标签互相矛盾：{}（白天）和 {}（夜晚）— 图只会听其中一个，往往不是你想要的那个；请只留一个'),
+    ('not her? face {} (her pictures {})',
+     '不像她？脸 {}（她的图 {}）'),
+    ('not her? face {} (her pictures {}) — a hat / hairstyle in this outfit lowers it: check by eye',
+     '不像她？脸 {}（她的图 {}）— 这套衣服的帽子 / 发型会拉低分数：用眼睛确认'),
+    ('{} {} detail: {} {}(s) re-drawn ({}) · denoise {} · {}s · ⚠ {} hand(s) still look off',
+     '{} {} 细化：重画了 {} 个 {}（{}）· 幅度 {} · {} 秒 · ⚠ 还有 {} 只手看着不对'),
+    ('| ⚠ VRAM over-committed ({}/{} GiB) — spilled into system RAM, which is very slow; lower resolution or batch size',
+     '| ⚠ 显存超了（{}/{} GiB）— 溢出到系统内存，会非常慢；请降低分辨率或批量数'),
+    ("its hires fix ran {} steps (as many as the base); this app's measured hires recipe uses 12 at about the same denoise — lower Hires steps to 12 for speed (12 against {} was not compared here)",
+     '它的高清修复跑了 {} 步（和底图一样多）；本 app 实测的配方在差不多的幅度下用 12 步 — 想快一点就把高清修复步数降到 12（没有在这里和 {} 步对比过）'),
+]
+EXACT.update({
+    "The depth estimator is already there.": "深度估计模型已经有了。",
+    "a plan is a JSON object": "计划要是一个 JSON 对象",
+    "every preset is parked": "所有设置都已停放",
+    "Upload a picture first.": "请先上传一张图。", "Pick a card first.": "请先选一张角色卡。", "Pick an X axis.": "请先选 X 轴。",
+    "DWPose files ready.": "DWPose 文件已就绪。", "Loading base model …": "正在加载底模…", "Caching text embeddings …": "正在缓存文本编码…",
+    "Stage 2: Preparing SDXL…": "第 2 阶段：正在准备 SDXL…",
+    "LaMa inpainting complete.": "LaMa 去除完成。", "SD inpainting complete.": "SD 重画完成。", "Real-ESRGAN 2× (the picture comes out twice as big)": "Real-ESRGAN 2×（图会大一倍）",
+    "exposure tags are rejected": "会拒绝有暴露标签的图",
+    "Done!": "完成！", "✅ Done!": "✅ 完成！", "Ready!": "准备好了！", "Scanning dataset …": "正在扫描数据集…", "Upscale complete.": "放大完成。", "Decoding…": "正在解码…",
+    "Applying LoRAs…": "正在应用 LoRA…", "Encoding prompts…": "正在编码提示词…",
+    "legs hidden": "不画腿", "PAG off": "PAG 关闭",
+    "(no checkpoint in models/checkpoints yet: add one, then 🔄 Refresh)": "（models/checkpoints 里还没有模型：放一个进去，再按 🔄 刷新）",
+})
+TEMPLATES += [
+    ("✅ Training complete — {} steps in {}m (🌡 {}m of it paused to keep the laptop cool) — best loss {} — saved → {}",
+     "✅ 训练完成 — {} 步，用时 {} 分钟（🌡 其中 {} 分钟在等降温）— 最低 loss {} — 已保存 → {}"),
+    ("holds something the prompt does not ask for ({})", "手里拿着提示词没要的东西（{}）"),
+    ("Hand try {}/{}: step {}/{}", "重画手 {}/{}：第 {}/{} 步"),
+    ("⚠ Unknown wildcard(s): {} — add a .txt file to ImageGenApp/wildcards/ or models/wildcards/", "⚠ 没有这个通配符：{} — 在 ImageGenApp/wildcards/ 或 models/wildcards/ 里加一个 .txt 文件"),
+    ("PAG {} → 0 (it runs without PAG)", "PAG {} → 0（构图控制不能和 PAG 一起用）"), ("PAG {} → 0 (pose control runs without PAG)", "PAG {} → 0（姿势控制不能和 PAG 一起用）"),
+    ("hires {}× ({}, denoise {})", "高清修复 {}×（{}，幅度 {}）"), ("face redrawn at {}", "修脸 {}"), ("hands redrawn at {}", "修手 {}"), ("eyes redrawn at {}", "修眼睛 {}"),
+    ("Building {} inpainting pipeline…", "正在准备 {} 局部重绘…"), ("Inpainting a {}×{} region at {}×{}…", "正在重画 {}×{} 的区域（按 {}×{}）…"),
+    ("No checkpoint matches “{}”.", "没有匹配“{}”的模型。"), ("No values for {}.", "{} 没有填值。"), ("Slot {} is empty.", "槽 {} 是空的。"),
+    ("Depth estimator ready ({}).", "深度估计模型已就绪（{}）。"), ("Downloaded {}.", "已下载 {}。"), ("Reading picture {}/{}", "正在读第 {}/{} 张图"),
+    ("Downloading {} ({} MB)…", "正在下载 {}（{} MB）…"),
+    ("Fewer than {} of those pictures have a face of at least {} px that the anime face detector finds — nothing learned.",
+     "能找到至少 {1} 像素脸的图不到 {0} 张 — 什么都没学到。请多选几张脸清楚的图。"),
+    ("Composition control: '{}' is an OpenPose model — pick a depth ControlNet (🧍 box → ControlNet model).", "构图控制：“{}”是 OpenPose 模型 — 请选深度 ControlNet（🧍 框 → ControlNet 模型）。"),
+    ("Composition control: no depth ControlNet '{}' in models/controlnet/. {}", "构图控制：models/controlnet/ 里没有深度 ControlNet“{}”。{}"),
+    ("Use the ⬇ Download button in the {} box{}.", "请用 {} 框里的 ⬇ 下载按钮{}。"), ("Pick one of: {}.", "可选：{}。"),
+    ("Pick another model or download the default{}.", "请换一个模型，或下载默认的{}。"),
+    ("polish must be one of {} (got {})", "polish 只能是 {} 之一（现在是 {}）"),
+]
 # generic templates last: the first template that matches wins, so a broad one must not shadow a specific one
+TEMPLATES += [                                # progress lines while something runs
+    ("Face detail {}/{}: finding faces…", "修脸 {}/{}：正在找脸…"), ("Hand detail {}/{}: finding hands…", "修手 {}/{}：正在找手…"), ("Eye detail {}/{}: finding eyes…", "修眼睛 {}/{}：正在找眼睛…"),
+    ("Face detail {}/{}: step {}/{}", "修脸 {}/{}：第 {}/{} 步"), ("Hand detail {}/{}: step {}/{}", "修手 {}/{}：第 {}/{} 步"), ("Eye detail {}/{}: step {}/{}", "修眼睛 {}/{}：第 {}/{} 步"),
+    ("Hires fix {}/{}: step {}/{}", "高清修复 {}/{}：第 {}/{} 步"), ("Detail tile {}/{}: step {}/{}", "细节分块 {}/{}：第 {}/{} 步"),
+    ("Inpainting: step {}/{}", "局部重绘：第 {}/{} 步"), ("Swapping: step {}/{}", "更换：第 {}/{} 步"),
+    ("Stage 1: Step {}/{}", "第 1 阶段：第 {}/{} 步"), ("Stage 2: Step {}/{}", "第 2 阶段：第 {}/{} 步"), ("Step {}/{}", "第 {}/{} 步"), ("Grid {}/{}", "网格 {}/{}"),
+    ("Captioning {}", "正在标注：{}"), ("Processing {}", "正在处理：{}"), ("Caching latent {}/{}", "正在缓存潜空间 {}/{}"), ("Encoding caption {}/{}", "正在编码标注 {}/{}"),
+    ("[Stage 1/3] Text encoding → {}", "[第 1/3 阶段] 文本编码 → {}"), ("[Stage 2/3] Starting UNet denoising → {}", "[第 2/3 阶段] 开始去噪 → {}"),
+    ("[Stage 2/3] UNet step {}/{} → {}", "[第 2/3 阶段] 第 {}/{} 步 → {}"), ("[Stage 3/3] VAE decode → {}", "[第 3/3 阶段] VAE 解码 → {}"),
+    ("Upscaling tile {}/{}…", "正在放大分块 {}/{}…"), ("Running LaMa ({}/{})…", "正在运行 LaMa（{}/{}）…"), ("SD inpainting step {}/{}", "SD 重画：第 {}/{} 步"),
+    ("Applying LoRA {}…", "正在应用 LoRA {}…"), ("Tagging {}", "正在打标签：{}"), ("Loading {}…", "正在加载 {}…"),
+]
 TEMPLATES += [("Page {}", "第 {} 页"), ("Saved: {}", "已保存：{}"), ("✅ Loaded: {} ({}, {})", "✅ 已加载：{}（{}，{}）")]
 
 
@@ -544,6 +1248,7 @@ def exact() -> dict[str, str]:
     return {_norm(k): v for k, v in EXACT.items()}
 
 
+_MARK = re.compile(r"^([❌⚠ℹ✅·—⬇⏹|\ufe0f ]+)(\S.*)$")
 _SLOT = re.compile(r"\{(\d*)\}")
 
 
@@ -578,8 +1283,16 @@ def translate(text: str) -> str | None:
     ex = exact()
     if t in ex:
         return ex[t]
+    pc = re.match(r"^(.*\S)( - [\d.]+%)$", t)     # Gradio puts the percentage behind a progress line
+    if pc:
+        done = translate(pc.group(1))
+        return done + pc.group(2) if done else None
     for rx, rep in patterns():
         m = re.match(rx.replace("\\/", "/"), t)
         if m:
-            return re.sub(r"\$(\d+)", lambda g: m.group(int(g.group(1))), rep.replace("$$", "\x00")).replace("\x00", "$")
-    return None
+            def value(g):                     # a value may be messages itself ("failed: No model loaded.", "a; b"); one word stays as it is: a tag or a name
+                return "".join((translate(v) or v) if " " in v.strip() and v.strip() not in (t, "·", "+") else v for v in re.split(r"(; | · | \+ )", m.group(int(g.group(1)))))
+            return re.sub(r"\$(\d+)", value, rep.replace("$$", "\x00")).replace("\x00", "$")
+    m = _MARK.match(t)                        # "❌ " + a sentence that is in the table without its mark
+    rest = translate(m.group(2)) if m else None
+    return m.group(1) + rest if rest else None

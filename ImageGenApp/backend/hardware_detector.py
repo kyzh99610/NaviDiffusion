@@ -516,7 +516,7 @@ def detect_hardware() -> HardwareProfile:
 
         # Add RDNA gen notes
         if g.rdna_gen == 4:
-            g.notes += "RDNA 4 — runs best on native ROCm (install_rocm.bat): about twice ZLUDA's speed on the RX 9070 XT. "
+            g.notes += "RDNA 4 — runs best on native ROCm (install_rocm.bat): 2–3× ZLUDA's speed on the RX 9070 XT. "
         elif g.rdna_gen == 1:
             g.notes += "Vega iGPU — limited compute; CPU fallback may be faster for large models. "
 

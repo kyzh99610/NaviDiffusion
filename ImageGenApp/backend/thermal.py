@@ -64,8 +64,8 @@ def apply_saved(prefs: dict, sampling, environ=None) -> bool:
     return True
 
 
-def read_temp() -> float | None:
-    """Hottest Windows thermal zone in °C, or None when it can't be read."""
+def _pdh_values(path: str) -> list[tuple[str, float]] | None:
+    """(instance name, value) of every instance of a Windows performance counter, or None when it can't be read."""
     try:
         import ctypes
         from ctypes import wintypes
@@ -83,7 +83,7 @@ def read_temp() -> float | None:
     try:
         if pdh.PdhOpenQueryW(None, None, ctypes.byref(q)) != 0:
             return None
-        if pdh.PdhAddEnglishCounterW(q, "\\Thermal Zone Information(*)\\Temperature", None, ctypes.byref(c)) != 0:
+        if pdh.PdhAddEnglishCounterW(q, path, None, ctypes.byref(c)) != 0:
             return None
         if pdh.PdhCollectQueryData(q) != 0:
             return None
@@ -96,9 +96,7 @@ def read_temp() -> float | None:
         if pdh.PdhGetFormattedCounterArrayW(c, PDH_FMT_DOUBLE, ctypes.byref(size), ctypes.byref(count), buf) != 0:
             return None
         items = ctypes.cast(buf, ctypes.POINTER(_ITEM))
-        vals = [items[i].FmtValue.doubleValue for i in range(count.value) if items[i].FmtValue.CStatus in (0, 1)]
-        vals = [v - 273.15 for v in vals if 200 < v < 400]          # the counter is in Kelvin
-        return max(vals) if vals else None
+        return [(items[i].szName or "", items[i].FmtValue.doubleValue) for i in range(count.value) if items[i].FmtValue.CStatus in (0, 1)]
     except Exception:
         return None
     finally:
@@ -107,6 +105,26 @@ def read_temp() -> float | None:
                 pdh.PdhCloseQuery(q)
         except Exception:
             pass
+
+
+def read_temp() -> float | None:
+    """Hottest Windows thermal zone in °C, or None when it can't be read."""
+    vals = [v - 273.15 for _, v in _pdh_values("\\Thermal Zone Information(*)\\Temperature") or [] if 200 < v < 400]   # Kelvin
+    return max(vals) if vals else None
+
+
+def other_gpu_memory(own_pid: int | None = None, read=_pdh_values) -> float:
+    """GB of graphics memory held by the one other program that holds the most (0 when unknown). PyTorch can't tell on Windows: with a second
+    program holding 9.3 GB of the card it reported 15.8 of 15.9 GB free while a 5 s picture took 60 s (RX 9070 XT, 2026-12-31)."""
+    import os
+    import re
+    own = os.getpid() if own_pid is None else own_pid
+    per: dict[int, float] = {}
+    for name, v in read("\\GPU Process Memory(*)\\Dedicated Usage") or []:
+        m = re.match(r"pid_(\d+)_", name)
+        if m and int(m[1]) != own:
+            per[int(m[1])] = per.get(int(m[1]), 0.0) + v
+    return max(per.values(), default=0.0) / 2 ** 30
 
 
 # Inside a sampling pass only an emergency brake: act at limit + 6, resume at the limit. Round 6 measured the in-pass check
