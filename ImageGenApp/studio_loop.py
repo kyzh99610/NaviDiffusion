@@ -231,8 +231,8 @@ class Filing:
         self.thread = threading.Thread(target=self._work, name="loop-scoring", daemon=True)
         self.thread.start()
 
-    def add(self, f, note: bool = True, **info):
-        job = dict(info, file=str(f))
+    def add(self, file, note: bool = True, **info):
+        job = dict(info, file=str(file))
         if note:
             with open(self.run / "pending.jsonl", "a", encoding="utf-8") as fh:
                 fh.write(json.dumps(job, ensure_ascii=False) + "\n")

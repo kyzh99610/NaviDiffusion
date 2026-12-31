@@ -8906,6 +8906,14 @@ def _():
         (run / q).write_bytes(b"x")
     (run / "pending.jsonl").write_text("\n".join(_j.dumps(dict(file=str(run / "raw" / n), settings="a", round=1)) for n in ("1.png", "2.png", "3.png", "gone.png")), encoding="utf-8")
     assert [Path(d["file"]).relative_to(run).as_posix() for d in LP.unscored(run, recs)] == ["raw/2.png", "ok/3.png"]
+    import queue, studio_loop as SL
+    filing = SL.Filing.__new__(SL.Filing)                                     # no scoring thread: only what add() queues
+    filing.run, filing.q = run, queue.Queue()
+    before = (run / "pending.jsonl").read_text(encoding="utf-8")
+    for d in LP.unscored(run, recs):                                          # as main() does on --resume; it raised a TypeError on every one
+        filing.add(note=False, **d)
+    assert [Path(filing.q.get()["file"]).name for _ in range(filing.q.qsize())] == ["2.png", "3.png"]
+    assert (run / "pending.jsonl").read_text(encoding="utf-8") == before      # already noted there
     assert LP.drawn(run, "a", 1) == [False] * 4 and LP.drawn(run, "a", 2) == [] and LP.drawn(run, "b", 1) == []
     # enlarging: ⭐ first (never a rejected one), then the best of each setting in turn
     rs = [rec("a1"), rec("a2"), rec("b1", "b"), rec("s", "b", "ok", 4, favourite=True), rec("x", "b", "reject", 1, favourite=True), rec("o", v="ok")]
