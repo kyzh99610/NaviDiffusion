@@ -55,6 +55,7 @@
   detail mapped onto the measured recipes, every picture checked and the next steps suggested
 - **🔁 Studio Loop:** an unattended night: your saved settings round after round, every picture scored and sorted into best / ok / review /
   reject, more of what works, less of what doesn't, the best ones enlarged at the end. A reset costs one picture: ⏯ Resume goes on from there.
+- **📱 From your phone:** `launch.bat --lan` opens the app to your home network, behind a login; `--share` links ask for it too
 - **中文 / English**: one button switches the whole UI; hints, messages and the in-app help are written plainly in both languages
 
 Full feature documentation: [`ImageGenApp/README.md`](../ImageGenApp/README.md).

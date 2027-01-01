@@ -63,8 +63,9 @@ def log(*a):
 
 
 # ---------------------------------------------------------------- the app
-def _get(url, timeout=5):
-    with urllib.request.urlopen(url, timeout=timeout) as r:
+def _get(url, timeout=5, cookies=None):
+    req = urllib.request.Request(url, headers={"Cookie": "; ".join(f"{k}={v}" for k, v in cookies.items())} if cookies else {})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
 
@@ -108,7 +109,7 @@ def start_app(subdir: str, port: int, logf: Path):
         if proc.poll() is not None:
             raise RuntimeError(f"the app stopped while starting (see {logf})")
         try:
-            _get(url + "/config", 3)
+            _get(url + "/", 3)                    # the page answers with and without a login; /config doesn't
             return proc, url
         except Exception:
             time.sleep(1)
@@ -134,8 +135,14 @@ class Api:
 
     def __init__(self, url):
         from gradio_client import Client
-        self.c = Client(url, verbose=False)
-        cfg = json.loads(_get(url + "/config", 30))
+        password = os.environ.get("IMAGEGEN_PASSWORD", "").strip()          # set by an app with a login (app._login) and passed on to this process
+        try:
+            self.c = Client(url, verbose=False, auth=("navi", password) if password else None)
+            cfg = json.loads(_get(url + "/config", 30, dict(self.c.cookies) if password else None))
+        except Exception as e:
+            if password or "401" in str(e) or "login" in str(e).lower():
+                raise RuntimeError(f"no access to {url}: {e}. If the app asks for a login, set IMAGEGEN_PASSWORD to its password") from e
+            raise
         self.comp = {c["id"]: c for c in cfg["components"]}
         self.dep = {d["api_name"]: d for d in cfg["dependencies"] if d.get("api_name")}
         for need in ("do_load_settings", "do_generate_ui"):

@@ -65,6 +65,7 @@ def make_theme() -> gr.themes.Base:
 
 
 CSS = f"""
+/* Gradio puts its own container in front of every selector: a rule written as ".gradio-container something" matches nothing */
 :root {{ color-scheme: dark; }}
 body, .gradio-container {{ background: {BG} !important; color: {TEXT} !important; }}
 .gradio-container {{ max-width: 2200px !important; padding: 0 20px 40px !important; font-size: 15px; overflow: clip !important; }}
@@ -106,14 +107,14 @@ button.label-wrap.open {{ margin-bottom: 0 !important; }}
 /* a long file name in a dropdown ran under the arrow */
 .secondary-wrap > input[role=combobox] {{ padding-right: 24px !important; text-overflow: ellipsis; }}
 .empty.wrap > div {{ color: {MUTED} !important; }}
-.gradio-container code {{ overflow-wrap: anywhere; }}
+code {{ overflow-wrap: anywhere; }}
 button.label-wrap > span:first-child {{ text-align: left; }}
 /* a wrapped title: the arrow stretched to its height and, rotated, stuck out (a stray scrollbar) */
 button.label-wrap > .icon {{ align-self: center; flex: none; color: {MUTED}; }}
 button.label-wrap.open > .icon {{ color: {EMBER_SOFT}; }}
 a {{ color: {EMBER_SOFT}; text-decoration: underline; }}
 .prose td, .prose th {{ border-color: {LINE} !important; }}
-.gradio-container hr {{ border-color: #2c2c33 !important; margin: 4px 0 !important; }}
+hr {{ border-color: #2c2c33 !important; margin: 4px 0 !important; }}
 
 /* Generate stays in reach while the long column of controls scrolls */
 #gen-bar {{ position: sticky; top: 8px; bottom: 8px; z-index: 50; padding: 8px; margin: 0 -8px; border-radius: 16px;
@@ -144,7 +145,12 @@ html[data-ig-lang="zh"] .nd-canvas .empty::after {{ content: "图片会出现在
 #simple-canvas {{ --nd-below: 260px; }}
 /* keyboard users can see where the focus is */
 :focus-visible {{ outline: 2px solid {GOLD} !important; outline-offset: 2px !important; }}
-@media (max-width: 900px) {{ .nd-canvas-col {{ position: static; }} .nd-canvas {{ height: 70vh !important; }} .gradio-container {{ padding: 0 10px 30px !important; }} }}
+@media (max-width: 900px) {{ .nd-canvas-col {{ position: static; }} .nd-canvas {{ height: 70vh !important; }} }}
+/* touch: iOS zooms the page into a text box smaller than 16px, and a finger needs a taller button */
+@media (pointer: coarse) {{
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea {{ font-size: 16px !important; }}
+  button:not([role="tab"]):not(.reset-button) {{ min-height: 36px; }}
+}}
 @media (prefers-reduced-motion: reduce) {{
   *, *::before, *::after {{ animation-duration: .01ms !important; animation-iteration-count: 1 !important;
                            transition-duration: .01ms !important; scroll-behavior: auto !important; }}

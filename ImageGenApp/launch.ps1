@@ -7,7 +7,9 @@
 param(
     [int]$Port = 7860,
     [int]$Gpu  = -1,   # -1 = the best AMD GPU (backend\rocm_env.py)
-    [switch]$Share,
+    [switch]$Share,      # public gradio.live link, behind a login
+    [switch]$Lan,        # open to the home network, behind a login
+    [string]$Password = "",   # for that login; default: a new one every start
     [switch]$NoPause,
     [switch]$NoBrowser,
     [switch]$Cpu,
@@ -164,6 +166,8 @@ Write-Host ""
 
 $ExtraArgs = @("--port", $Port)
 if ($Share) { $ExtraArgs += "--share" }
+if ($Lan) { $ExtraArgs += "--lan" }
+if ($Password) { $env:IMAGEGEN_PASSWORD = $Password }
 if ($NoBrowser) { $ExtraArgs += "--no-browser" }
 
 try {

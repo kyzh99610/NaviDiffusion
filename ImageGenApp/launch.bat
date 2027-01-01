@@ -39,6 +39,12 @@ if /i "%~1"=="--gpu" (
     if "!ARGVAL:~0,1!"=="-" ( echo [ERROR] --gpu needs a device number, e.g. --gpu 1 & goto :fail )
     set "GPU_INDEX=!ARGVAL!" & shift & shift & goto :parse_args
 )
+if /i "%~1"=="--password" (
+    set "ARGVAL=%~2"
+    if not defined ARGVAL ( echo [ERROR] --password needs a password of at least 8 characters & goto :fail )
+    set "IMAGEGEN_PASSWORD=!ARGVAL!" & shift & shift & goto :parse_args
+)
+if /i "%~1"=="--lan"        ( set "EXTRA_ARGS=!EXTRA_ARGS! --lan" & shift & goto :parse_args )
 if /i "%~1"=="--share"      ( set "EXTRA_ARGS=!EXTRA_ARGS! --share" & shift & goto :parse_args )
 if /i "%~1"=="--no-browser" ( set "EXTRA_ARGS=!EXTRA_ARGS! --no-browser" & shift & goto :parse_args )
 if /i "%~1"=="--no-pause"   ( set "NO_PAUSE=1" & shift & goto :parse_args )
@@ -55,7 +61,9 @@ echo Usage: launch.bat [options]
 echo   --port N       web UI port ^(default 7860; a busy port moves to the next free one^)
 echo   --gpu N        HIP device number to use ^(default: the best AMD GPU^)
 echo   --no-browser   don't open the browser
-echo   --share        also create a public gradio.live link
+echo   --lan          open to your home network ^(phone, tablet^), behind a login
+echo   --share        also create a public gradio.live link, behind a login
+echo   --password X   password for that login ^(default: a new one every start, shown in this window^)
 echo   --cpu          run on the CPU ^(very slow^)
 echo   --dml          use DirectML instead of ZLUDA
 echo   --zluda        use ZLUDA even when native ROCm is installed ^(install_rocm.bat^)

@@ -9593,7 +9593,7 @@ def _():
     tab = I.table()
     # not messages: data tables, texts in both languages (L / T / both / _p / _note), console lines, and the NPU worker's own source
     skip = {"help_content.py", "ui_messages.py", "ui_zh.py", "zh_tags.py", "danbooru_tags.py", "theme.py", "i18n.py", "lora_keywords.py",
-            "report.py", "about.py", "npu_bridge.py", "simple_mode.py", "ui_simple.py", "rocm_env.py"}
+            "report.py", "about.py", "npu_bridge.py", "simple_mode.py", "ui_simple.py", "rocm_env.py", "torch_compat.py"}
     both = {"print", "T", "_T", "L", "_L", "_p", "both", "re.compile", "re.sub", "re.search", "re.match", "os.environ.get", "logger.info"}
     ok_en = _re.compile(r"Character (Portrait|Full Body)|^🟦|^models/|^wildcards/|^report|score_\d|masterpiece|\bhair\b.*,|\beyes\b.*,|full body, |sitting on a bench"
                         r"|cinematic lighting|DPM\+\+|^my_character|xyz_style|Sci-Fi|Render your|^/`|compel unavailable|\[ERROR\]|Ctrl\+Enter|^• ")
@@ -10035,6 +10035,122 @@ def _():
         (root / ".git").mkdir()
         code, out = run("-Force")
         assert code == 0 and "git pull" in out and state() == want, out
+
+
+@test("Model files that can run code are refused on every torch (TorchScript, old tar format, items set on a list, a tensor shorter than it claims); ordinary .ckpt files load as before, and the app names the reason")
+def _():
+    import io, pickle, tarfile, tempfile, zipfile
+    import torch
+    import config  # noqa: F401  (applies torch_compat)
+    from backend import model_manager as MM, torch_compat as TC
+    d = Path(tempfile.mkdtemp())
+    good = {"state_dict": {"a": torch.arange(12.0).reshape(3, 4), "b": torch.ones(5, dtype=torch.half)}, "epoch": 3}
+    torch.save(good, d / "new.ckpt")
+    torch.save(good, d / "old.ckpt", _use_new_zipfile_serialization=False)
+    torch.jit.script(torch.nn.Linear(2, 2)).save(str(d / "script.pt"))
+    with tarfile.open(d / "tar.pt", "w") as t:
+        for n in ("storages", "tensors", "pickle"):
+            b = pickle.dumps(0, 2)
+            i = tarfile.TarInfo(n)
+            i.size = len(b)
+            t.addfile(i, io.BytesIO(b))
+
+    def rewrite(name, change):
+        with zipfile.ZipFile(d / "new.ckpt") as src:
+            pre = src.namelist()[0].split("/")[0] + "/"
+            w = torch._C.PyTorchFileWriter(str(d / name))
+            for n in src.namelist():
+                k = n[len(pre):]
+                if k not in ("version", "byteorder") and not k.startswith("."):
+                    b = change(k, src.read(n))
+                    w.write_record(k, b, len(b))
+            w.write_end_of_file()
+    rewrite("short.ckpt", lambda k, b: b[:8] if k == "data/0" else b)
+    rewrite("setitem.ckpt", lambda k, b: b"\x80\x02]K\x00aK\x00K\x07s." if k == "data.pkl" else b)
+
+    for n in ("new.ckpt", "old.ckpt"):
+        for src in (str(d / n), io.BytesIO((d / n).read_bytes())):
+            got = torch.load(src, map_location="cpu", weights_only=True)
+            assert got["epoch"] == 3 and all(torch.equal(got["state_dict"][k], v) for k, v in good["state_dict"].items()), n
+        assert MM.safetensors_problem(str(d / n)) == "", n
+        from diffusers.models.model_loading_utils import load_state_dict          # how a checkpoint is really opened (memory-mapped)
+        assert torch.equal(load_state_dict(str(d / n))["state_dict"]["a"], good["state_dict"]["a"]), n
+    for n in ("script.pt", "tar.pt", "short.ckpt", "setitem.ckpt"):
+        try:
+            torch.load(str(d / n), map_location="cpu", weights_only=True)
+        except Exception:
+            continue
+        raise AssertionError(f"{n} was opened")
+    for n in ("script.pt", "tar.pt"):
+        assert "can run code" in MM.safetensors_problem(str(d / n)), n
+    assert TC.apply() is (torch.__version__.split(".")[:2] == ["2", "4"])
+
+
+@test("An app others can reach always has a login (--share, --lan, a non-local --host), a local one doesn't; Studio Loop signs in with IMAGEGEN_PASSWORD and is recognised behind the login page")
+def _():
+    import subprocess, types
+    import gradio as gr
+    import app as A, studio_loop as SL
+    env = {}
+    assert A._login(A._parse_args([]), env) is None and env == {}
+    seen = set()
+    for argv in (["--share"], ["--lan"], ["--host", "0.0.0.0"], ["--host", "192.168.1.20"]):
+        env = {}
+        args = A._parse_args(argv)
+        user, pw = A._login(args, env)
+        assert user == "navi" and len(pw) >= 12 and env["IMAGEGEN_PASSWORD"] == pw, argv
+        seen.add(pw)
+        if argv == ["--lan"]:
+            assert args.host == "0.0.0.0"
+    assert len(seen) == 4                                        # a new one every start
+    assert A._login(A._parse_args(["--share", "--password", "my own one"]), {})[1] == "my own one"
+    assert A._login(A._parse_args([]), {"IMAGEGEN_PASSWORD": "abc"})[1] == "abc"          # local: the user's choice
+    try:
+        A._login(A._parse_args(["--lan", "--password", "short"]), {})
+        raise AssertionError("a 5-letter password went through")
+    except SystemExit as e:
+        assert "8 characters" in str(e)
+
+    kw = {}
+    fake = types.SimpleNamespace(queue=lambda **k: None, launch=lambda **k: kw.update(k), page_options={})
+    with patch.object(A, "build_app", lambda: fake), patch.object(A, "_ARGS", A._parse_args(["--share"])), patch.object(A, "_LOGIN", ("navi", "pw-for-test")):
+        A.main()
+    assert kw["share"] is True and kw["auth"] == ("navi", "pw-for-test") and "NaviDiffusion" in kw["auth_message"]
+
+    with gr.Blocks() as b:
+        btn = gr.Button("x")
+        btn.click(lambda: None, api_name="do_load_settings")
+        btn.click(lambda: None, api_name="do_generate_ui")
+    port = SL.free_port(7970)
+    b.launch(server_name="127.0.0.1", server_port=port, auth=kw["auth"], auth_message=kw["auth_message"], prevent_thread_lock=True, quiet=True, inbrowser=False)
+    try:
+        url = f"http://127.0.0.1:{port}"
+        assert SL.running_app([port]) == url
+        with patch.dict(os.environ, {"IMAGEGEN_PASSWORD": "pw-for-test"}):
+            assert "do_generate_ui" in SL.Api(url).dep
+        for pw in ("", "wrong-password"):
+            with patch.dict(os.environ, {"IMAGEGEN_PASSWORD": pw}):
+                try:
+                    SL.Api(url)
+                except RuntimeError as e:
+                    assert "IMAGEGEN_PASSWORD" in str(e), e
+                else:
+                    raise AssertionError("signed in without the password")
+    finally:
+        b.close()
+    r = subprocess.run(["cmd", "/d", "/c", str(APP_DIR / "launch.bat"), "--lan", "--password", "abcdefgh", "--help"],
+                       capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL)
+    assert r.returncode == 0 and "--lan" in r.stdout and "Unknown option" not in r.stdout, r.stdout[-400:]
+
+
+@test("No style rule starts inside .gradio-container: Gradio 6 puts that container in front of every selector, so such a rule matches nothing (the touch sizes, divider lines and code wrapping were dead)")
+def _():
+    from backend import i18n as I, theme as TH
+    css = re.sub(r"/\*.*?\*/", "", I.CSS + TH.CSS, flags=re.S)
+    dead = [s.strip() for sel in re.findall(r"([^{}]+)\{", css) for s in sel.split(",") if re.match(r"\.gradio-container\s+[\w.#\[:*]", s.strip())]
+    assert not dead, dead
+    touch = css[css.index("(pointer: coarse)"):]
+    assert "font-size: 16px" in touch and "min-height: 36px" in touch
 
 
 print("\n" + "=" * 70)

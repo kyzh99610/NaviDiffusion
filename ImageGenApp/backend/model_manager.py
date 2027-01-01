@@ -37,6 +37,10 @@ def safetensors_problem(path: str) -> str:
     as a file smaller than its own header says it should be."""
     import json, struct
     p = Path(str(path))
+    if p.is_file() and p.suffix.lower() in (".ckpt", ".pt", ".pth", ".bin"):
+        from backend.torch_compat import runs_code
+        return (f"{p.name} is in an old format that can run code when it is opened, so it isn't loaded. "
+                f"Get the .safetensors version of this model." if runs_code(p) else "")
     if p.suffix.lower() != ".safetensors" or not p.is_file():
         return ""
     size = p.stat().st_size

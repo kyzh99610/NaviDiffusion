@@ -3,6 +3,19 @@
 The version is the date of the release. It is shown next to the name in the app and stored in `ImageGenApp/VERSION`.
 To update, see [docs/INSTALL.md](docs/INSTALL.md#updating). Measurements and the reasons behind each fix are in the [engineering log](docs/ENGINEERING-LOG.md).
 
+## Not released yet
+
+**Security**
+- `--share` links ask for a user name and a password. Before, anyone with the link could use the whole app
+- On ZLUDA and DirectML (PyTorch 2.4.1), a prepared `.ckpt` or `.pt` file could run code when it was opened (CVE-2025-32434, CVE-2026-24747). Such files are refused now. Native ROCm wasn't affected
+
+**New**
+- `launch.bat --lan` opens the app on your phone or another PC at home, behind the same login
+- Text boxes and buttons are large enough for a finger on touch screens
+
+**Fixed**
+- The console shows the app's address again, and the desktop window finds the app when its port was taken
+
 ## 2026.12.31
 
 The first numbered version, and the first under the name NaviDiffusion (before: ImageGen Studio).

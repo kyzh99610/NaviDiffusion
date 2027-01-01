@@ -4,7 +4,7 @@ Tabbed Gradio web UI for local Stable Diffusion image generation, upscaling,
 and Civitai model management, with ZLUDA / ROCm / DirectML / CPU support.
 
 Start via:  launch.bat  (Windows, ZLUDA)
-       or:  python app.py [--port 7860] [--share]
+       or:  python app.py [--port 7860] [--lan] [--share] [--password X]
 """
 
 from __future__ import annotations
@@ -30,9 +30,43 @@ def _parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="NaviDiffusion")
     parser.add_argument("--port",   type=int,  default=7860, help="Server port")
     parser.add_argument("--host",   type=str,  default="127.0.0.1")
-    parser.add_argument("--share",  action="store_true", help="Create a public Gradio share link")
+    parser.add_argument("--share",  action="store_true", help="Create a public Gradio share link, behind a login")
+    parser.add_argument("--lan",    action="store_true", help="Open to the home network (phone, tablet), behind a login")
+    parser.add_argument("--password", type=str, default="", help="Password of the login (default with --share / --lan: a new one every start)")
     parser.add_argument("--no-browser", action="store_true", help="Don't open the browser automatically")
     return parser.parse_args(argv)
+
+
+LOGIN_USER = "navi"
+
+
+def _login(args: argparse.Namespace, environ=os.environ) -> tuple[str, str] | None:
+    """(user, password) the page asks for, or None for an app only this PC can reach. Whoever opens the page can see every picture,
+    start downloads and point the folder tools at any folder, so --share and --lan never run without a password. It is kept in
+    IMAGEGEN_PASSWORD, where Studio Loop (a child process) finds it."""
+    import secrets
+    if args.lan:
+        args.host = "0.0.0.0"
+    open_to_others = args.share or args.host not in ("127.0.0.1", "localhost", "::1")
+    password = (args.password or environ.get("IMAGEGEN_PASSWORD", "")).strip()
+    if not password and not open_to_others:
+        return None
+    if open_to_others and password and len(password) < 8:
+        sys.exit("[Launch] The password needs at least 8 characters: others can reach this page.")
+    password = password or secrets.token_urlsafe(9)
+    environ["IMAGEGEN_PASSWORD"] = password
+    return LOGIN_USER, password
+
+
+def _lan_address() -> str:
+    """This PC's address in the home network ('' without one). Connecting a UDP socket only picks the route, nothing is sent."""
+    import socket
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 9))
+            return s.getsockname()[0]
+    except OSError:
+        return ""
 
 
 def _claim_port(args: argparse.Namespace) -> bool:
@@ -68,8 +102,10 @@ def _claim_port(args: argparse.Namespace) -> bool:
 
 
 _ARGS = None
+_LOGIN = None
 if __name__ == "__main__":
     _ARGS = _parse_args()
+    _LOGIN = _login(_ARGS)
     if not _claim_port(_ARGS):
         sys.exit(0)
 
@@ -2204,7 +2240,16 @@ def main():
     _exit_with_parent()
     app = build_app()
     app.queue(max_size=50)
+    # Gradio's quiet start leaves this line out, and the desktop window reads the port from it when a busy one had to move
+    print(f"* Running on local URL:  http://{'127.0.0.1' if args.host == '0.0.0.0' else args.host}:{args.port}", flush=True)
+    if _LOGIN:
+        if args.host == "0.0.0.0":
+            print(f"[Login] On a phone or another PC in your network: http://{_lan_address() or '<address of this PC>'}:{args.port}", flush=True)
+        print(f"[Login] User name: {_LOGIN[0]}   Password: {_LOGIN[1]}", flush=True)
     app.launch(
+        auth=_LOGIN,
+        auth_message=_i18n.both("NaviDiffusion: the user name and password are in the window the app was started from.",
+                                "用户名和密码显示在启动程序的那个窗口里。") if _LOGIN else None,
         server_name=args.host,
         server_port=args.port,
         share=args.share,

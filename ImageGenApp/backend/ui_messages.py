@@ -1097,6 +1097,8 @@ TEMPLATES += [
      '{} 不是有效的 .safetensors 文件（文件头损坏）'),
     ("{} isn't a valid .safetensors file (unreadable header)",
      '{} 不是有效的 .safetensors 文件（读不出文件头）'),
+    ("{} is in an old format that can run code when it is opened, so it isn't loaded. Get the .safetensors version of this model.",
+     '{} 是一种打开时可以执行代码的旧格式，所以没有加载。请下载这个模型的 .safetensors 版本。'),
     ('{} is incomplete — {} of {} GB (the download or copy was cut short). Download it again.',
      '{} 不完整 — 只有 {} / {} GB（下载或复制中断了）。请重新下载。'),
     ('Not enough free memory to load {}: while a {} GB checkpoint loads, Windows needs about {} GB of free commit (RAM + page file) and only {} GB are free. Loading anyway would crash the app. Close other programs (browsers use a lot), restart NaviDiffusion (earlier pictures leave ~5 GB in use until then) or enlarge the page file (System → Advanced → Performance → Virtual memory), then load it again.',

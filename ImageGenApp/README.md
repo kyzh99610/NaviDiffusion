@@ -16,13 +16,14 @@ re-run `install.bat` any time to repair packages.)
 PowerShell users can also launch with `launch.ps1`:
 
 ```powershell
-.\launch.ps1 -Port 8080 -Share   # custom port, public Gradio share link
+.\launch.ps1 -Lan                # open to your home network (phone, tablet), behind a login
+.\launch.ps1 -Port 8080 -Share   # custom port, public Gradio share link, behind a login
 .\launch.ps1 -Dml                # DirectML instead of ZLUDA
 .\launch.ps1 -Zluda              # ZLUDA even when native ROCm is installed
 .\launch.ps1 -Cpu                # force CPU mode
 ```
 
-`launch.bat --share` also creates a public Gradio link.
+`launch.bat` has the same options (`--lan`, `--share`, `--password X`, …); see [INSTALL.md](../docs/INSTALL.md#launch-options).
 
 ---
 

@@ -60,6 +60,9 @@ launch.bat --help            :: list everything
 launch.bat --port 8080       :: another port (a busy port moves to the next free one automatically)
 launch.bat --gpu 1           :: pick the HIP device (default: the best discrete GPU)
 launch.bat --no-browser      :: don't open the browser
+launch.bat --lan             :: also open it on your phone or another PC at home, behind a login
+launch.bat --share           :: also create a public gradio.live link, behind a login
+launch.bat --password X      :: your own password for that login (8 characters or more)
 launch.bat --dml             :: DirectML instead of ZLUDA (any GPU, slower)
 launch.bat --zluda           :: ZLUDA even when native ROCm is installed (install_rocm.bat)
 launch.bat --cpu             :: CPU only (very slow)
@@ -67,6 +70,14 @@ launch.bat --cpu             :: CPU only (very slow)
 
 The console prints which GPU and runtime it picked, e.g.
 `[INFO] GPU 0 gfx1031 - ROCm runtime: 6.4 (C:\Program Files\AMD\ROCm\6.4\bin)`.
+
+### Using it from your phone
+
+Start `launch.bat --lan`. The window shows an address such as `http://192.168.1.20:7860`, the user name `navi` and a password that is new at every start (`--password` sets your own). Open the address on a phone in the same network and sign in. Windows asks once whether Python may be reached from the network: allow it for private networks only.
+
+Without `--lan` or `--share`, only your own PC can open the app, and there is no login.
+
+`--share` sends the page through Gradio's public servers, so anyone on the internet can reach the login page. Whoever signs in, on either path, can use the whole app: your pictures, downloads, and the tools that read and write folders. Give the password only to people you trust with that.
 
 ## Optional: desktop window
 
