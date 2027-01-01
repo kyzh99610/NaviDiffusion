@@ -3,9 +3,9 @@
 The version is the date of the release. It is shown next to the name in the app and stored in `ImageGenApp/VERSION`.
 To update, see [docs/INSTALL.md](docs/INSTALL.md#updating). Measurements and the reasons behind each fix are in the [engineering log](docs/ENGINEERING-LOG.md).
 
-## Not released yet
+## 2027.01.01
 
-**Fixed first**
+**Important fix**
 - Copies made with `installer\setup.bat` (ZLUDA, DirectML) start again. 2026.12.31 stopped there with `No module named 'backend'`; native ROCm copies weren't affected
 
 **Security**
