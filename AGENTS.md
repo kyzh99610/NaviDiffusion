@@ -5,7 +5,7 @@ Single source of truth for AI assistants (Copilot, Gemini, Claude, Codex…) wor
 User-facing docs: `README.md` (landing page), `docs/` (install, how it works, troubleshooting) and `ImageGenApp/README.md` (every tab).
 Measurements and the fix history ("don't reintroduce") are in `docs/ENGINEERING-LOG.md`: search it before changing a recipe, a workaround or a pin.
 
-**Last updated: 2027-01-01**: every function checked for its effect, the training sizes, Help and all messages in both languages (log 71–74); a login for shared apps, `--lan`, a safe model loader on torch 2.4, touch sizes (log 75–77); one installer for every card, Generate's short view (log 78–80)
+**Last updated: 2027-01-02**: every function checked for its effect, the training sizes, Help and all messages in both languages (log 71–74); a login for shared apps, `--lan`, a safe model loader on torch 2.4, touch sizes (log 75–77); one installer for every card, Generate's short view (log 78–80)
 
 ---
 

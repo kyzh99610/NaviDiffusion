@@ -3,7 +3,7 @@
 The version is the date of the release. It is shown next to the name in the app and stored in `ImageGenApp/VERSION`.
 To update, see [docs/INSTALL.md](docs/INSTALL.md#updating). Measurements and the reasons behind each fix are in the [engineering log](docs/ENGINEERING-LOG.md).
 
-## Not released yet
+## 2027.01.02
 
 **Easier**
 - One installer for every card: `installer\setup.bat` recognises the graphics card and takes the faster path. On an RX 9070 XT or a 780M that is native ROCm, and it installs Python 3.12 too if you agree. Before, it always installed ZLUDA
