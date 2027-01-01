@@ -34,7 +34,7 @@ AMD's native ROCm PyTorch instead (Python 3.12, no ZLUDA; see "Native ROCm PyTor
 │   ├── selftest_zluda.py          ← GPU-vs-CPU correctness check (GEMM/conv/attention/GroupNorm)
 │   ├── smoke_gpu.py               ← end-to-end GPU smoke test (run_zluda.bat smoke_gpu.py [--sdxl]; app closed)
 │   ├── wildcards/                 ← starter wildcard files (__outfit__, __pose__…)
-│   ├── run_tests.py               ← 270-test CPU suite (NPU/SmartSplit/accel-TE, UI build, LyCORIS, rocm_env, PNG Info,
+│   ├── run_tests.py               ← 271-test CPU suite (NPU/SmartSplit/accel-TE, UI build, LyCORIS, rocm_env, PNG Info,
 │   │                                 prompt syntax, damaged files, edge cases in user input, launcher flags)
 │   └── backend/
 │       ├── sd_pipeline.py         ← SD 1.x: load, txt2img/img2img, LoRA, GPU VAE decode + VRAM spill check
@@ -85,7 +85,7 @@ ImageGenApp\launch.bat [--port N] [--lan] [--share] [--password X] [--cpu] [--dm
 ImageGenApp\install_rocm.bat                    :: native ROCm PyTorch in python-rocm\ (RX 9070 XT, 780M): launch.bat then uses it, --zluda keeps ZLUDA
 ImageGenApp\run_rocm.bat selftest_zluda.py      :: the same checks on native ROCm (run_rocm.bat smoke_gpu.py --sdxl too)
 ImageGenApp\run_zluda.bat selftest_zluda.py     :: GPU correctness (exit 0 = OK); add --cudnn to test MIOpen
-python-3.12\python.exe ImageGenApp\run_tests.py :: 270 tests, about 4 minutes; run_tests_parallel.py does it in 90 s without opening the GPU; NPU tests skip on machines without a Ryzen AI NPU
+python-3.12\python.exe ImageGenApp\run_tests.py :: 271 tests, about 4 minutes; run_tests_parallel.py does it in 90 s without opening the GPU; NPU tests skip on machines without a Ryzen AI NPU
 ImageGenApp\run_zluda.bat smoke_gpu.py --sdxl   :: GPU smoke test with the app closed (11 checks)
 installer\setup.bat                              :: fresh PC: Python, packages, ZLUDA v6, gfx1031 kernels (SHA-256 pinned)
 ```
@@ -282,6 +282,7 @@ SDXL on DML: UNet on GPU with device-guard hooks, scheduler math on CPU, TEs + V
 - A new message (error, note, progress) needs its Chinese in `backend/ui_messages.py`: EXACT for a fixed text, TEMPLATES for one with values. Tests fail without it. Measurements go to the log, not into the Help tab.
 - Gradio 6: theme, css and js go to `launch()` (`app.page_options`), `Blocks.fns` is a dict, tabs render when opened (a page script can't find
   controls of a tab nobody opened), tab buttons are `[role="tab"]` (`.tab-nav` is gone). Nothing in `gradio/` is patched any more. Gradio prefixes every CSS rule with its container: never start one with `.gradio-container something`.
+- `app.py` and every other script a user starts puts its own folder on `sys.path` before it imports anything of the app: the embeddable Python doesn't (log 78).
 - `config.py` is the single source of truth for paths and device selection; import it before torch pipelines.
 - Service singletons (`sd`, `_sdxl`, `upscaler`, `civitai`) are created once at module level in `app.py`.
 - Gradio callbacks return `gr.update()` / values; only the Civitai tab globals (`_search_results`,

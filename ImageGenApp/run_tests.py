@@ -10143,6 +10143,15 @@ def _():
     assert r.returncode == 0 and "--lan" in r.stdout and "Unknown option" not in r.stdout, r.stdout[-400:]
 
 
+@test("Scripts start on the portable Python of setup.bat, which doesn't look in the script's own folder (app.py imported backend too early: 'No module named backend', and the app never opened)")
+def _():
+    import subprocess
+    for script, *args in (["app.py", "--help"], ["studio_loop.py", "--help"], [os.path.join("backend", "rocm_env.py"), "--archs"]):
+        r = subprocess.run([sys.executable, "-I", str(APP_DIR / script), *args], cwd=APP_DIR, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=120, stdin=subprocess.DEVNULL)          # -I: the script's folder is not on the path
+        assert r.returncode == 0 and "ModuleNotFoundError" not in r.stderr, (script, r.stderr[-600:])
+
+
 @test("No style rule starts inside .gradio-container: Gradio 6 puts that container in front of every selector, so such a rule matches nothing (the touch sizes, divider lines and code wrapping were dead)")
 def _():
     from backend import i18n as I, theme as TH

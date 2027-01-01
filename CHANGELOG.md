@@ -5,6 +5,9 @@ To update, see [docs/INSTALL.md](docs/INSTALL.md#updating). Measurements and the
 
 ## Not released yet
 
+**Fixed first**
+- Copies made with `installer\setup.bat` (ZLUDA, DirectML) start again. 2026.12.31 stopped there with `No module named 'backend'`; native ROCm copies weren't affected
+
 **Security**
 - `--share` links ask for a user name and a password. Before, anyone with the link could use the whole app
 - On ZLUDA and DirectML (PyTorch 2.4.1), a prepared `.ckpt` or `.pt` file could run code when it was opened (CVE-2025-32434, CVE-2026-24747). Such files are refused now. Native ROCm wasn't affected

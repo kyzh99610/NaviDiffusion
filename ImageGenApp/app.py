@@ -18,6 +18,9 @@ import threading
 import time
 import warnings
 from pathlib import Path
+
+# The portable Python that setup installs doesn't look in the script's own folder: this has to come before the app's own imports
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from backend import safe_write
 from typing import Any
 
