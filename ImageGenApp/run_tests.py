@@ -9629,7 +9629,7 @@ def _():
         elif "<" in s or raised or _re.match(r"\s*[^\x00-\x7f]", s):
             for f in _re.split(r"<[^>]*>", s):
                 f = _re.sub(r"\s+", " ", _html.unescape(f)).strip()
-                if len(_re.findall(r"[A-Za-z]{2,}", f.replace("X1", ""))) < 2 or _re.search(r"[{};]\s*$|^[.#@]|: *#|px", f):
+                if len(_re.findall(r"[A-Za-z]{2,}", f.replace("X1", ""))) < 2 or _re.search(r"[{};]\s*$|^[.#@]\S|: *#|px", f):
                     continue
                 if not (I.has_zh(f) or f in tab or M.translate(f) or ok_en.search(f) or parts.search(f)):
                     missing.append(f"{where}:{n.lineno} {f[:120]}")

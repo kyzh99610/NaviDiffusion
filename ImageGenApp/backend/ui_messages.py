@@ -1199,6 +1199,7 @@ EXACT.update({
     "Stage 2: Preparing SDXL…": "第 2 阶段：正在准备 SDXL…",
     "LaMa inpainting complete.": "LaMa 去除完成。", "SD inpainting complete.": "SD 重画完成。", "Real-ESRGAN 2× (the picture comes out twice as big)": "Real-ESRGAN 2×（图会大一倍）",
     "exposure tags are rejected": "会拒绝有暴露标签的图",
+    ". ♻️ Last seed reuses it; Send to… sends it.": "。♻️ 上次种子会再用它；“发送到…”会发送这张图。",
     "Done!": "完成！", "✅ Done!": "✅ 完成！", "Ready!": "准备好了！", "Scanning dataset …": "正在扫描数据集…", "Upscale complete.": "放大完成。", "Decoding…": "正在解码…",
     "Applying LoRAs…": "正在应用 LoRA…", "Encoding prompts…": "正在编码提示词…",
     "legs hidden": "不画腿", "PAG off": "PAG 关闭",
