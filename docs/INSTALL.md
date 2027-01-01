@@ -1,10 +1,16 @@
 # Installation
 
-Pick the path for your graphics card. Both keep everything inside the project folder.
+1. Download this project (**Code → Download ZIP**, or `git clone`) into a short path such as `C:\ImageGen`.
+2. Run `installer\setup.bat`. It looks at your graphics card, says which path it takes, and installs that one.
+3. Start `ImageGenApp\launch.bat`. Your browser opens at <http://127.0.0.1:7860>.
+
+`installer\setup.bat -Plan` only says what it would install. `-Zluda` takes ZLUDA on a card that could use native ROCm. Running setup again is safe: it adds what is missing.
+
+The rest of this page is what happens on each path, and how to do it by hand. Both keep everything inside the project folder, except Python 3.12 (native ROCm) and AMD's HIP SDK (ZLUDA).
 
 | Your GPU | Path |
 |---|---|
-| RX 9070 XT (gfx1201), Radeon 780M (gfx1103) | [Native ROCm](#native-rocm): faster, no HIP SDK |
+| RX 9070 XT and 9070 (gfx1201), Radeon 780M (gfx1103) | [Native ROCm](#native-rocm): faster, no HIP SDK |
 | RX 6700 / 6700 XT / 6750 XT / 6750 GRE / 6700M / 6800M / 6850M XT (gfx1031), RX 6800 to 6950 XT (gfx1030), other RDNA 3 / 4 | [ZLUDA](#zluda) |
 | Anything else with DirectX 12 | [ZLUDA](#zluda) setup, then start with `launch.bat --dml` (slower) |
 
@@ -14,9 +20,11 @@ Avoid folder names with `!` or `%`: Windows batch files can't handle them.
 
 ## Native ROCm
 
+`installer\setup.bat` does steps 1 and 3 on these cards. If Python 3.12 is missing, it asks first and installs it with winget. By hand:
+
 1. Install Python 3.12: `winget install Python.Python.3.12`
 2. Download this project (**Code → Download ZIP**, or `git clone`) into a short path such as `C:\ImageGen`. The path must stay under about 60 characters, because the kernels' file names are long.
-3. Run `ImageGenApp\install_rocm.bat` (several GB). If it finds no GPU by itself, name it: `install_rocm.bat gfx1201` for an RX 9070 XT, `install_rocm.bat gfx1103` for a 780M.
+3. Run `ImageGenApp\install_rocm.bat` (several GB). It finds these cards by itself. For another one, name it: `install_rocm.bat gfx1201` for an RX 9070 XT, `install_rocm.bat gfx1103` for a 780M.
 4. Check the GPU (optional): `ImageGenApp\run_rocm.bat selftest_zluda.py`
 5. Start `ImageGenApp\launch.bat`. Your browser opens at <http://127.0.0.1:7860>.
 

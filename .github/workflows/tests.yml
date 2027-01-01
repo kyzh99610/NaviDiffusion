@@ -37,3 +37,16 @@ jobs:
           python -m pip install -r ImageGenApp/requirements.txt
       - name: CPU test suite
         run: python ImageGenApp/run_tests_parallel.py 4
+
+  setup-and-start:
+    # What a new user does: installer/setup.bat (portable Python, every package), then launch.bat until the page answers
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: installer/setup.bat
+        shell: cmd
+        run: installer\setup.bat -Unattended
+      - name: launch.bat opens the app
+        shell: pwsh
+        run: ./installer/check_start.ps1 -LaunchArgs "--cpu" -Seconds 300

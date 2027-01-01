@@ -1,7 +1,7 @@
 @echo off
 :: NaviDiffusion - Setup launcher
 :: Double-click this on any new Windows PC to get fully set up.
-:: Requires internet connection (~8 GB download on first run).
+:: It looks at your graphics card and installs what fits it (up to ~8 GB). Options: setup.ps1
 
 echo.
 echo  Starting NaviDiffusion setup...

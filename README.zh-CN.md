@@ -33,19 +33,11 @@
 
 需要 Windows 10（1803 以上）或 11、较新的 Adrenalin 驱动、16 GB 内存和约 20 GB 硬盘空间。每个 SDXL 模型另外需要约 7 GB。文件夹名里不要有 `!` 或 `%`。
 
-**RX 9070 XT 或 780M**
+1. [下载 ZIP](https://github.com/kyzh99610/NaviDiffusion/archive/refs/heads/main.zip)，解压到较短的路径，例如 `C:\ImageGen`
+2. 运行 `installer\setup.bat`。它会看你的显卡，装合适的版本：RX 9070 XT 和 780M 用原生 ROCm，其他显卡用 ZLUDA
+3. 运行 `ImageGenApp\launch.bat`
 
-1. 安装 Python 3.12：`winget install Python.Python.3.12`
-2. [下载 ZIP](https://github.com/kyzh99610/NaviDiffusion/archive/refs/heads/main.zip)，解压到较短的路径，例如 `C:\ImageGen`
-3. 运行 `ImageGenApp\install_rocm.bat`
-4. 运行 `ImageGenApp\launch.bat`
-
-**RX 6000 系列和其他显卡**
-
-1. 安装 [AMD HIP SDK **6.4**](https://www.amd.com/en/developer/resources/rocm-hub/hip-sdk.html)（免费）
-2. [下载 ZIP](https://github.com/kyzh99610/NaviDiffusion/archive/refs/heads/main.zip) 并解压，例如到 `C:\ImageGen`
-3. 运行 `installer\setup.bat`
-4. 运行 `ImageGenApp\launch.bat`
+用 ZLUDA 的显卡还需要 AMD 的 [HIP SDK **6.4**](https://www.amd.com/en/developer/resources/rocm-hub/hip-sdk.html)（免费）。没装的话，安装程序会提醒你。
 
 浏览器会打开 `http://127.0.0.1:7860`。还没有模型？在 **Civitai Hub** 标签页里可以搜索和下载。
 

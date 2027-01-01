@@ -75,7 +75,7 @@ def build_section(ns, ls: dict) -> SimpleNamespace:
     models, model_val = _model_for("depth" if is_comp else "pose", ls.get("pc_model"))
     s_min, s_max, s_def = (comp.STRENGTH_MIN, comp.STRENGTH_MAX, comp.STRENGTH_DEFAULT) if is_comp else (pc.STRENGTH_MIN, pc.STRENGTH_MAX, pc.STRENGTH_DEFAULT)
     strength0 = (comp.clamp_strength if is_comp else pc.clamp_strength)(ls.get("pc_strength")) if ls.get("pc_strength") is not None else s_def
-    with gr.Accordion("🧍 Pose / composition control — pick the pose or copy a picture's composition, keep her look", open=bool(ls.get("pc_on"))):
+    with gr.Accordion("🧍 Pose / composition control — pick the pose or copy a picture's composition, keep her look", open=bool(ls.get("pc_on")), elem_classes=["nd-more"]):
         pc_cb = gr.Checkbox(label="Use pose / composition control", value=bool(ls.get("pc_on")),
                             info=T("SDXL / Illustrious / Pony only. A picture takes a little longer (~2 s on an RX 9070 XT, ~10 s on an RX 6800M), and PAG is off while it's on. Pose: follows the skeleton; name the pose in the prompt too ('kneeling', 'waving'), and pair it with Polish '— hands'. Composition: copies the figure and framing of a picture; write 'looking at viewer', or the figure may be drawn from behind. The picture's clothes leak in about 1 in 4.", "只适用于 SDXL / Illustrious / Pony。每张图会慢一点（RX 9070 XT 约 2 秒，RX 6800M 约 10 秒），开着时 PAG 会关掉。姿势：按骨架摆姿势；提示词里也要写上姿势（kneeling、waving 等），建议配合精修“— hands”。构图：照搬一张图的人物和构图；要写 looking at viewer，不然可能画成背影。约 1/4 会把原图的衣服也带过来。"))
         type_rd = gr.Radio([pc.TYPE_POSE, pc.TYPE_COMP], value=ptype, label="Control type",

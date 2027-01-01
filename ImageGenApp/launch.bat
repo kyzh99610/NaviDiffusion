@@ -194,7 +194,7 @@ if exist "!REPO_DIR!.miopen_userdb" (
 if !ERRORLEVEL! neq 0 (
     echo.
     echo [ERROR] Python cannot import core modules. Dependencies may be missing.
-    echo  Run install.bat ^(or install_rocm.bat for native ROCm^) first, then re-run this launcher.
+    echo  Run installer\setup.bat first, then start this again. It installs what is missing and leaves the rest alone.
     echo.
     goto :fail
 )

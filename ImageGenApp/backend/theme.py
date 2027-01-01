@@ -86,6 +86,12 @@ main.app, .gradio-container > .main {{ max-width: none !important; padding: 0 !i
 .nd-head-btn[aria-pressed="true"] {{ color: {EMBER_SOFT}; border-color: #6f3d2a; }}
 html[data-nd-hints="off"] .info-text, html[data-nd-hints="off"] .block:has(.nd-hint) {{ display: none !important; }}
 
+/* Generate: the short view (backend/gen_view.py) */
+#nd-view {{ display: inline-flex; border: 1px solid #34343b; border-radius: 99px; overflow: hidden; }}
+#nd-view button {{ padding: 5px 15px; border: 0; background: {SURFACE}; color: {SOFT}; font-size: 13px; cursor: pointer; }}
+html[data-nd-view="short"] #nd-view button[data-view="short"], html:not([data-nd-view="short"]) #nd-view button[data-view="all"] {{ background: #4a2a1c !important; color: {TEXT} !important; }}
+html[data-nd-view="short"] .nd-more, html:not([data-nd-view="short"]) .nd-hidden-on {{ display: none !important; }}
+
 /* tabs */
 [role="tablist"] button {{ font-size: 14.5px !important; color: {MUTED} !important; border-radius: 9px 9px 0 0; }}
 [role="tablist"] button:hover {{ color: {TEXT} !important; background: {SURFACE} !important; }}
@@ -173,6 +179,24 @@ JS = """
     const on = document.documentElement.getAttribute('data-nd-hints') === 'off';
     localStorage.setItem(KEY, on ? 'on' : 'off');
     setHints(on);
+  });
+  // Generate's short / full view (this browser remembers; before that the server's suggestion counts, once its tab is drawn)
+  const VIEW = 'nd-view';
+  const setView = (v) => document.documentElement.setAttribute('data-nd-view', v);
+  const startView = () => {
+    const v = localStorage.getItem(VIEW), s = document.getElementById('nd-view');
+    if (v || s) { setView(v || s.dataset.default); return true; }
+    return false;
+  };
+  if (!startView()) {
+    const o = new MutationObserver(() => { if (startView()) o.disconnect(); });
+    o.observe(document.body, { subtree: true, childList: true });
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('#nd-view button');
+    if (!b) return;
+    localStorage.setItem(VIEW, b.dataset.view);
+    setView(b.dataset.view);
   });
   // Ambient light: the shown picture, blurred, behind the canvas
   let waiting = false;

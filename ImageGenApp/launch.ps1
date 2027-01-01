@@ -138,7 +138,7 @@ if ($UseZluda) {
 if ($LASTEXITCODE -ne 0) {
     Write-Host ""
     Write-Host "[ERROR] Python cannot import core modules. Dependencies may be missing." -ForegroundColor Red
-    Write-Host "  Run install.bat (or install_rocm.bat for native ROCm) first, then re-run this launcher." -ForegroundColor Yellow
+    Write-Host "  Run installer\setup.bat first, then start this again. It installs what is missing and leaves the rest alone." -ForegroundColor Yellow
     if (-not $NoPause) { Read-Host "Press Enter to exit" }
     exit 1
 }

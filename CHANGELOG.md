@@ -3,6 +3,16 @@
 The version is the date of the release. It is shown next to the name in the app and stored in `ImageGenApp/VERSION`.
 To update, see [docs/INSTALL.md](docs/INSTALL.md#updating). Measurements and the reasons behind each fix are in the [engineering log](docs/ENGINEERING-LOG.md).
 
+## Not released yet
+
+**Easier**
+- One installer for every card: `installer\setup.bat` recognises the graphics card and takes the faster path. On an RX 9070 XT or a 780M that is native ROCm, and it installs Python 3.12 too if you agree. Before, it always installed ZLUDA
+- `install_rocm.bat` finds an RX 9070 XT or a 780M on a PC without the HIP SDK. It stopped with "No AMD GPU found"
+- Generate has a short view with half the controls. A line above them names everything that is switched on but not shown. New copies start with it, yours stays as it is
+
+**For contributors**
+- GitHub's tests now run the real `setup.bat` and wait until the app opens
+
 ## 2027.01.01
 
 **Important fix**

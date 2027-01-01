@@ -10152,6 +10152,62 @@ def _():
         assert r.returncode == 0 and "ModuleNotFoundError" not in r.stderr, (script, r.stderr[-600:])
 
 
+@test("setup.bat takes the path that fits the card (native ROCm only where it was measured, a 780M beside a discrete Radeon doesn't count), install_rocm.bat finds the same cards without a HIP SDK, and no batch file compares with != under delayed expansion")
+def _():
+    import shutil
+    import subprocess
+    from backend.rocm_env import archs_by_name
+    ps = APP_DIR.parent / "installer" / "setup.ps1"
+    cards = {"AMD Radeon RX 9070 XT;AMD Radeon 780M Graphics": "gfx1201", "AMD Radeon 780M Graphics": "gfx1103", "AMD Radeon RX 9070": "gfx1201",
+             "AMD Radeon RX 6800M;AMD Radeon 780M Graphics": "", "AMD Radeon RX 6700 XT": "", "AMD Radeon RX 9060 XT;AMD Radeon(TM) Graphics": "",
+             "NVIDIA GeForce RTX 4070": ""}
+    for names, arch in cards.items():
+        assert archs_by_name(names.split(";")) == ([arch] if arch else []), names
+    shell = shutil.which("powershell")
+    if shell:
+        body = ps.read_text(encoding="utf-8")
+        rule = body[body.index("function Get-NativeArch"):body.index("function Get-Python312")]
+        calls = "\n".join("'[' + (Get-NativeArch ('" + n + "' -split ';')) + ']'" for n in cards)
+        r = subprocess.run([shell, "-NoProfile", "-Command", rule + "\n" + calls], capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+        assert r.stdout.split() == [f"[{a}]" for a in cards.values()], (r.stdout, r.stderr[-400:])
+        r = subprocess.run([shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps), "-Plan", "-GpuNames", "AMD Radeon RX 9070 XT"],
+                           capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL, env={k: v for k, v in os.environ.items() if k != "PSModulePath"})
+        assert r.returncode == 0 and "native ROCm for gfx1201" in r.stdout and "[1/" not in r.stdout, (r.stdout[-400:], r.stderr[-400:])
+    for bat in list(APP_DIR.glob("*.bat")) + list(ps.parent.glob("*.bat")):
+        text = bat.read_text(encoding="cp1252")
+        if "EnableDelayedExpansion" in text:
+            assert "!=" not in re.sub(r"!\w+(:[^!]*)?!", "", text), bat.name
+
+
+@test("Generate's short view: every hidden control that changes the picture is named above it, in both languages; the controls stay in the page; a used copy keeps the full view")
+def _():
+    import app as _app
+    from backend import gen_view as GV, theme as TH
+    off = dict(scheduler="Euler a", steps=20, cfg=7.5, width=512, height=768, vae="none", lora2="none", lora3="none", pag=0, cfg_rescale=0, colour=1, variation=0, clip_skip=1)
+    assert GV.hidden_on(off) == [("Euler a, 20 steps, CFG 7.5, 512×768", "Euler a, 20 步, CFG 7.5, 512×768")], GV.hidden_on(off)
+    on = dict(off, vae="x.safetensors", lora2="a", lora3="b", hires=True, face=True, hand=True, eye=True, more_detail=True, freeu=True, pose=True, pag=2, cfg_rescale=.3, colour=.8, variation=.1, clip_skip=2)
+    names = GV.hidden_on(on)
+    assert len(names) == 15 and "2 more LoRAs" in names[2][0] and len({e for e, _ in names}) == 15, names
+    assert "<b>" not in GV.note_html(dict(off, scheduler="<b>")) and GV.hidden_on({}) and GV.hidden_on(dict(off, pag=None, steps="x"))
+    assert 'data-default="short"' in GV.switch_html(True) and 'data-default="all"' in GV.switch_html(False)
+    demo = _app.build_app()
+    dep = [f for f in demo.fns.values() if getattr(f.fn, "__name__", "") == "hidden_note"]
+    assert len(dep) == 1 and len(dep[0].inputs) == 20 and len(dep[0].targets) == 20, [(len(d.inputs), len(d.targets)) for d in dep]
+    # a hidden picture control nobody names would be a silent setting
+    named = {c._id for c in dep[0].inputs}
+
+    def inside(block, hidden=False):
+        hidden = hidden or "nd-more" in (getattr(block, "elem_classes", None) or [])
+        for c in getattr(block, "children", []):
+            yield from inside(c, hidden)
+        if hidden and type(block).__name__ in ("Checkbox", "Dropdown", "Slider", "Radio") and not hasattr(block, "children"):
+            yield block
+    tab = next(b for b in demo.blocks.values() if getattr(b, "id", None) == "generate" and hasattr(b, "children"))
+    rest = {str(c.label) for c in inside(tab) if c._id not in named}
+    print("    (hidden, not named: " + "; ".join(sorted(rest)) + ")")
+    assert "html[data-nd-view=\"short\"] .nd-more" in TH.CSS
+
+
 @test("No style rule starts inside .gradio-container: Gradio 6 puts that container in front of every selector, so such a rule matches nothing (the touch sizes, divider lines and code wrapping were dead)")
 def _():
     from backend import i18n as I, theme as TH

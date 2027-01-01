@@ -6,7 +6,8 @@ setlocal EnableDelayedExpansion
 :: Usage: install_rocm.bat [gfx1201 gfx1103 ...] [--no-pause]
 :: Without architectures it asks the GPUs that are in this PC. launch.bat then
 :: uses this environment for those GPUs by itself; launch.bat --zluda keeps ZLUDA.
-:: Needs Python 3.12 (the py launcher) and a current AMD Adrenalin driver.
+:: installer\setup.bat runs this by itself on the cards it knows.
+:: Needs Python 3.12 from python.org (IMAGEGEN_BASE_PYTHON names one) and a current AMD Adrenalin driver.
 :: -----------------------------------------------------------------------------
 
 set "APP_DIR=%~dp0"
@@ -22,17 +23,20 @@ if /i "%~1"=="--no-pause" ( set "NO_PAUSE=1" ) else ( set "ARCHS=!ARCHS! %~1" )
 shift & goto :parse
 :parsed
 
-py -3.12 -c "" >nul 2>&1
+set "BASE_PY=py -3.12"
+if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" set BASE_PY="%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
+if defined IMAGEGEN_BASE_PYTHON set BASE_PY="%IMAGEGEN_BASE_PYTHON%"
+!BASE_PY! -c "import sys; sys.exit(0 if sys.version_info[:2] == (3, 12) else 1)" >nul 2>&1
 if !ERRORLEVEL! neq 0 (
-    echo [ERROR] Python 3.12 not found. Install it first: winget install Python.Python.3.12
+    echo [ERROR] Python 3.12 not found. Run installer\setup.bat, or install it: winget install Python.Python.3.12
     goto :fail
 )
-py -3.12 "%APP_DIR%backend\rocm_env.py" --check-native-path
+!BASE_PY! "%APP_DIR%backend\rocm_env.py" --check-native-path
 if !ERRORLEVEL! neq 0 goto :fail
 
 if not exist "%ENV_DIR%\Scripts\python.exe" (
     echo [1/4] Creating the Python 3.12 environment...
-    py -3.12 -m venv "%ENV_DIR%"
+    !BASE_PY! -m venv "%ENV_DIR%"
     if !ERRORLEVEL! neq 0 ( echo [ERROR] Could not create the environment in %ENV_DIR%. & goto :fail )
 )
 set "PYTHON=%ENV_DIR%\Scripts\python.exe"

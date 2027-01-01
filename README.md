@@ -48,27 +48,11 @@ It started with the **RX 6700 XT family**, which AMD's Windows tools leave out, 
 
 ## Quick start
 
-<table>
-<tr><th width="50%">RX 9070 XT or 780M</th><th width="50%">RX 6000 series and others</th></tr>
-<tr valign="top"><td>
+1. [Download the ZIP](https://github.com/kyzh99610/NaviDiffusion/archive/refs/heads/main.zip) and extract it to a short path, such as `C:\ImageGen`
+2. Run `installer\setup.bat`. It looks at your card and installs what fits it: native ROCm on an RX 9070 XT or a 780M, ZLUDA on the others
+3. Run `ImageGenApp\launch.bat`
 
-1. Install Python 3.12:
-   ```powershell
-   winget install Python.Python.3.12
-   ```
-2. [Download the ZIP](https://github.com/kyzh99610/NaviDiffusion/archive/refs/heads/main.zip) and extract it to a short path, such as `C:\ImageGen`
-3. Run `ImageGenApp\install_rocm.bat`
-4. Run `ImageGenApp\launch.bat`
-
-</td><td>
-
-1. Install [AMD HIP SDK **6.4**](https://www.amd.com/en/developer/resources/rocm-hub/hip-sdk.html) (free)
-2. [Download the ZIP](https://github.com/kyzh99610/NaviDiffusion/archive/refs/heads/main.zip) and extract it, for example to `C:\ImageGen`
-3. Run `installer\setup.bat`
-4. Run `ImageGenApp\launch.bat`
-
-</td></tr>
-</table>
+On ZLUDA you also need AMD's [HIP SDK **6.4**](https://www.amd.com/en/developer/resources/rocm-hub/hip-sdk.html) (free). Setup tells you if it is missing.
 
 Your browser opens at `http://127.0.0.1:7860`. No model yet? The **Civitai Hub** tab finds and downloads them.
 

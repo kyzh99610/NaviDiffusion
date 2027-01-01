@@ -38,6 +38,12 @@ def build_tab(ns):
             'the Help tab explains every control · the first picture of a session is slower (the GPU kernels load).</p>'
         )
 
+        with gr.Row(equal_height=True):
+            with gr.Column(scale=0, min_width=230):
+                gr.HTML(ns._gen_view.switch_html(new_user=not _ls))
+            with gr.Column(scale=1, min_width=280):
+                gen_hidden_html = gr.HTML("", elem_classes=["nd-hidden-on"])
+
         with gr.Row():
             # ── Left panel ──────────────────────────────────────────────────
             with gr.Column(scale=1, min_width=270):
@@ -57,13 +63,13 @@ def build_tab(ns):
                 _init_vae = _ls.get("vae") if _ls.get("vae") in [
                     c[1] if isinstance(c, tuple) else c for c in _vae_choices] else "none"
                 vae_dd = gr.Dropdown(
-                    label="VAE (optional)",
+                    label="VAE (optional)", elem_classes=["nd-more"],
                     choices=_vae_choices,
                     value=_init_vae,
                     info=T("Leave it at 'none' to use the model's own VAE. Pick another only if the model's page says so.", "选 none 就用模型自带的 VAE。只有模型页面要求时才换。"),
                 )
                 vae_info_html = gr.HTML("")
-                load_model_btn  = gr.Button("⏏ Preload model", variant="secondary", size="sm")
+                load_model_btn  = gr.Button("⏏ Preload model", variant="secondary", size="sm", elem_classes=["nd-more"])
                 model_status    = gr.HTML(
                     '<p style="color:#a5a3ad;">No model loaded yet — it loads automatically on '
                     'your first Generate (SD 1.5 ~20 s, SDXL ~30 s). Preload to do it now.</p>'
@@ -84,13 +90,13 @@ def build_tab(ns):
                 lora_info1 = gr.HTML("")
                 lora_weight = gr.Slider(0.1, 1.5, value=_ls_lora(0, 0.8)[1], step=0.05, label="Weight 1",
                                         info=T("0.7–0.85 usually. Above 1.0 colours can burn and shapes break.", "一般 0.7–0.85。超过 1.0 容易颜色过曝、画面变形。"))
-                with gr.Row():
+                with gr.Row(elem_classes=["nd-more"]):
                     apply_lora_btn  = gr.Button("➕ Apply Slot 1", size="sm")
                     remove_lora1_btn = gr.Button("✖ Remove Slot 1", size="sm")
 
                 # slots 2–3 are for styles / extras: folded away unless the last session used one
                 with gr.Accordion("🎨 LoRA slots 2–3 — style / extra",
-                                  open=any(_ls_lora(i, 0.7)[0] != "none" for i in (1, 2))):
+                                  open=any(_ls_lora(i, 0.7)[0] != "none" for i in (1, 2)), elem_classes=["nd-more"]):
                     lora_dd2 = gr.Dropdown(
                         label="LoRA Slot 2 (Style / Effect)",
                         choices=ns._lora_choices(_init_ckpt),
@@ -139,7 +145,7 @@ def build_tab(ns):
                 kw_tags_state = gr.State(_kw_t)
                 kw_core_btn = gr.Button("✨ Add character tags (trigger words + tags in ≥ 50 % of its training images)",
                                         size="sm", visible=any(lbl != "Model" for lbl, _ in _kw_slots) and bool(_kw_s))
-                with gr.Row():
+                with gr.Row(elem_classes=["nd-more"]):
                     fetch_triggers_btn = gr.Button(
                         "🔍 Fetch trigger words from Civitai", size="sm",
                         variant="secondary",
@@ -200,6 +206,7 @@ def build_tab(ns):
                             info=T("What you don't want in the picture. 20–40 tags is plenty.", "不想在画面里出现的东西。20–40 个标签就够了。"),
                         )
                         auto_quality_cb = gr.Checkbox(
+                            elem_classes=["nd-more"],
                             label="Auto-add quality tags",
                             value=_ls.get("auto_quality", True),
                             info=T("Adds the quality tags your model family was trained with, and matching negative tags, only if you wrote none yourself.", "自动加上这类模型训练时用的质量标签和对应的反向标签；你自己写了就不加。"),
@@ -213,7 +220,7 @@ def build_tab(ns):
                         tag_ac_ds = gr.Dataset(label="🔤 Danbooru tags — click to complete", components=["textbox"],
                                                samples=[["-"]], type="index", visible=False, samples_per_page=12)
                         tag_ac_state = gr.State([])
-                        with gr.Row():
+                        with gr.Row(elem_classes=["nd-more"]):
                             tidy_btn = gr.Button("🧹 Tidy prompts — merge duplicate tags (strongest weight wins)",
                                                  size="sm", variant="secondary", scale=3)
                             spell_btn = gr.Button("💡 Fix Danbooru spellings", size="sm", variant="secondary",
@@ -224,7 +231,7 @@ def build_tab(ns):
                             stop_btn     = gr.Button("⏹ Stop", variant="secondary", size="lg", scale=1)
                         gen_info     = gr.HTML("")
 
-                        with gr.Accordion("🎲 Wildcards — different picks for every image", open=False):
+                        with gr.Accordion("🎲 Wildcards — different picks for every image", open=False, elem_classes=["nd-more"]):
                             from backend.wildcards import list_wildcards as _list_wc
                             gr.HTML('<p style="color:#a5a3ad;font-size:13px;margin:0 0 4px;">'
                                     '<code>{smile|pout|grin}</code> picks one per image · <code>{2$$a|b|c}</code> '
@@ -245,12 +252,12 @@ def build_tab(ns):
                             wc_preview_html = gr.HTML("")
 
                         scheduler_dd = gr.Dropdown(
-                            label="Sampler / Scheduler",
+                            label="Sampler / Scheduler", elem_classes=["nd-more"],
                             choices=list(ns.SCHEDULER_MAP.keys()),
                             value=_ls.get("scheduler", "DPM++ 2M Karras"),
                             info=T("How the picture is denoised step by step. DPM++ 2M AYS: good in 10–12 steps. DPM++ 2M Karras: the all-rounder. PNDM / Heun: a little more grain on SDXL.", "一步步去噪画出图片的方法。DPM++ 2M AYS：10–12 步就够好。DPM++ 2M Karras：万能。PNDM / Heun：SDXL 上颗粒感稍多。"),
                         )
-                        with gr.Row():
+                        with gr.Row(elem_classes=["nd-more"]):
                             steps_sl    = gr.Slider(1, 150, value=_ls.get("steps", ns.DEFAULT_STEPS), step=1,  label="Steps",
                                                     info=T("AYS samplers: 10–12. Karras / Euler: 20–30.", "AYS 采样器：10–12。Karras / Euler：20–30。"))
                             cfg_sl      = gr.Slider(1, 30,  value=_ls.get("cfg_scale", ns.DEFAULT_CFG), step=0.5, label="CFG Scale",
@@ -270,9 +277,9 @@ def build_tab(ns):
                                 swap_size_btn = gr.Button("⇄ Swap W/H", size="sm")
 
                         with gr.Row():
-                            width_sl    = gr.Slider(256, 2048, value=_ls.get("width", ns.DEFAULT_WIDTH), step=64, label="Width",
+                            width_sl    = gr.Slider(256, 2048, value=_ls.get("width", ns.DEFAULT_WIDTH), step=64, label="Width", elem_classes=["nd-more"],
                                                     info=T("A multiple of 64.", "64 的倍数。"))
-                            height_sl   = gr.Slider(256, 2048, value=_ls.get("height", ns.DEFAULT_HEIGHT), step=64, label="Height",
+                            height_sl   = gr.Slider(256, 2048, value=_ls.get("height", ns.DEFAULT_HEIGHT), step=64, label="Height", elem_classes=["nd-more"],
                                                     info=T("SD 1.5 about 512, SDXL about 1024.", "SD 1.5 约 512，SDXL 约 1024。"))
                             batch_sl    = gr.Slider(1, 8,     value=_ls.get("batch_size", 1), step=1, label="Batch Size",
                                                     info=T("Each picture gets its own seed.", "每张图有自己的种子。"))
@@ -283,7 +290,7 @@ def build_tab(ns):
                             with gr.Column(scale=1, min_width=130):
                                 seed_reuse_btn  = gr.Button("♻️ Last seed", size="sm")
                                 seed_random_btn = gr.Button("🎲 Random", size="sm")
-                        with gr.Row():
+                        with gr.Row(elem_classes=["nd-more"]):
                             clip_skip_rb = gr.Radio(
                                 [1, 2], value=_ls.get("clip_skip") if _ls.get("clip_skip") in (1, 2) else 1,
                                 label="CLIP skip",
@@ -296,7 +303,7 @@ def build_tab(ns):
                                 info=T("Sets the detail passes below to the recipe measured for the picture's framing. Auto decides for each picture from its own prompt (so a wildcard file can mix portraits and full bodies). Pick a fixed entry to change the passes by hand.", "把下面的细化步骤设成这种取景实测过的配方。自动：每张图按自己的提示词决定（所以通配符里可以混着头像和全身）。选一个固定项，就可以手动改下面的步骤。"))
                             polish_note = gr.HTML("")
                         with gr.Accordion("🔍 Hires fix — generate small, then refine at a higher resolution",
-                                          open=bool(_ls.get("hires_on"))):
+                                          open=bool(_ls.get("hires_on")), elem_classes=["nd-more"]):
                             hires_cb = gr.Checkbox(
                                 label="Enable hires fix", value=bool(_ls.get("hires_on", False)),
                                 info=T("Draws at the model's own size, enlarges, then redraws the details at the big size. No doubled bodies. About 3× the time. New pictures only (not img2img).", "先按模型原生尺寸画，放大，再在大图上重画细节。不会画出重复的身体。时间约 3 倍。只用于新出图（不用于图生图）。"))
@@ -316,7 +323,7 @@ def build_tab(ns):
                                     value=_ls.get("hires_upscaler") if _ls.get("hires_upscaler") in _hires_ups else "Lanczos",
                                     info=T("Lanczos is instant; Real-ESRGAN gives sharper line art (a few seconds more).", "Lanczos 瞬间完成；Real-ESRGAN 线条更清晰（多几秒）。"))
                         with gr.Accordion("✨ Face & hand detail — re-draw faces / hands at full resolution "
-                                          "(ADetailer-style)", open=bool(_ls.get("fd_on") or _ls.get("hd_on") or _ls.get("ed_on") or _ls.get("md_on"))):
+                                          "(ADetailer-style)", open=bool(_ls.get("fd_on") or _ls.get("hd_on") or _ls.get("ed_on") or _ls.get("md_on")), elem_classes=["nd-more"]):
                             fd_cb = gr.Checkbox(
                                 label="Enable face detail", value=bool(_ls.get("fd_on", False)),
                                 info=T("Redraws each face at full resolution: small faces in full-body or group pictures get proper eyes and mouths. ~5–15 s per face.", "把每张脸放大重画：全身或多人图里的小脸能画出正常的眼睛和嘴。每张脸约 5–15 秒。"))
@@ -351,7 +358,7 @@ def build_tab(ns):
                                 value=bool(_ls.get("md_on", False)),
                                 info=T("Doubles the picture before the eye pass, so the eyes get twice the pixels: eyes ~7× more detailed, crisper lines. +50 % time and a bigger file.", "修眼睛之前先把图放大 2 倍，眼睛就有两倍的像素可画：眼睛细节约多 7 倍，线条更清楚。时间多 50 %，文件更大。"))
                         with gr.Accordion("🎚 Quality boosters — PAG, FreeU, CFG rescale",
-                                          open=bool(_ls.get("pag_scale") or _ls.get("freeu"))):
+                                          open=bool(_ls.get("pag_scale") or _ls.get("freeu")), elem_classes=["nd-more"]):
                             with gr.Row():
                                 pag_sl = gr.Slider(0, 6, value=_ls.get("pag_scale", 0), step=0.5, label="PAG scale",
                                                    info=T("Cleaner shapes, anatomy and backgrounds. 0 = off, 2–3 recommended. About 1.5× the time.", "形状、人体、背景更干净。0 = 关闭，推荐 2–3。时间约 1.5 倍。"))
@@ -361,12 +368,12 @@ def build_tab(ns):
                             freeu_cb = gr.Checkbox(label="FreeU", value=bool(_ls.get("freeu", False)),
                                                    info=T("More detail and contrast for free; can make some anime models too colourful.", "免费多一点细节和对比度；有些动漫模型会因此颜色过艳。"))
                         with gr.Accordion("🎨 Colour strength — paler pictures, same drawing",
-                                          open=ns._colour.clamp_strength(_ls.get("cs")) < 1.0):
+                                          open=ns._colour.clamp_strength(_ls.get("cs")) < 1.0, elem_classes=["nd-more"]):
                             cs_sl = gr.Slider(0.5, 1.0, value=ns._colour.clamp_strength(_ls.get("cs")), step=0.05, label="Colour strength",
                                               info=T("1 = as drawn. 0.8 = 20 % less colour. Lines, shading and lightness stay; applied to the finished picture.", "1 = 原样。0.8 = 颜色淡 20 %。线条、阴影、明暗都不变；在成品图上调整。"))
                         from backend.ui_pose import build_section as _build_pose_section          # 🧍 Pose control (round 34): backend/ui_pose.py
                         pc_cb, pc_pose_dd, pc_str_sl, pc_model_dd, pc_legs_cb, pc_type_rd = _build_pose_section(ns, _ls).extras
-                        with gr.Accordion("🔀 Variations — small changes to an image you like", open=False):
+                        with gr.Accordion("🔀 Variations — small changes to an image you like", open=False, elem_classes=["nd-more"]):
                             with gr.Row():
                                 var_seed_num = gr.Number(value=-1, precision=0, label="Variation seed (-1 = random)", scale=1, min_width=150)
                                 var_strength_sl = gr.Slider(
@@ -442,7 +449,7 @@ def build_tab(ns):
 
                             # ── img2img Enhancer Tags ──────────────────────────────
                             _i2i_btn_list: list[tuple] = []
-                            with gr.Accordion("🔧 img2img Enhancer Tags", open=False):
+                            with gr.Accordion("🔧 img2img Enhancer Tags", open=False, elem_classes=["nd-more"]):
                                 gr.HTML(
                                     '<p style="color:#a5a3ad;font-size:13px;margin:0 0 4px;">'
                                     'Click to append enhancement tags to your prompt.</p>'
@@ -469,7 +476,7 @@ def build_tab(ns):
                                 danbooru_tags_html = gr.HTML("")
 
                         # ── Auto-Loop Controls ───────────────────────────────────────
-                        with gr.Accordion("🔄 Auto-Loop — Continuous Generation", open=False):
+                        with gr.Accordion("🔄 Auto-Loop — Continuous Generation", open=False, elem_classes=["nd-more"]):
                             gr.HTML(
                                 '<p style="color:#a5a3ad;font-size:13px;margin:0 0 6px;">'
                                 'Start looping to automatically generate batch after batch with the '
@@ -491,7 +498,7 @@ def build_tab(ns):
                             loop_status = gr.HTML("")
 
                         # ── X/Y comparison grid ───────────────────────────────────
-                        with gr.Accordion("📊 X/Y grid — compare settings side by side", open=False):
+                        with gr.Accordion("📊 X/Y grid — compare settings side by side", open=False, elem_classes=["nd-more"]):
                             gr.HTML('<p style="color:#a5a3ad;font-size:13px;margin:0 0 6px;">One fixed seed, '
                                     'every combination of the values below (current settings for everything '
                                     'else). Numbers: <code>5, 7, 9</code> or ranges <code>4-10:2</code>. '
@@ -509,7 +516,7 @@ def build_tab(ns):
                             xy_btn = gr.Button("📊 Generate grid", variant="primary", size="sm")
 
                         # ── Quick Reference Guide ──────────────────────────────────
-                        with gr.Accordion("📖 Settings Guide — How to Get Good Images", open=False):
+                        with gr.Accordion("📖 Settings Guide — How to Get Good Images", open=False, elem_classes=["nd-more"]):
                             gr.HTML('''
         <div style="font-size:13px; color:#ecebf0; line-height:1.6;">
         <h4 style="color:#cba6f7; margin:0 0 8px;">🎯 Character LoRA Cheat Sheet</h4>
@@ -567,7 +574,7 @@ def build_tab(ns):
                                 preset_append_btn  = gr.Button("＋ Append to prompts", size="sm")
 
                         # ── My Saved Prompts ────────────────────────────────────────
-                        with gr.Accordion("📁 My Saved Prompts", open=False):
+                        with gr.Accordion("📁 My Saved Prompts", open=False, elem_classes=["nd-more"]):
                             gr.HTML(
                                 '<p style="color:#a5a3ad;font-size:13px;margin:0 0 6px;">'
                                 'Save / load your own positive prompts. '
@@ -619,7 +626,7 @@ def build_tab(ns):
 
                         # ── Quick Tag Bar ────────────────────────────────────────────
                         _tag_btn_list: list[tuple] = []   # (button, tag_text) — wired below
-                        with gr.Accordion("🏷️ Quick Tags", open=False):
+                        with gr.Accordion("🏷️ Quick Tags", open=False, elem_classes=["nd-more"]):
                             gr.HTML(
                                 '<p style="color:#a5a3ad;font-size:13px;margin:0 0 4px;">'
                                 'Click any tag to insert it into the selected prompt box. '
@@ -2097,6 +2104,11 @@ def build_tab(ns):
         "gal_send_up_btn": gal_send_up_btn,
         "gal_status": gal_status,
     }
+    # the short view never hides that something is on
+    ns._gen_view.wire(gen_hidden_html, dict(
+        vae=vae_dd, lora2=lora_dd2, lora3=lora_dd3, hires=hires_cb, face=fd_cb, hand=hd_cb, eye=ed_cb, more_detail=md_cb, pag=pag_sl,
+        cfg_rescale=cfg_rescale_sl, freeu=freeu_cb, colour=cs_sl, variation=var_strength_sl, pose=pc_cb, clip_skip=clip_skip_rb,
+        scheduler=scheduler_dd, steps=steps_sl, cfg=cfg_sl, width=width_sl, height=height_sl))
     ns._LIVE_LISTS += [(model_dd, lambda m: ns._refresh_checkpoints())] + [(dd, ns._lora_choices) for dd in (lora_dd, lora_dd2, lora_dd3)] + [
         (vae_dd, lambda m: ["none"] + ns.list_vaes()), (settings_dd, lambda m: ns._list_saved_settings()),
         (user_preset_dd, lambda m: ns._list_user_presets()), (card_dd, lambda m: ["(none)"] + _list_cards())]

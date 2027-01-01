@@ -125,6 +125,26 @@ def gpu_archs(bin_dirs: list[Path] | None = None) -> list[tuple[str, str]]:
     return [(d["name"], d["arch"]) for d in gpu_devices(bin_dirs)]
 
 
+def archs_by_name(names: list[str] | None = None) -> list[str]:
+    """The architectures of the cards native ROCm was measured on, from the names Windows gives them: before the install there is no hipInfo to ask
+    (without a HIP SDK, install_rocm.bat on an RX 9070 XT stopped with "No AMD GPU found"). installer/setup.ps1 has the same rule."""
+    if names is None:
+        import winreg
+        names = []
+        cls = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
+        for i in range(32):
+            try:
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, rf"{cls}\{i:04d}") as k:
+                    names.append(str(winreg.QueryValueEx(k, "DriverDesc")[0]))
+            except OSError:
+                continue
+    if any("RX 9070" in n for n in names):
+        return ["gfx1201"]
+    if any(re.search(r"Radeon.* 7[468]0M", n) for n in names) and not any(re.search(r"Radeon.* RX \d{4}", n) for n in names):
+        return ["gfx1103"]
+    return []
+
+
 def best_index(devs: list[dict]) -> int:
     """Discrete before integrated, then the most memory; ties keep HIP order."""
     if not devs:
@@ -240,7 +260,8 @@ if __name__ == "__main__":
             print(problem)
         sys.exit(1 if problem else 0)
     if "--archs" in sys.argv:                  # every AMD GPU's architecture, for install_rocm.bat
-        print(" ".join(sorted({d["arch"] for d in gpu_devices([p for _, p in _candidates()] + [NATIVE_SITE / "_rocm_sdk_core" / "bin"])})))
+        found = {d["arch"] for d in gpu_devices([p for _, p in _candidates()] + [NATIVE_SITE / "_rocm_sdk_core" / "bin"])}
+        print(" ".join(sorted(found) or archs_by_name()))
     else:
         r = choose(_env_index())
         print(_bat(r) if "--bat" in sys.argv else json.dumps(r, indent=2))

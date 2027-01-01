@@ -3,8 +3,13 @@
     NaviDiffusion - fresh-PC setup (run installer\setup.bat, or this script directly).
 
 .DESCRIPTION
-    Everything goes inside this folder; nothing is installed system-wide except the AMD
-    HIP SDK, which AMD distributes itself (the script tells you when it is missing).
+    Looks at the graphics card and picks the path for it:
+      RX 9070 series, Radeon 780M -> native ROCm (ImageGenApp\install_rocm.bat -> python-rocm\), about three times as fast on SDXL
+      everything else             -> ZLUDA, the steps below
+
+    Everything goes inside this folder; nothing is installed system-wide except Python 3.12 from
+    python.org (native ROCm, through winget, when it is missing) and the AMD HIP SDK (ZLUDA),
+    which AMD distributes itself (the script tells you when it is missing).
 
       1. Python 3.12.10 portable (python.org embeddable zip) + pip
       2. ZLUDA v6 (github.com/vosen/ZLUDA, release v6) -> ZLUDA_v6\zluda
@@ -16,6 +21,8 @@
 
     Downloads are checked against the SHA-256 of the files this project was tested with.
 
+.PARAMETER Zluda        ZLUDA, also on a card that could use native ROCm.
+.PARAMETER Plan         Say what would be installed, and stop.
 .PARAMETER SkipModels   Don't offer the starter models.
 .PARAMETER Unattended   No questions; use the defaults (models are skipped).
 #>
@@ -24,7 +31,10 @@
 param(
     [switch]$SkipModels,
     [switch]$SkipRocm,
-    [switch]$Unattended
+    [switch]$Unattended,
+    [switch]$Zluda,
+    [switch]$Plan,
+    [string]$GpuNames = ""      # for the tests: names separated by ;
 )
 
 Set-StrictMode -Off
@@ -85,11 +95,75 @@ function Stop-Setup($msg) {
     exit 1
 }
 
+# The cards native ROCm was measured on (docs\HARDWARE.md). A 780M beside a discrete Radeon stays out: the discrete card does the work.
+function Get-NativeArch([string[]]$names) {
+    if ($names -match "RX 9070") { return "gfx1201" }
+    if (($names -match "Radeon.* 7[468]0M") -and -not ($names -match "Radeon.* RX \d{4}")) { return "gfx1103" }
+    return ""
+}
+function Get-Python312 {
+    foreach ($p in "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe", "$env:ProgramFiles\Python312\python.exe") { if (Test-Path $p) { return $p } }
+    try { $p = & py -3.12 -c "import sys; print(sys.executable)" 2>$null; if ($LASTEXITCODE -eq 0 -and $p) { return "$p".Trim() } } catch { }
+    return ""
+}
+function Install-Models($python) {
+    $hasModels = (Get-ChildItem (Join-Path $APPDIR "models\checkpoints") -Filter "*.safetensors" -ErrorAction SilentlyContinue).Count -gt 0
+    if ($SkipModels -or $Unattended) {
+        Write-Host "  Skipped. Run ImageGenApp\download_models.bat any time, or use the Civitai tab." -ForegroundColor DarkGray
+    } elseif ($hasModels) {
+        Write-Host "  Checkpoints already present." -ForegroundColor Green
+    } elseif (Prompt-YesNo "  Download 3 SD 1.5 starter models + VAE (~6.3 GB)?") {
+        & $python (Join-Path $APPDIR "download_models.py")
+    } else {
+        Write-Host "  Skipped. Run ImageGenApp\download_models.bat later, or use the Civitai tab." -ForegroundColor DarkGray
+    }
+}
+
 Write-Header "NaviDiffusion - Setup"
 Write-Host "  Folder : $ROOT"
 if ($ROOT -match '[!%]') {
     Stop-Setup "The folder path contains '!' or '%', which Windows batch files can't handle. Move the folder (e.g. to C:\ImageGen) and run setup again."
 }
+
+# -- Which path ---------------------------------------------------------------
+$names = if ($GpuNames) { $GpuNames -split ";" } else { @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | ForEach-Object Name) }
+$arch = if ($Zluda) { "" } else { Get-NativeArch $names }
+Write-Host "  Graphics: $(if ($names) { $names -join ', ' } else { 'none found' })"
+if ($arch) {
+    Write-Host "  Path   : native ROCm for $arch (the faster one). ZLUDA instead: setup.bat -Zluda" -ForegroundColor Green
+} else {
+    Write-Host "  Path   : ZLUDA" -ForegroundColor Green
+}
+if ($Plan) { exit 0 }
+
+if ($arch) {
+    $py = Get-Python312
+    Write-Step 1 3 "Python 3.12"
+    if ($py) {
+        Write-Host "  Already present: $py" -ForegroundColor Green
+    } else {
+        $manual = "Install Python 3.12 from https://www.python.org/downloads/windows/ and run setup again. Or use ZLUDA, which brings its own: setup.bat -Zluda"
+        if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { Stop-Setup "Python 3.12 is missing, and so is winget. $manual" }
+        if (-not (Prompt-YesNo "  Python 3.12 is missing. Install it from python.org for your user account (winget, ~26 MB)?")) { Stop-Setup $manual }
+        & winget install --exact --id Python.Python.3.12 --source winget --scope user --silent --accept-package-agreements --accept-source-agreements
+        $py = Get-Python312
+        if (-not $py) { Stop-Setup "Python 3.12 could not be installed. $manual" }
+    }
+    Write-Step 2 3 "PyTorch for ROCm and the packages - several GB, takes a while"
+    $env:IMAGEGEN_BASE_PYTHON = $py
+    & cmd.exe /d /c "`"$APPDIR\install_rocm.bat`" $arch --no-pause"
+    if ($LASTEXITCODE -ne 0) { Stop-Setup "The installation failed - see the messages above. Run setup again to retry, or setup.bat -Zluda for the other path." }
+    Write-Step 3 3 "Starter models (optional, ~6.3 GB)"
+    Install-Models (Join-Path $ROOT "python-rocm\Scripts\python.exe")
+    Write-Header "Setup complete"
+    Write-Host "  Start the app:  ImageGenApp\launch.bat"
+    Write-Host ""
+    Write-Host "  The first picture of each size takes up to a minute longer, once. It is not stuck."
+    Write-Host ""
+    if (-not $Unattended) { Read-Host "Press Enter to close" | Out-Null }
+    exit 0
+}
+
 New-Item -ItemType Directory -Force $TMPDIR | Out-Null
 $TOTAL = 6
 
@@ -182,16 +256,7 @@ if ($SkipRocm) {
 
 # -- 6. Models ----------------------------------------------------------------
 Write-Step 6 $TOTAL "Starter models (optional, ~6.3 GB)"
-$hasModels = (Get-ChildItem (Join-Path $APPDIR "models\checkpoints") -Filter "*.safetensors" -ErrorAction SilentlyContinue).Count -gt 0
-if ($SkipModels -or $Unattended) {
-    Write-Host "  Skipped. Run ImageGenApp\download_models.bat any time, or use the Civitai tab." -ForegroundColor DarkGray
-} elseif ($hasModels) {
-    Write-Host "  Checkpoints already present." -ForegroundColor Green
-} elseif (Prompt-YesNo "  Download 3 SD 1.5 starter models + VAE (~6.3 GB)?") {
-    & $PYEXE (Join-Path $APPDIR "download_models.py")
-} else {
-    Write-Host "  Skipped. Run ImageGenApp\download_models.bat later, or use the Civitai tab." -ForegroundColor DarkGray
-}
+Install-Models $PYEXE
 
 Remove-Item $TMPDIR -Recurse -Force -ErrorAction SilentlyContinue
 Write-Header "Setup complete"

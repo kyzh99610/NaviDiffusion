@@ -5,7 +5,7 @@ Single source of truth for AI assistants (Copilot, Gemini, Claude, Codex…) wor
 User-facing docs: `README.md` (landing page), `docs/` (install, how it works, troubleshooting) and `ImageGenApp/README.md` (every tab).
 Measurements and the fix history ("don't reintroduce") are in `docs/ENGINEERING-LOG.md`: search it before changing a recipe, a workaround or a pin.
 
-**Last updated: 2027-01-01**: every function checked for its effect, the training sizes, Help and all messages in both languages (log 71–74); a login for shared apps, `--lan`, a safe model loader on torch 2.4, touch sizes (log 75–77)
+**Last updated: 2027-01-01**: every function checked for its effect, the training sizes, Help and all messages in both languages (log 71–74); a login for shared apps, `--lan`, a safe model loader on torch 2.4, touch sizes (log 75–77); one installer for every card, Generate's short view (log 78–80)
 
 ---
 
@@ -34,7 +34,7 @@ AMD's native ROCm PyTorch instead (Python 3.12, no ZLUDA; see "Native ROCm PyTor
 │   ├── selftest_zluda.py          ← GPU-vs-CPU correctness check (GEMM/conv/attention/GroupNorm)
 │   ├── smoke_gpu.py               ← end-to-end GPU smoke test (run_zluda.bat smoke_gpu.py [--sdxl]; app closed)
 │   ├── wildcards/                 ← starter wildcard files (__outfit__, __pose__…)
-│   ├── run_tests.py               ← 271-test CPU suite (NPU/SmartSplit/accel-TE, UI build, LyCORIS, rocm_env, PNG Info,
+│   ├── run_tests.py               ← 273-test CPU suite (NPU/SmartSplit/accel-TE, UI build, LyCORIS, rocm_env, PNG Info,
 │   │                                 prompt syntax, damaged files, edge cases in user input, launcher flags)
 │   └── backend/
 │       ├── sd_pipeline.py         ← SD 1.x: load, txt2img/img2img, LoRA, GPU VAE decode + VRAM spill check
@@ -60,6 +60,7 @@ AMD's native ROCm PyTorch instead (Python 3.12, no ZLUDA; see "Native ROCm PyTor
 │       ├── civitai_client.py, model_manager.py, tag_fetcher.py, trigger_reader.py
 │       ├── npu_bridge.py, vram_estimator.py, rocm_env.py (runtime + rocBLAS kernels per GPU arch), onnx_tools.py (torch.onnx.export on either torch)
 │       ├── simple_mode.py        ← 🪄 Quick picture (一键出图): plain choices (where from, what, framing, detail, drawing style, shape, colour) → every argument of Generate, using the measured recipes; pure
+│       ├── gen_view.py           ← the Generate tab's short / full view: controls with `elem_classes=["nd-more"]` are hidden in the short one; `hidden_on()` names what is on
 │       ├── ui_simple.py          ← the 🪄 Quick picture tab (the first tab): `build_tab(ns)`, `wire(ns, ui, tabs)`; one endpoint `/do_simple_generate` runs Generate's own function
 │       ├── zh_tags.py            ← everyday Chinese words → Danbooru tags for Quick picture's “what to draw” (unknown words are reported, never guessed)
 │       ├── i18n.py               ← the 中文 / English switch: `T(en, zh)` registers a hint's Chinese, `L(en, zh)` = HTML in both languages, `page_js()` swaps the page's text
@@ -85,9 +86,10 @@ ImageGenApp\launch.bat [--port N] [--lan] [--share] [--password X] [--cpu] [--dm
 ImageGenApp\install_rocm.bat                    :: native ROCm PyTorch in python-rocm\ (RX 9070 XT, 780M): launch.bat then uses it, --zluda keeps ZLUDA
 ImageGenApp\run_rocm.bat selftest_zluda.py      :: the same checks on native ROCm (run_rocm.bat smoke_gpu.py --sdxl too)
 ImageGenApp\run_zluda.bat selftest_zluda.py     :: GPU correctness (exit 0 = OK); add --cudnn to test MIOpen
-python-3.12\python.exe ImageGenApp\run_tests.py :: 271 tests, about 4 minutes; run_tests_parallel.py does it in 90 s without opening the GPU; NPU tests skip on machines without a Ryzen AI NPU
+python-3.12\python.exe ImageGenApp\run_tests.py :: 273 tests, about 4 minutes; run_tests_parallel.py does it in 90 s without opening the GPU; NPU tests skip on machines without a Ryzen AI NPU
 ImageGenApp\run_zluda.bat smoke_gpu.py --sdxl   :: GPU smoke test with the app closed (11 checks)
-installer\setup.bat                              :: fresh PC: Python, packages, ZLUDA v6, gfx1031 kernels (SHA-256 pinned)
+installer\setup.bat [-Plan] [-Zluda]            :: fresh PC: native ROCm on an RX 9070 / 780M, else Python, packages, ZLUDA v6, gfx1031 kernels (SHA-256 pinned)
+powershell -ExecutionPolicy Bypass -File installer\check_start.ps1 -LaunchArgs "--cpu" :: does an installed copy open? Before every release, on a copy made by setup.bat
 ```
 
 Scripts that touch the GPU **must run under ZLUDA** (`run_zluda.bat`) with cwd = `ImageGenApp`
@@ -284,6 +286,7 @@ SDXL on DML: UNet on GPU with device-guard hooks, scheduler math on CPU, TEs + V
   controls of a tab nobody opened), tab buttons are `[role="tab"]` (`.tab-nav` is gone). Nothing in `gradio/` is patched any more. Gradio prefixes every CSS rule with its container: never start one with `.gradio-container something`.
 - `app.py` and every other script a user starts puts its own folder on `sys.path` before it imports anything of the app: the embeddable Python doesn't (log 78).
 - `config.py` is the single source of truth for paths and device selection; import it before torch pipelines.
+- A new control on the Generate tab that most people leave alone gets `elem_classes=["nd-more"]`; if it changes the picture, add it to `gen_view.hidden_on` too.
 - Service singletons (`sd`, `_sdxl`, `upscaler`, `civitai`) are created once at module level in `app.py`.
 - Gradio callbacks return `gr.update()` / values; only the Civitai tab globals (`_search_results`,
   `_search_all_results`, `_search_page`, `_current_model`) are mutated.

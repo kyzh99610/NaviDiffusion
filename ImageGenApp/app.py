@@ -169,6 +169,7 @@ from backend import records as _records
 from backend import i18n as _i18n
 from backend.i18n import T, L     # 中文 / English: T(en, zh) registers the Chinese of a hint / button, L(en, zh) = HTML that shows the chosen language
 from backend import colour as _colour
+from backend import gen_view as _gen_view
 from backend import pose_control as _pose
 from backend import composition as _comp
 from backend.upscaler       import Upscaler
